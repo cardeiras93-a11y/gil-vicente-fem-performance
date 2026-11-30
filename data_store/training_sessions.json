@@ -95,7 +95,7 @@
         "lowerBody": false,
         "notes": "Ginásio de Equipa: Membros Inferiores / Força"
       },
-      "updatedAt": 1795612228513,
+      "updatedAt": 1795727074998,
       "matchCategory": "friendly",
       "tempStart": 20,
       "tempEnd": 25,
@@ -7864,6 +7864,83 @@
         "injuryPrevention": true
       },
       "updatedAt": 1794817867421
+    },
+    "2026-11-30": {
+      "date": "2026-11-30",
+      "dayType": "training",
+      "matchDayOffset": "MD-1",
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "durationMin": 90,
+      "gymStartTime": "10:45",
+      "gymEndTime": "11:30",
+      "gymDurationMin": 45,
+      "tempStart": 20,
+      "tempEnd": 25,
+      "tempDelta": 5,
+      "locationTime": "Campo de São Martinho - Barcelos",
+      "focusNotes": "",
+      "complementaryWork": {},
+      "athleteStatuses": {},
+      "updatedAt": 1796027082346
+    },
+    "2026-12-01": {
+      "date": "2026-12-01",
+      "dayType": "match",
+      "matchCategory": "championship",
+      "matchDayOffset": "MD",
+      "startTime": "10:30",
+      "endTime": "12:30",
+      "durationMin": 120,
+      "gymStartTime": "10:45",
+      "gymEndTime": "11:30",
+      "gymDurationMin": 45,
+      "tempStart": 20,
+      "tempEnd": 25,
+      "tempDelta": 5,
+      "locationTime": "Campo de São Martinho - Barcelos",
+      "focusNotes": "",
+      "complementaryWork": {},
+      "athleteStatuses": {},
+      "updatedAt": 1795771447786
+    },
+    "2026-12-02": {
+      "date": "2026-12-02",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+1",
+      "updatedAt": 1795721120450
+    },
+    "2026-12-03": {
+      "date": "2026-12-03",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+2",
+      "updatedAt": 1795771419445
+    },
+    "2026-12-04": {
+      "date": "2026-12-04",
+      "dayType": "match",
+      "matchCategory": "championship",
+      "matchDayOffset": "MD",
+      "startTime": "10:30",
+      "endTime": "12:30",
+      "durationMin": 120,
+      "gymStartTime": "10:45",
+      "gymEndTime": "11:30",
+      "gymDurationMin": 45,
+      "tempStart": 20,
+      "tempEnd": 25,
+      "tempDelta": 5,
+      "locationTime": "Campo de São Martinho - Barcelos",
+      "focusNotes": "",
+      "complementaryWork": {},
+      "athleteStatuses": {},
+      "updatedAt": 1795771509370
     }
   },
   "schedule": {
@@ -7943,7 +8020,11 @@
     "2026-11-01": "rest",
     "2026-11-08": "rest",
     "2026-11-22": "rest",
-    "2026-11-30": "rest"
+    "2026-11-30": "training",
+    "2026-12-01": "match",
+    "2026-12-02": "training",
+    "2026-12-03": "training",
+    "2026-12-04": "match"
   },
   "weeklyPlan": {}
 }
