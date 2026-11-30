@@ -7865,25 +7865,6 @@
       },
       "updatedAt": 1794817867421
     },
-    "2026-12-03": {
-      "date": "2026-12-03",
-      "durationMin": 90,
-      "startTime": "09:00",
-      "endTime": "10:30",
-      "dayType": "training",
-      "matchDayOffset": "MD+2",
-      "updatedAt": 1796059173705,
-      "complementaryWork": {
-        "mobility": true,
-        "foamRoller": true,
-        "upperBody": false,
-        "lowerBody": false,
-        "core": true,
-        "iceBath": true,
-        "sauna": true,
-        "cardioSubmax": true
-      }
-    },
     "2026-11-30": {
       "date": "2026-11-30",
       "dayType": "training",
@@ -7957,11 +7938,32 @@
         "injuryPrevention": true,
         "foamRoller": true,
         "mobility": true
+      },
+      "matchCategory": "championship"
+    },
+    "2026-12-03": {
+      "date": "2026-12-03",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+2",
+      "updatedAt": 1796059173705,
+      "complementaryWork": {
+        "mobility": true,
+        "foamRoller": true,
+        "upperBody": false,
+        "lowerBody": false,
+        "core": true,
+        "iceBath": true,
+        "sauna": true,
+        "cardioSubmax": true
       }
     },
     "2026-12-04": {
       "date": "2026-12-04",
-      "dayType": "rest",
+      "dayType": "training",
+      "matchCategory": "championship",
       "matchDayOffset": "MD",
       "startTime": "10:30",
       "endTime": "12:30",
@@ -7976,7 +7978,7 @@
       "focusNotes": "",
       "complementaryWork": {},
       "athleteStatuses": {},
-      "updatedAt": 1796059222345
+      "updatedAt": 1796059222967
     }
   },
   "schedule": {
@@ -8057,21 +8059,21 @@
     "2026-11-08": "rest",
     "2026-11-22": "rest",
     "2026-11-30": "training",
-    "2026-12-03": "training",
     "2026-12-01": "rest",
     "2026-12-02": "training",
-    "2026-12-04": "rest"
+    "2026-12-03": "training",
+    "2026-12-04": "training"
   },
   "weeklyPlan": {
     "2026-11-30": {
-      "title": "MIXR",
+      "title": "MICROc",
       "notes": "",
-      "updatedAt": 1796059190664
+      "updatedAt": 1796059193186
     },
     "__current__": {
-      "title": "MIXR",
+      "title": "MICROc",
       "notes": "",
-      "updatedAt": 1796059190664
+      "updatedAt": 1796059193186
     }
   }
 }
