@@ -7883,14 +7883,12 @@
       "complementaryWork": {
         "core": true,
         "upperBody": true,
-        "iceBath": false,
-        "sauna": false,
-        "mobility": true,
-        "foamRoller": true,
-        "injuryPrevention": true
+        "iceBath": true,
+        "sauna": true,
+        "mobility": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059157310
+      "updatedAt": 1796059103082
     },
     "2026-12-01": {
       "date": "2026-12-01",
@@ -7912,11 +7910,10 @@
         "upperBody": true,
         "core": true,
         "mobility": true,
-        "foamRoller": true,
-        "injuryPrevention": true
+        "foamRoller": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059112506,
+      "updatedAt": 1796059111447,
       "matchCategory": "championship"
     },
     "2026-12-02": {
@@ -7926,17 +7923,13 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+1",
-      "updatedAt": 1796059163983,
+      "updatedAt": 1796059162155,
       "complementaryWork": {
         "lowerBody": false,
         "upperBody": true,
         "core": true,
         "iceBath": true,
-        "sauna": true,
-        "cardioSubmax": true,
-        "injuryPrevention": true,
-        "foamRoller": true,
-        "mobility": true
+        "sauna": true
       }
     },
     "2026-12-03": {
@@ -7946,16 +7939,12 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+2",
-      "updatedAt": 1796059173705,
+      "updatedAt": 1796059171284,
       "complementaryWork": {
         "mobility": true,
         "foamRoller": true,
-        "upperBody": false,
-        "lowerBody": false,
-        "core": true,
-        "iceBath": true,
-        "sauna": true,
-        "cardioSubmax": true
+        "upperBody": true,
+        "lowerBody": false
       }
     },
     "2026-12-04": {
