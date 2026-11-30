@@ -298,7 +298,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
           setIsSyncingCloud(false);
         });
 
-      // Auto-poll cloud every 120 seconds to preserve egress quota while syncing updates
+      // Auto-poll cloud every 30 seconds while dashboard is open for real-time visibility
       const intervalId = setInterval(() => {
         if (typeof document !== 'undefined' && !document.hidden) {
           syncAllDataFromCloud().then(() => {
@@ -306,7 +306,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
             setLastSyncTime(new Date());
           });
         }
-      }, 120000);
+      }, 30000);
 
       const onFocusOrResume = () => {
         setIsSyncingCloud(true);
