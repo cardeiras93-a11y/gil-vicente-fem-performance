@@ -7892,6 +7892,26 @@
       "athleteStatuses": {},
       "updatedAt": 1796059157310
     },
+    "2026-12-02": {
+      "date": "2026-12-02",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+1",
+      "updatedAt": 1796059163983,
+      "complementaryWork": {
+        "lowerBody": false,
+        "upperBody": true,
+        "core": true,
+        "iceBath": true,
+        "sauna": true,
+        "cardioSubmax": true,
+        "injuryPrevention": true,
+        "foamRoller": true,
+        "mobility": true
+      }
+    },
     "2026-12-01": {
       "date": "2026-12-01",
       "dayType": "rest",
@@ -7919,26 +7939,6 @@
       "athleteStatuses": {},
       "updatedAt": 1796059112506
     },
-    "2026-12-02": {
-      "date": "2026-12-02",
-      "durationMin": 90,
-      "startTime": "09:00",
-      "endTime": "10:30",
-      "dayType": "training",
-      "matchDayOffset": "MD+1",
-      "updatedAt": 1796059163983,
-      "complementaryWork": {
-        "lowerBody": false,
-        "upperBody": true,
-        "core": true,
-        "iceBath": true,
-        "sauna": true,
-        "cardioSubmax": true,
-        "injuryPrevention": true,
-        "foamRoller": true,
-        "mobility": true
-      }
-    },
     "2026-12-03": {
       "date": "2026-12-03",
       "durationMin": 90,
@@ -7946,14 +7946,12 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+2",
-      "updatedAt": 1796059172952,
+      "updatedAt": 1796059171650,
       "complementaryWork": {
         "mobility": true,
         "foamRoller": true,
         "upperBody": false,
-        "lowerBody": false,
-        "core": true,
-        "iceBath": true
+        "lowerBody": false
       }
     },
     "2026-12-04": {
@@ -8055,8 +8053,8 @@
     "2026-11-08": "rest",
     "2026-11-22": "rest",
     "2026-11-30": "training",
-    "2026-12-01": "rest",
     "2026-12-02": "training",
+    "2026-12-01": "rest",
     "2026-12-03": "training",
     "2026-12-04": "match"
   },
