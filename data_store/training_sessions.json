@@ -7895,6 +7895,7 @@
     "2026-12-01": {
       "date": "2026-12-01",
       "dayType": "rest",
+      "matchCategory": "championship",
       "matchDayOffset": "MD",
       "startTime": "10:30",
       "endTime": "12:30",
@@ -7912,12 +7913,10 @@
         "upperBody": true,
         "core": true,
         "mobility": true,
-        "foamRoller": true,
-        "injuryPrevention": true
+        "foamRoller": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059112506,
-      "matchCategory": "championship"
+      "updatedAt": 1796059111447
     },
     "2026-12-02": {
       "date": "2026-12-02",
