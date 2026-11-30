@@ -7881,17 +7881,14 @@
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
       "complementaryWork": {
-        "core": true,
-        "upperBody": true,
-        "iceBath": true
+        "core": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059101535
+      "updatedAt": 1796059100183
     },
     "2026-12-01": {
       "date": "2026-12-01",
       "dayType": "rest",
-      "matchCategory": "championship",
       "matchDayOffset": "MD",
       "startTime": "10:30",
       "endTime": "12:30",
@@ -7906,7 +7903,8 @@
       "focusNotes": "",
       "complementaryWork": {},
       "athleteStatuses": {},
-      "updatedAt": 1796059064817
+      "updatedAt": 1796059064817,
+      "matchCategory": "championship"
     },
     "2026-12-02": {
       "date": "2026-12-02",
