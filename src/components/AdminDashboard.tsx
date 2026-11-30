@@ -1045,9 +1045,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
 
     const isMatch =
       Boolean(cleanInput) &&
-      (cleanInput === storedPin.trim() ||
-        cleanInput === '2627' ||
-        cleanInput === '2026');
+      cleanInput === storedPin.trim();
 
     if (isMatch) {
       try {

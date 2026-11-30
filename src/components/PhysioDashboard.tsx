@@ -380,9 +380,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
     
     const isMatch =
       Boolean(cleanInput) &&
-      (cleanInput === storedPin.trim() ||
-        cleanInput === '1924' ||
-        cleanInput === '2026');
+      cleanInput === storedPin.trim();
 
     if (isMatch) {
       try {

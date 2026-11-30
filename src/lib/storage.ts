@@ -975,8 +975,8 @@ export function setClubActivationCode(code: string): void {
 }
 
 export function getAdminPin(): string {
-  if (typeof window === 'undefined') return '2026';
-  return localStorage.getItem(ADMIN_PIN_KEY) || '2026';
+  if (typeof window === 'undefined') return '2627';
+  return localStorage.getItem(ADMIN_PIN_KEY) || '2627';
 }
 
 export function setAdminPin(pin: string): void {
@@ -991,8 +991,8 @@ export function setAdminPin(pin: string): void {
 }
 
 export function getPhysioPin(): string {
-  if (typeof window === 'undefined') return '2026';
-  return localStorage.getItem(PHYSIO_PIN_KEY) || '2026';
+  if (typeof window === 'undefined') return '1924';
+  return localStorage.getItem(PHYSIO_PIN_KEY) || '1924';
 }
 
 export function setPhysioPin(pin: string): void {
