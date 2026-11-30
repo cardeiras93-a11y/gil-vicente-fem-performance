@@ -8066,14 +8066,14 @@
   },
   "weeklyPlan": {
     "2026-11-30": {
-      "title": "MICR",
+      "title": "MICROCI",
       "notes": "",
-      "updatedAt": 1796059192616
+      "updatedAt": 1796059194385
     },
     "__current__": {
-      "title": "MICR",
+      "title": "MICROCI",
       "notes": "",
-      "updatedAt": 1796059192616
+      "updatedAt": 1796059194385
     }
   }
 }
