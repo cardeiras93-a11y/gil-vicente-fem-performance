@@ -7926,9 +7926,11 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+1",
-      "updatedAt": 1796059158445,
+      "updatedAt": 1796059161236,
       "complementaryWork": {
-        "lowerBody": false
+        "lowerBody": false,
+        "upperBody": true,
+        "core": true
       }
     },
     "2026-12-03": {
