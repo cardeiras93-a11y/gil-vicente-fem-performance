@@ -7867,8 +7867,8 @@
     },
     "2026-11-30": {
       "date": "2026-11-30",
-      "dayType": "match",
-      "matchDayOffset": "MD",
+      "dayType": "training",
+      "matchDayOffset": "MD-1",
       "startTime": "09:00",
       "endTime": "10:30",
       "durationMin": 90,
@@ -7881,22 +7881,14 @@
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
       "complementaryWork": {
-        "core": true,
-        "upperBody": true,
-        "iceBath": false,
-        "sauna": false,
-        "mobility": true,
-        "foamRoller": true,
-        "injuryPrevention": true
+        "upperBody": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059212155,
-      "matchCategory": "championship"
+      "updatedAt": 1796059097894
     },
     "2026-12-01": {
       "date": "2026-12-01",
       "dayType": "rest",
-      "matchCategory": "championship",
       "matchDayOffset": "MD",
       "startTime": "10:30",
       "endTime": "12:30",
@@ -7918,7 +7910,8 @@
         "injuryPrevention": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059112506
+      "updatedAt": 1796059112506,
+      "matchCategory": "championship"
     },
     "2026-12-02": {
       "date": "2026-12-02",
@@ -7927,9 +7920,12 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+1",
-      "updatedAt": 1796059156756,
+      "updatedAt": 1796059161815,
       "complementaryWork": {
-        "lowerBody": true
+        "lowerBody": false,
+        "upperBody": true,
+        "core": true,
+        "iceBath": true
       }
     },
     "2026-12-03": {
@@ -7939,12 +7935,12 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+2",
-      "updatedAt": 1796059170738,
+      "updatedAt": 1796059167747,
       "complementaryWork": {
         "mobility": true,
         "foamRoller": true,
-        "upperBody": false,
-        "lowerBody": false
+        "upperBody": true,
+        "lowerBody": true
       }
     },
     "2026-12-04": {
@@ -7965,7 +7961,7 @@
       "focusNotes": "",
       "complementaryWork": {},
       "athleteStatuses": {},
-      "updatedAt": 1795771509370
+      "updatedAt": 1796059226934
     }
   },
   "schedule": {
@@ -8045,7 +8041,7 @@
     "2026-11-01": "rest",
     "2026-11-08": "rest",
     "2026-11-22": "rest",
-    "2026-11-30": "training",
+    "2026-11-30": "match",
     "2026-12-01": "rest",
     "2026-12-02": "training",
     "2026-12-03": "training",
@@ -8053,14 +8049,14 @@
   },
   "weeklyPlan": {
     "2026-11-30": {
-      "title": "MICROCICLO 16",
+      "title": "MICR",
       "notes": "",
-      "updatedAt": 1796059196305
+      "updatedAt": 1796059192616
     },
     "__current__": {
-      "title": "MICROCICLO 16",
+      "title": "MICR",
       "notes": "",
-      "updatedAt": 1796059196305
+      "updatedAt": 1796059192616
     }
   }
 }
