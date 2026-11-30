@@ -7868,7 +7868,7 @@
     "2026-11-30": {
       "date": "2026-11-30",
       "dayType": "training",
-      "matchDayOffset": "MD",
+      "matchDayOffset": "MD-1",
       "startTime": "09:00",
       "endTime": "10:30",
       "durationMin": 90,
@@ -7890,12 +7890,12 @@
         "injuryPrevention": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059215286,
-      "matchCategory": "championship"
+      "updatedAt": 1796059157310
     },
     "2026-12-01": {
       "date": "2026-12-01",
       "dayType": "rest",
+      "matchCategory": "championship",
       "matchDayOffset": "MD",
       "startTime": "10:30",
       "endTime": "12:30",
@@ -7917,8 +7917,7 @@
         "injuryPrevention": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059112506,
-      "matchCategory": "championship"
+      "updatedAt": 1796059112506
     },
     "2026-12-02": {
       "date": "2026-12-02",
@@ -7926,8 +7925,8 @@
       "startTime": "09:00",
       "endTime": "10:30",
       "dayType": "training",
-      "matchDayOffset": "MD",
-      "updatedAt": 1796059221008,
+      "matchDayOffset": "MD+1",
+      "updatedAt": 1796059163983,
       "complementaryWork": {
         "lowerBody": false,
         "upperBody": true,
@@ -7938,8 +7937,7 @@
         "injuryPrevention": true,
         "foamRoller": true,
         "mobility": true
-      },
-      "matchCategory": "championship"
+      }
     },
     "2026-12-03": {
       "date": "2026-12-03",
@@ -7948,16 +7946,14 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+2",
-      "updatedAt": 1796059173705,
+      "updatedAt": 1796059172952,
       "complementaryWork": {
         "mobility": true,
         "foamRoller": true,
         "upperBody": false,
         "lowerBody": false,
         "core": true,
-        "iceBath": true,
-        "sauna": true,
-        "cardioSubmax": true
+        "iceBath": true
       }
     },
     "2026-12-04": {
@@ -8058,22 +8054,22 @@
     "2026-11-01": "rest",
     "2026-11-08": "rest",
     "2026-11-22": "rest",
-    "2026-11-30": "training",
+    "2026-11-30": "match",
     "2026-12-01": "rest",
-    "2026-12-02": "training",
+    "2026-12-02": "rest",
     "2026-12-03": "training",
     "2026-12-04": "match"
   },
   "weeklyPlan": {
     "2026-11-30": {
-      "title": "MICROCI",
+      "title": "MICROCIC",
       "notes": "",
-      "updatedAt": 1796059194385
+      "updatedAt": 1796059194537
     },
     "__current__": {
-      "title": "MICROCI",
+      "title": "MICROCIC",
       "notes": "",
-      "updatedAt": 1796059194385
+      "updatedAt": 1796059194537
     }
   }
 }
