@@ -116,7 +116,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
     return today;
   });
 
-  const loadAllData = (targetDate: string = selectedDate) => {
+  const loadAllData = async (targetDate: string = selectedDate) => {
     const wLoc = getWellnessLocally();
     const rLoc = getRPELocally();
     const hLoc = getHydrationLocally();
@@ -132,6 +132,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
     setWellnessList(wSel);
     setRpeList(rSel);
     setHydrationList(hSel);
+
+    // Direct cloud query for targeted date to safeguard against any local storage quota lag
+    try {
+      const [rRes, wRes, hRes] = await Promise.all([
+        secureFetch(`/api/rpe?date=${targetDate}`),
+        secureFetch(`/api/wellness?date=${targetDate}`),
+        secureFetch(`/api/hydration?date=${targetDate}`),
+      ]);
+
+      if (rRes.ok) {
+        const rJson = await rRes.json();
+        if (Array.isArray(rJson.data) && rJson.data.length > 0) {
+          setRpeList((prev) => {
+            const map = new Map<string, RPEEntry>();
+            prev.forEach((item) => {
+              const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
+              map.set(item.id || `${item.athleteId}-${item.date}-${sType}`, item);
+            });
+            rJson.data.forEach((item: any) => {
+              const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
+              map.set(item.id || `${item.athleteId}-${item.date}-${sType}`, item);
+            });
+            return Array.from(map.values());
+          });
+        }
+      }
+
+      if (wRes.ok) {
+        const wJson = await wRes.json();
+        if (Array.isArray(wJson.data) && wJson.data.length > 0) {
+          setWellnessList((prev) => {
+            const map = new Map<string, WellnessEntry>();
+            prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+            wJson.data.forEach((item: any) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+            return Array.from(map.values());
+          });
+        }
+      }
+
+      if (hRes.ok) {
+        const hJson = await hRes.json();
+        if (Array.isArray(hJson.data) && hJson.data.length > 0) {
+          setHydrationList((prev) => {
+            const map = new Map<string, HydrationEntry>();
+            prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+            hJson.data.forEach((item: any) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+            return Array.from(map.values());
+          });
+        }
+      }
+    } catch {}
   };
 
   const setSelectedDate = (date: string) => {
@@ -140,7 +191,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
       localStorage.setItem('femperf_admin_selected_date', date);
     }
     loadAllData(date);
-    syncAllDataFromCloud();
+    syncAllDataFromCloud(true);
   };
 
   const [searchFilter, setSearchFilter] = useState<string>('');

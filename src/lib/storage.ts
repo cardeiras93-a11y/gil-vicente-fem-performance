@@ -19,6 +19,36 @@ const TRAINING_CALENDAR_KEY = 'femperf_training_calendar_schedule_v2';
 const TRAINING_SESSIONS_INFO_KEY = 'femperf_training_sessions_info';
 export const DEADLINE_SETTINGS_KEY = 'femperf_deadline_settings_v1';
 
+export function safeSetLocalStorage(key: string, value: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(key, value);
+  } catch (err) {
+    console.warn(`[Storage] Quota exceeded on ${key}, attempting cleanup...`, err);
+    try {
+      const legacyKeys = [
+        'femperf_mobility_plans_v1',
+        'femperf_mobility_plans_v3',
+        'femperf_mobility_plans_v4',
+        'femperf_mobility_plans_v5',
+        'femperf_mobility_plans_v6',
+        'femperf_athlete_plan_assignments_v1',
+        'femperf_athlete_plan_assignments_v3',
+        'femperf_athlete_plan_assignments_v4',
+        'femperf_athlete_plan_assignments_v5',
+        'femperf_athlete_plan_assignments_v6',
+        'femperf_athlete_plan_assignments_v7',
+        'femperf_athlete_plan_assignments_v8',
+        'femperf_athlete_plan_assignments_v9',
+      ];
+      legacyKeys.forEach((k) => localStorage.removeItem(k));
+      localStorage.setItem(key, value);
+    } catch (retryErr) {
+      console.error(`[Storage] Failed to set ${key} even after cleanup:`, retryErr);
+    }
+  }
+}
+
 const ATHLETE_AVATARS_KEY = 'femperf_athlete_avatars';
 
 export function getAthleteAvatar(athleteId: string): string | null {
@@ -783,7 +813,7 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
       });
 
       const merged = Array.from(map.values());
-      localStorage.setItem(WELLNESS_LOCAL_KEY, JSON.stringify(merged));
+      safeSetLocalStorage(WELLNESS_LOCAL_KEY, JSON.stringify(merged));
       dispatchDataUpdatedEvent();
 
       if (unsyncedWellness.length > 0) {
@@ -851,7 +881,7 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
       });
 
       const merged = Array.from(map.values());
-      localStorage.setItem(RPE_LOCAL_KEY, JSON.stringify(merged));
+      safeSetLocalStorage(RPE_LOCAL_KEY, JSON.stringify(merged));
       dispatchDataUpdatedEvent();
 
       if (unsyncedRpe.length > 0) {
@@ -899,7 +929,7 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
           }
         });
         const merged = Array.from(map.values());
-        localStorage.setItem(HYDRATION_LOCAL_KEY, JSON.stringify(merged));
+        safeSetLocalStorage(HYDRATION_LOCAL_KEY, JSON.stringify(merged));
         dispatchDataUpdatedEvent();
 
         if (unsyncedHyd.length > 0) {

@@ -283,14 +283,37 @@ function enrichPlanWithHtml(plan: MobilityPlan): MobilityPlan {
   return { ...plan, htmlUrl: getPlanHtmlUrl(plan.id) };
 }
 
+export function cleanupLegacyMobilityStorage(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const legacyKeys = [
+      'femperf_mobility_plans_v1',
+      'femperf_mobility_plans_v3',
+      'femperf_mobility_plans_v4',
+      'femperf_mobility_plans_v5',
+      'femperf_mobility_plans_v6',
+      'femperf_athlete_plan_assignments_v1',
+      'femperf_athlete_plan_assignments_v3',
+      'femperf_athlete_plan_assignments_v4',
+      'femperf_athlete_plan_assignments_v5',
+      'femperf_athlete_plan_assignments_v6',
+      'femperf_athlete_plan_assignments_v7',
+      'femperf_athlete_plan_assignments_v8',
+      'femperf_athlete_plan_assignments_v9',
+    ];
+    legacyKeys.forEach((key) => {
+      try {
+        localStorage.removeItem(key);
+      } catch {}
+    });
+  } catch {}
+}
+
 export function getStoredMobilityPlans(): MobilityPlan[] {
   if (typeof window === 'undefined') return INITIAL_MOBILITY_PLANS.map(enrichPlanWithHtml);
   try {
-    const raw = localStorage.getItem(MOBILITY_PLANS_KEY) ||
-      localStorage.getItem('femperf_mobility_plans_v5') ||
-      localStorage.getItem('femperf_mobility_plans_v4') ||
-      localStorage.getItem('femperf_mobility_plans_v3') ||
-      localStorage.getItem('femperf_mobility_plans_v1');
+    cleanupLegacyMobilityStorage();
+    const raw = localStorage.getItem(MOBILITY_PLANS_KEY);
 
     const planMap = new Map<string, MobilityPlan>();
     INITIAL_MOBILITY_PLANS.forEach((p) => planMap.set(p.id, enrichPlanWithHtml(p)));
@@ -329,11 +352,6 @@ export function saveMobilityPlan(plan: MobilityPlan): void {
     }
 
     localStorage.setItem(MOBILITY_PLANS_KEY, JSON.stringify(updatedList));
-    localStorage.setItem('femperf_mobility_plans_v6', JSON.stringify(updatedList));
-    localStorage.setItem('femperf_mobility_plans_v5', JSON.stringify(updatedList));
-    localStorage.setItem('femperf_mobility_plans_v4', JSON.stringify(updatedList));
-    localStorage.setItem('femperf_mobility_plans_v3', JSON.stringify(updatedList));
-    localStorage.setItem('femperf_mobility_plans_v1', JSON.stringify(updatedList));
 
     secureFetch('/api/credentials', {
       method: 'POST',
@@ -377,13 +395,10 @@ export function getStoredAthletePlanAssignments(): Record<string, AthletePlanAss
   if (typeof window === 'undefined') return { ...DEFAULT_PLAN_ASSIGNMENTS };
   try {
     let raw = localStorage.getItem(ATHLETE_PLAN_ASSIGNMENTS_KEY);
-    if (!raw) raw = localStorage.getItem('femperf_athlete_plan_assignments_v8');
-    if (!raw) raw = localStorage.getItem('femperf_athlete_plan_assignments_v7');
-    if (!raw) raw = localStorage.getItem('femperf_athlete_plan_assignments_v6');
-    if (!raw) raw = localStorage.getItem('femperf_athlete_plan_assignments_v5');
-    if (!raw) raw = localStorage.getItem('femperf_athlete_plan_assignments_v4');
-    if (!raw) raw = localStorage.getItem('femperf_athlete_plan_assignments_v3');
-    if (!raw) raw = localStorage.getItem('femperf_athlete_plan_assignments_v1');
+    if (!raw) {
+      raw = localStorage.getItem('femperf_athlete_plan_assignments_v9') ||
+        localStorage.getItem('femperf_athlete_plan_assignments_v8');
+    }
 
     if (!raw) return { ...DEFAULT_PLAN_ASSIGNMENTS };
     const parsed = JSON.parse(raw);
@@ -400,16 +415,8 @@ export function getStoredAthletePlanAssignments(): Record<string, AthletePlanAss
 export async function saveAthletePlanAssignments(assignments: Record<string, AthletePlanAssignment>): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   try {
-    // 1. Immediately persist synchronously to client localStorage across all version keys
+    // 1. Persist to active key
     localStorage.setItem(ATHLETE_PLAN_ASSIGNMENTS_KEY, JSON.stringify(assignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v9', JSON.stringify(assignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v8', JSON.stringify(assignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v7', JSON.stringify(assignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v6', JSON.stringify(assignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v5', JSON.stringify(assignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v4', JSON.stringify(assignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v3', JSON.stringify(assignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v1', JSON.stringify(assignments));
 
     window.dispatchEvent(new Event('femperf_mobility_plans_updated'));
     window.dispatchEvent(new Event('femperf_credentials_updated'));
@@ -504,23 +511,9 @@ export async function syncMobilityLibraryWithCloud(force: boolean = false): Prom
     let mergedAssignments = mergeAssignments(DEFAULT_PLAN_ASSIGNMENTS, cloudAssignments);
     mergedAssignments = mergeAssignments(mergedAssignments, localAssignments);
 
-    // 3. Save to all client storage keys
+    // 3. Save to client storage keys
     localStorage.setItem(MOBILITY_PLANS_KEY, JSON.stringify(mergedPlans));
-    localStorage.setItem('femperf_mobility_plans_v6', JSON.stringify(mergedPlans));
-    localStorage.setItem('femperf_mobility_plans_v5', JSON.stringify(mergedPlans));
-    localStorage.setItem('femperf_mobility_plans_v4', JSON.stringify(mergedPlans));
-    localStorage.setItem('femperf_mobility_plans_v3', JSON.stringify(mergedPlans));
-    localStorage.setItem('femperf_mobility_plans_v1', JSON.stringify(mergedPlans));
-
     localStorage.setItem(ATHLETE_PLAN_ASSIGNMENTS_KEY, JSON.stringify(mergedAssignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v9', JSON.stringify(mergedAssignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v8', JSON.stringify(mergedAssignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v7', JSON.stringify(mergedAssignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v6', JSON.stringify(mergedAssignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v5', JSON.stringify(mergedAssignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v4', JSON.stringify(mergedAssignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v3', JSON.stringify(mergedAssignments));
-    localStorage.setItem('femperf_athlete_plan_assignments_v1', JSON.stringify(mergedAssignments));
 
     // 4. If Cloud was lacking assignments or canonical plans, push back to Cloud
     const assignmentsDifferent = JSON.stringify(cloudAssignments) !== JSON.stringify(mergedAssignments);
