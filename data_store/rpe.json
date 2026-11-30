@@ -1,5 +1,29 @@
 [
   {
+    "id": "rpe-ath-17-2026-11-26-field",
+    "athleteId": "ath-17",
+    "athleteName": "RIBEIRO",
+    "date": "2026-11-26",
+    "sessionType": "field",
+    "physicalDemand": 8,
+    "postFatigue": 8,
+    "sessionDurationMin": 120,
+    "muscleFatigue": {
+      "Adutores (D/E)": 3,
+      "Lombar": 4
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-11-26T16:40:46.947Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-11-26T16:40:46.947Z"
+  },
+  {
     "id": "rpe-ath-28-2026-11-26-field",
     "athleteId": "ath-28",
     "athleteName": "IZZY",
