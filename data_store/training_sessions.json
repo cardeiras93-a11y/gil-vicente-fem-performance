@@ -7890,7 +7890,7 @@
         "injuryPrevention": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059139218
+      "updatedAt": 1796059140040
     },
     "2026-12-01": {
       "date": "2026-12-01",
@@ -7913,10 +7913,11 @@
         "upperBody": true,
         "core": true,
         "mobility": true,
-        "foamRoller": true
+        "foamRoller": true,
+        "injuryPrevention": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059111447
+      "updatedAt": 1796059112506
     },
     "2026-12-02": {
       "date": "2026-12-02",
