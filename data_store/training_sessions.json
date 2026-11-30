@@ -7882,12 +7882,11 @@
       "focusNotes": "",
       "complementaryWork": {},
       "athleteStatuses": {},
-      "updatedAt": 1796027082346
+      "updatedAt": 1796059060104
     },
     "2026-12-01": {
       "date": "2026-12-01",
       "dayType": "rest",
-      "matchCategory": "championship",
       "matchDayOffset": "MD",
       "startTime": "10:30",
       "endTime": "12:30",
