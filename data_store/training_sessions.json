@@ -7946,7 +7946,7 @@
     "2026-12-04": {
       "date": "2026-12-04",
       "dayType": "match",
-      "matchCategory": "championship",
+      "matchCategory": "friendly",
       "matchDayOffset": "MD",
       "startTime": "10:30",
       "endTime": "12:30",
@@ -7961,7 +7961,7 @@
       "focusNotes": "",
       "complementaryWork": {},
       "athleteStatuses": {},
-      "updatedAt": 1796059226934
+      "updatedAt": 1796059237607
     }
   },
   "schedule": {
