@@ -7883,12 +7883,14 @@
       "complementaryWork": {
         "core": true,
         "upperBody": true,
-        "iceBath": true,
-        "sauna": true,
-        "mobility": true
+        "iceBath": false,
+        "sauna": false,
+        "mobility": true,
+        "foamRoller": true,
+        "injuryPrevention": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059103082
+      "updatedAt": 1796059157310
     },
     "2026-12-01": {
       "date": "2026-12-01",
@@ -7910,10 +7912,11 @@
         "upperBody": true,
         "core": true,
         "mobility": true,
-        "foamRoller": true
+        "foamRoller": true,
+        "injuryPrevention": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059111447,
+      "updatedAt": 1796059112506,
       "matchCategory": "championship"
     },
     "2026-12-02": {
