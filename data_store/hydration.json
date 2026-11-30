@@ -1,5 +1,26 @@
 [
   {
+    "id": "hyd-2026-11-30-ath-20",
+    "athleteId": "ath-20",
+    "athleteName": "SARA TEIXEIRA",
+    "date": "2026-11-30",
+    "durationMin": 90,
+    "preWeight": 69.9,
+    "postWeight": 0,
+    "fluidsIntake": 0,
+    "weightLoss": 0,
+    "dehydrationRate": 0,
+    "status": "Pendente",
+    "refillNeededLiters": 0,
+    "recommendation": "Peso pré-treino registado. Conclui a pesagem no final do treino.",
+    "biologicalImpact": "Aguardando pesagem pós-treino para calcular a taxa de desidratação.",
+    "preWeightTime": "2026-11-30T08:30:37.374Z",
+    "postWeightTime": null,
+    "submittedAtPre": "2026-11-30T08:30:37.374Z",
+    "submittedAtPost": null,
+    "createdAt": "2026-11-30T08:30:37.374Z"
+  },
+  {
     "id": "hyd-2026-11-30-ath-15",
     "athleteId": "ath-15",
     "athleteName": "NICOLE",
