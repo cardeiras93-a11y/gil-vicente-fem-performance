@@ -7880,9 +7880,11 @@
       "tempDelta": 5,
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
-      "complementaryWork": {},
+      "complementaryWork": {
+        "core": false
+      },
       "athleteStatuses": {},
-      "updatedAt": 1796059098342
+      "updatedAt": 1796059099748
     },
     "2026-12-01": {
       "date": "2026-12-01",
