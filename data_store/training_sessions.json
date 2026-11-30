@@ -8061,14 +8061,14 @@
   },
   "weeklyPlan": {
     "2026-11-30": {
-      "title": "MIX",
+      "title": "MICRO",
       "notes": "",
-      "updatedAt": 1796059191623
+      "updatedAt": 1796059192766
     },
     "__current__": {
-      "title": "MIX",
+      "title": "MICRO",
       "notes": "",
-      "updatedAt": 1796059191623
+      "updatedAt": 1796059192766
     }
   }
 }
