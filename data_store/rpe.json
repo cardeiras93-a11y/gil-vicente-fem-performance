@@ -1,5 +1,26 @@
 [
   {
+    "id": "rpe-ath-3-2026-11-30-field",
+    "athleteId": "ath-3",
+    "athleteName": "CARTAXO",
+    "date": "2026-11-30",
+    "sessionType": "field",
+    "physicalDemand": 4,
+    "postFatigue": 3,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {},
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-11-30T11:32:29.226Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-11-30T11:32:29.226Z"
+  },
+  {
     "id": "rpe-ath-15-2026-11-30-field",
     "athleteId": "ath-15",
     "athleteName": "NICOLE",
