@@ -7824,25 +7824,6 @@
         "injuryPrevention": true
       },
       "updatedAt": 1794817867421
-    },
-    "2026-12-03": {
-      "date": "2026-12-03",
-      "durationMin": 90,
-      "startTime": "09:00",
-      "endTime": "10:30",
-      "dayType": "training",
-      "matchDayOffset": "MD+2",
-      "updatedAt": 1796059173705,
-      "complementaryWork": {
-        "mobility": true,
-        "foamRoller": true,
-        "upperBody": false,
-        "lowerBody": false,
-        "core": true,
-        "iceBath": true,
-        "sauna": true,
-        "cardioSubmax": true
-      }
     }
   },
   "schedule": {
@@ -7922,19 +7903,18 @@
     "2026-11-01": "rest",
     "2026-11-08": "rest",
     "2026-11-22": "rest",
-    "2026-11-30": "rest",
-    "2026-12-03": "training"
+    "2026-11-30": "rest"
   },
   "weeklyPlan": {
     "2026-11-30": {
-      "title": "MIXR",
+      "title": "MICROCICLO 1",
       "notes": "",
-      "updatedAt": 1796059190664
+      "updatedAt": 1796059195915
     },
     "__current__": {
-      "title": "MIXR",
+      "title": "MICROCICLO 1",
       "notes": "",
-      "updatedAt": 1796059190664
+      "updatedAt": 1796059195915
     }
   }
 }
