@@ -1,5 +1,28 @@
 [
   {
+    "id": "rpe-ath-20-2026-11-30-field",
+    "athleteId": "ath-20",
+    "athleteName": "SARA TEIXEIRA",
+    "date": "2026-11-30",
+    "sessionType": "field",
+    "physicalDemand": 7,
+    "postFatigue": 7,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {
+      "Pé Direito": 7
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-11-30T11:46:28.446Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-11-30T11:46:28.446Z"
+  },
+  {
     "id": "rpe-ath-10-2026-11-30-field",
     "athleteId": "ath-10",
     "athleteName": "MAGUI",
