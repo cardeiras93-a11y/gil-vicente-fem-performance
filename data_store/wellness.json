@@ -30123,7 +30123,13 @@
     "needsPhysio": true,
     "physioReason": "bolhas nos pés",
     "createdAt": "2026-09-10T11:04:56.407Z",
-    "keepFine": false
+    "keepFine": false,
+    "submittedAt": "2026-09-10T11:04:56.407Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "reviewedAt": null,
+    "reviewedBy": null
   },
   {
     "id": "wel-1789038280253",
