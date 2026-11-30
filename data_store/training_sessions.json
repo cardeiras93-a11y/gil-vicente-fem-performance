@@ -7946,7 +7946,7 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+2",
-      "updatedAt": 1796059173285,
+      "updatedAt": 1796059173705,
       "complementaryWork": {
         "mobility": true,
         "foamRoller": true,
@@ -7954,7 +7954,8 @@
         "lowerBody": false,
         "core": true,
         "iceBath": true,
-        "sauna": true
+        "sauna": true,
+        "cardioSubmax": true
       }
     },
     "2026-12-04": {
