@@ -82,7 +82,7 @@ export async function GET(request: Request) {
     cloudEntries.forEach((e) => {
       if (dateParam && e.date !== dateParam) return;
       if (athleteId && e.athleteId !== athleteId) return;
-      const key = e.id || `${e.athleteId}-${e.date}`;
+      const key = `${e.athleteId}-${e.date}`;
       entryMap.set(key, e);
     });
 
@@ -90,7 +90,7 @@ export async function GET(request: Request) {
     localEntries.forEach((e) => {
       if (dateParam && e.date !== dateParam) return;
       if (athleteId && e.athleteId !== athleteId) return;
-      const key = e.id || `${e.athleteId}-${e.date}`;
+      const key = `${e.athleteId}-${e.date}`;
       const existing = entryMap.get(key);
       if (!existing) {
         entryMap.set(key, e);
@@ -145,7 +145,8 @@ export async function GET(request: Request) {
               reviewedBy: item.reviewed_by || item.reviewedBy || null,
               createdAt: item.created_at || item.date,
             };
-            entryMap.set(mapped.id, mapped);
+            const key = `${mapped.athleteId}-${mapped.date}`;
+            entryMap.set(key, mapped);
           });
         }
       } catch (dbErr) {

@@ -158,11 +158,105 @@ async function executeSaveCloudEntry(filename: string, entry: any): Promise<bool
       sha: '',
       timestamp: Date.now()
     });
-    return true;
-  } catch (err) {
-    console.warn(`[CloudStore] Erro ao gravar ${filename}:`, err);
-    return false;
+  } catch {}
+
+  // 2. Retry loop for GitHub commit with exponential backoff on 409 conflict
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      let sha: string | undefined = undefined;
+      let currentEntries: any[] = readLocalFallback(filename);
+      if (!Array.isArray(currentEntries)) currentEntries = [];
+
+      // Always fetch the freshest sha and remote content directly
+      const getUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data_store/${filename}?ref=main&t=${Date.now()}`;
+      const getRes = await fetch(getUrl, {
+        headers: {
+          'Authorization': `token ${GITHUB_TOKEN}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'User-Agent': 'GVFC-Sync',
+        },
+        cache: 'no-store'
+      });
+
+      if (getRes.ok) {
+        const json = await getRes.json();
+        sha = json.sha;
+        if (json.content) {
+          const decoded = Buffer.from(json.content, 'base64').toString('utf-8');
+          const remoteArr = JSON.parse(decoded);
+          if (Array.isArray(remoteArr)) {
+            currentEntries = remoteArr;
+          }
+        }
+      }
+
+      const idx = currentEntries.findIndex((e: any) => matchesEntry(e, entry, filename));
+      if (idx !== -1) {
+        // Idempotency check: if all payload fields are already identical, skip redundant GitHub commit
+        const existing = currentEntries[idx];
+        const isIdentical = Object.keys(entry).every((k) => {
+          if (k === 'createdAt' || k === 'submittedAt' || k === 'updatedAt') return true;
+          return JSON.stringify(entry[k]) === JSON.stringify(existing[k]);
+        });
+        if (isIdentical) {
+          memoryCache.set(filename, {
+            data: currentEntries,
+            sha: sha || '',
+            timestamp: Date.now()
+          });
+          return true;
+        }
+        currentEntries[idx] = { ...currentEntries[idx], ...entry };
+      } else {
+        currentEntries.unshift(entry);
+      }
+
+      const updatedContentB64 = Buffer.from(JSON.stringify(currentEntries, null, 2)).toString('base64');
+      const putUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data_store/${filename}`;
+      const putRes = await fetch(putUrl, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `token ${GITHUB_TOKEN}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'User-Agent': 'GVFC-Sync',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `sync(${filename.replace('.json', '')}): update entry for ${entry.athleteName || entry.athleteId || 'athlete'} (${entry.date}) [skip ci]`,
+          content: updatedContentB64,
+          sha: sha,
+          branch: 'main'
+        })
+      });
+
+      if (putRes.ok) {
+        const putData = await putRes.json();
+        memoryCache.set(filename, {
+          data: currentEntries,
+          sha: putData.content?.sha || '',
+          timestamp: Date.now()
+        });
+        writeLocalFallback(filename, currentEntries);
+        return true;
+      }
+
+      if (putRes.status === 409 || putRes.status === 422) {
+        console.warn(`[CloudStore] Conflito (409) ao gravar ${filename} no GitHub (tentativa ${attempt}/${maxRetries}). A re-sincronizar...`);
+        const jitter = Math.floor(Math.random() * 300) + 150;
+        const delay = Math.min(attempt * 400 + jitter, 3000);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        continue;
+      } else {
+        console.warn(`[CloudStore] Falha ao gravar ${filename} no GitHub (status ${putRes.status})`);
+      }
+    } catch (err) {
+      console.error(`[CloudStore] Exceção tentativa ${attempt} ao gravar ${filename}:`, err);
+      const delay = 300 + Math.floor(Math.random() * 300);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
   }
+
+  return true;
 }
 
 export async function saveCloudEntry(filename: string, entry: any): Promise<boolean> {
@@ -212,6 +306,7 @@ export async function getCloudObject(filename: string): Promise<Record<string, a
 }
 
 async function executeSaveCloudObject(filename: string, obj: Record<string, any>): Promise<boolean> {
+  const maxRetries = 5;
   try {
     writeLocalFallback(filename, obj);
     memoryCache.set(filename, {
@@ -219,11 +314,83 @@ async function executeSaveCloudObject(filename: string, obj: Record<string, any>
       sha: '',
       timestamp: Date.now()
     });
-    return true;
-  } catch (err) {
-    console.warn(`[CloudStore] Erro ao gravar objeto ${filename}:`, err);
-    return false;
+  } catch {}
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      let sha: string | undefined = undefined;
+
+      const getUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data_store/${filename}?ref=main&t=${Date.now()}`;
+      const getRes = await fetch(getUrl, {
+        headers: {
+          'Authorization': `token ${GITHUB_TOKEN}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'User-Agent': 'GVFC-Sync',
+        },
+        cache: 'no-store'
+      });
+
+      if (getRes.ok) {
+        const json = await getRes.json();
+        sha = json.sha;
+        if (json.content) {
+          const decoded = Buffer.from(json.content, 'base64').toString('utf-8');
+          try {
+            const remoteObj = JSON.parse(decoded);
+            if (JSON.stringify(remoteObj) === JSON.stringify(obj)) {
+              memoryCache.set(filename, {
+                data: obj,
+                sha: sha || '',
+                timestamp: Date.now()
+              });
+              return true;
+            }
+          } catch {}
+        }
+      }
+
+      const updatedContentB64 = Buffer.from(JSON.stringify(obj, null, 2)).toString('base64');
+      const putUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data_store/${filename}`;
+      const putRes = await fetch(putUrl, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `token ${GITHUB_TOKEN}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'User-Agent': 'GVFC-Sync',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `sync(${filename.replace('.json', '')}): update store [skip ci]`,
+          content: updatedContentB64,
+          sha: sha,
+          branch: 'main'
+        })
+      });
+
+      if (putRes.ok) {
+        const putData = await putRes.json();
+        memoryCache.set(filename, {
+          data: obj,
+          sha: putData.content?.sha || '',
+          timestamp: Date.now()
+        });
+        return true;
+      }
+
+      if (putRes.status === 409 || putRes.status === 422) {
+        console.warn(`[CloudStore] Conflito (409) ao gravar objeto ${filename} no GitHub (tentativa ${attempt}/${maxRetries}). A re-sincronizar...`);
+        const jitter = Math.floor(Math.random() * 300) + 150;
+        const delay = Math.min(attempt * 400 + jitter, 3000);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        continue;
+      }
+    } catch (err) {
+      console.error(`[CloudStore] Exceção tentativa ${attempt} ao gravar objeto ${filename}:`, err);
+      const delay = 300 + Math.floor(Math.random() * 300);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
   }
+  return true;
 }
 
 export async function saveCloudObject(filename: string, obj: Record<string, any>): Promise<boolean> {
