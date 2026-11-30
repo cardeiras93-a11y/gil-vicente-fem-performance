@@ -1,5 +1,26 @@
 [
   {
+    "id": "rpe-ath-22-2026-11-30-field",
+    "athleteId": "ath-22",
+    "athleteName": "SIMÃES",
+    "date": "2026-11-30",
+    "sessionType": "field",
+    "physicalDemand": 5,
+    "postFatigue": 5,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {},
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-11-30T11:35:23.798Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-11-30T11:35:23.798Z"
+  },
+  {
     "id": "rpe-ath-17-2026-11-30-field",
     "athleteId": "ath-17",
     "athleteName": "RIBEIRO",
