@@ -7881,10 +7881,12 @@
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
       "complementaryWork": {
-        "core": false
+        "core": true,
+        "upperBody": true,
+        "iceBath": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059099748
+      "updatedAt": 1796059101535
     },
     "2026-12-01": {
       "date": "2026-12-01",
