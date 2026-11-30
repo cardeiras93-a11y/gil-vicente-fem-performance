@@ -7883,14 +7883,12 @@
       "complementaryWork": {
         "core": true,
         "upperBody": true,
-        "iceBath": false,
-        "sauna": false,
-        "mobility": true,
-        "foamRoller": true,
-        "injuryPrevention": true
+        "iceBath": true,
+        "sauna": true,
+        "mobility": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059157310
+      "updatedAt": 1796059103082
     },
     "2026-12-01": {
       "date": "2026-12-01",
@@ -7907,16 +7905,9 @@
       "tempDelta": 5,
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
-      "complementaryWork": {
-        "lowerBody": true,
-        "upperBody": true,
-        "core": true,
-        "mobility": true,
-        "foamRoller": true,
-        "injuryPrevention": true
-      },
+      "complementaryWork": {},
       "athleteStatuses": {},
-      "updatedAt": 1796059112506,
+      "updatedAt": 1796059064817,
       "matchCategory": "championship"
     },
     "2026-12-02": {
