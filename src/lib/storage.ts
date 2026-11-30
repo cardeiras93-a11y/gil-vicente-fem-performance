@@ -632,22 +632,36 @@ export async function saveMatchCustomizationsToCloud(updates: {
   }
 }
 
-export async function syncAllDataFromCloud(): Promise<boolean> {
+let lastSyncTimestamp = 0;
+let activeSyncPromise: Promise<boolean> | null = null;
+const SYNC_THROTTLE_MS = 25000; // 25s throttle to protect bandwidth
+
+export async function syncAllDataFromCloud(force = false): Promise<boolean> {
   if (typeof window === 'undefined') return false;
 
-  try {
-    // 1. Sync credentials / PINs first
-    await syncCredentialsFromCloud();
+  const now = Date.now();
+  if (!force && (now - lastSyncTimestamp < SYNC_THROTTLE_MS)) {
+    return true;
+  }
 
-    // 1b. Sync matches customizations (minutes, categories, custom matches across all devices)
-    await syncMatchDataFromCloud();
+  if (activeSyncPromise) {
+    return activeSyncPromise;
+  }
 
-    // 1c. Sync entire mobility & gym library with cloud
-    await syncMobilityLibraryWithCloud();
-
-    // 2. Sync training sessions & calendar schedule
+  activeSyncPromise = (async () => {
     try {
-      const res = await secureFetch(`/api/training-sessions?t=${Date.now()}`, { cache: 'no-store' });
+      // 1. Sync credentials / PINs first
+      await syncCredentialsFromCloud();
+
+      // 1b. Sync matches customizations (minutes, categories, custom matches across all devices)
+      await syncMatchDataFromCloud();
+
+      // 1c. Sync entire mobility & gym library with cloud
+      await syncMobilityLibraryWithCloud();
+
+      // 2. Sync training sessions & calendar schedule
+      try {
+        const res = await secureFetch(`/api/training-sessions?t=${Date.now()}`, { cache: 'no-store' });
       const data = await res.json();
       const remoteSessions = data?.sessions || data?.data?.sessions;
       const remoteSchedule = data?.schedule || data?.data?.schedule;
@@ -902,11 +916,17 @@ export async function syncAllDataFromCloud(): Promise<boolean> {
       }
     } catch {}
 
-    return true;
-  } catch (e) {
-    console.warn('Erro ao sincronizar dados da nuvem:', e);
-    return false;
-  }
+      lastSyncTimestamp = Date.now();
+      return true;
+    } catch (e) {
+      console.warn('Erro ao sincronizar dados da nuvem:', e);
+      return false;
+    } finally {
+      activeSyncPromise = null;
+    }
+  })();
+
+  return activeSyncPromise;
 }
 
 export function getAthletePin(athleteId: string): string | null {

@@ -126,8 +126,9 @@ export async function GET(request: Request) {
         if (dateParam) {
           query = query.eq('date', dateParam);
         } else {
-          // Limit to recent entries to protect egress bandwidth
-          query = query.limit(120);
+          // Limit to the last 30 days and max 60 entries to protect Supabase egress bandwidth
+          const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+          query = query.gte('date', thirtyDaysAgo).limit(60);
         }
         const { data, error } = await query;
         if (!error && data) {
@@ -153,38 +154,12 @@ export async function GET(request: Request) {
               submittedAtPost: item.submitted_at_post || item.post_weight_time || item.submittedAtPost || null,
               createdAt: item.created_at || item.date,
             };
-            entryMap.set(mapped.id, mapped);
+            const key = `${mapped.athleteId}-${mapped.date}`;
+            entryMap.set(key, mapped);
           });
         }
       } catch (dbErr) {
         console.warn('Erro ao ler tabela hydration_entries:', dbErr);
-      }
-
-      // 3. Fallback: only read __HYDRATION_ENTRIES__ if entryMap is still empty
-      if (entryMap.size === 0) {
-        try {
-          const { data: athData, error: athError } = await supabase
-            .from('athletes')
-            .select('name')
-            .eq('id', '__HYDRATION_ENTRIES__')
-            .single();
-
-          if (!athError && athData?.name) {
-            const fallbackList: any[] = JSON.parse(athData.name);
-            if (Array.isArray(fallbackList)) {
-              fallbackList.forEach((e) => {
-                if (dateParam && e.date !== dateParam) return;
-                if (athleteId && e.athleteId !== athleteId) return;
-                const key = e.id || `${e.athleteId}-${e.date}`;
-                if (!entryMap.has(key)) {
-                  entryMap.set(key, e);
-                }
-              });
-            }
-          }
-        } catch (e) {
-          console.warn('Erro ao ler fallback __HYDRATION_ENTRIES__ de athletes:', e);
-        }
       }
     }
 
@@ -333,38 +308,6 @@ export async function POST(request: Request) {
       } catch (e) {
         console.warn('Erro na tabela hydration_entries (ignorado):', e);
       }
-
-      // 2b. Always upsert fallback __HYDRATION_ENTRIES__ row in athletes table for guaranteed persistence
-      try {
-        let existingFallback: any[] = [];
-        const { data: athData } = await supabase
-          .from('athletes')
-          .select('name')
-          .eq('id', '__HYDRATION_ENTRIES__')
-          .single();
-
-        if (athData?.name) {
-          try { existingFallback = JSON.parse(athData.name); } catch {}
-        }
-
-        const index = existingFallback.findIndex((e: any) => e.id === entryToSave.id || (e.date === entryToSave.date && e.athleteId === entryToSave.athleteId));
-        if (index !== -1) {
-          existingFallback[index] = { ...existingFallback[index], ...entryToSave };
-        } else {
-          existingFallback.unshift(entryToSave);
-        }
-
-        await supabase.from('athletes').upsert(
-          {
-            id: '__HYDRATION_ENTRIES__',
-            name: JSON.stringify(existingFallback),
-            created_at: new Date().toISOString(),
-          },
-          { onConflict: 'id' }
-        );
-      } catch (e) {
-        console.error('Erro ao guardar fallback __HYDRATION_ENTRIES__ em athletes:', e);
-      }
     }
 
     return NextResponse.json(
@@ -389,34 +332,10 @@ export async function DELETE(request: Request) {
     }
 
     if (isSupabaseConfigured && supabase) {
-      // 1. Try deleting from primary hydration_entries table
+      // 1. Delete from primary hydration_entries table
       try {
         await supabase.from('hydration_entries').delete().eq('id', id);
       } catch {}
-
-      // 2. Also delete from fallback __HYDRATION_ENTRIES__ row in athletes table
-      try {
-        const { data: athData } = await supabase
-          .from('athletes')
-          .select('name')
-          .eq('id', '__HYDRATION_ENTRIES__')
-          .single();
-
-        if (athData?.name) {
-          const fallbackList: any[] = JSON.parse(athData.name);
-          const filtered = fallbackList.filter((e) => e.id !== id);
-          await supabase.from('athletes').upsert(
-            {
-              id: '__HYDRATION_ENTRIES__',
-              name: JSON.stringify(filtered),
-              created_at: new Date().toISOString(),
-            },
-            { onConflict: 'id' }
-          );
-        }
-      } catch (e) {
-        console.error('Erro ao apagar registo em fallback __HYDRATION_ENTRIES__:', e);
-      }
     }
 
     try {

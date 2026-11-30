@@ -123,8 +123,9 @@ export async function GET(request: Request) {
         if (dateParam) {
           query = query.eq('date', dateParam);
         } else {
-          // Limit to recent entries to protect egress bandwidth
-          query = query.limit(120);
+          // Limit to the last 30 days and max 60 entries to protect Supabase egress bandwidth
+          const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+          query = query.gte('date', thirtyDaysAgo).limit(60);
         }
         const { data, error } = await query;
         if (!error && data) {
@@ -151,43 +152,12 @@ export async function GET(request: Request) {
               reviewedBy: item.reviewed_by || item.reviewedBy || null,
               createdAt: item.created_at || item.date,
             };
-            entryMap.set(mapped.id, mapped);
+            const key = `${mapped.athleteId}-${mapped.date}-${mapped.sessionType}`;
+            entryMap.set(key, mapped);
           });
         }
       } catch (dbErr) {
         console.warn('Erro ao ler tabela rpe_entries:', dbErr);
-      }
-
-      // 3. Fallback: only read __RPE_ENTRIES__ if entryMap is still empty
-      if (entryMap.size === 0) {
-        try {
-          const { data: athData, error: athError } = await supabase
-            .from('athletes')
-            .select('name')
-            .eq('id', '__RPE_ENTRIES__')
-            .single();
-
-          if (!athError && athData?.name) {
-            const fallbackList: any[] = JSON.parse(athData.name);
-            if (Array.isArray(fallbackList)) {
-              fallbackList.forEach((e) => {
-                if (e) {
-                  if (dateParam && e.date !== dateParam) return;
-                  if (athleteId && e.athleteId !== athleteId) return;
-                  const sType = (e.id && e.id.includes('gym_lower')) ? 'gym_lower' : (e.sessionType || 'field');
-                  e.sessionType = sType;
-                  e.sessionDurationMin = Number(e.sessionDurationMin || (sType === 'gym_lower' ? 45 : 90));
-                  const key = e.id || `${e.athleteId}-${e.date}-${sType}`;
-                  if (!entryMap.has(key)) {
-                    entryMap.set(key, e);
-                  }
-                }
-              });
-            }
-          }
-        } catch (e) {
-          console.warn('Erro ao ler fallback __RPE_ENTRIES__ de athletes:', e);
-        }
       }
     }
 
@@ -283,39 +253,6 @@ export async function POST(request: Request) {
         ], { onConflict: 'id' });
       } catch (e) {
         console.warn('Erro na tabela rpe_entries (ignorado):', e);
-      }
-
-      // 2b. Always upsert fallback __RPE_ENTRIES__ row in athletes table for guaranteed persistence
-      try {
-        let existingFallback: any[] = [];
-        const { data: athData } = await supabase
-          .from('athletes')
-          .select('name')
-          .eq('id', '__RPE_ENTRIES__')
-          .single();
-
-        if (athData?.name) {
-          try { existingFallback = JSON.parse(athData.name); } catch {}
-        }
-
-        const targetType = entryToSave.sessionType || 'field';
-        const index = existingFallback.findIndex((e: any) => e.id === entryToSave.id || (e.date === entryToSave.date && e.athleteId === entryToSave.athleteId && (e.sessionType || 'field') === targetType));
-        if (index !== -1) {
-          existingFallback[index] = { ...existingFallback[index], ...entryToSave };
-        } else {
-          existingFallback.unshift(entryToSave);
-        }
-
-        await supabase.from('athletes').upsert(
-          {
-            id: '__RPE_ENTRIES__',
-            name: JSON.stringify(existingFallback),
-            created_at: new Date().toISOString(),
-          },
-          { onConflict: 'id' }
-        );
-      } catch (e) {
-        console.error('Erro ao guardar fallback __RPE_ENTRIES__ em athletes:', e);
       }
     }
 
