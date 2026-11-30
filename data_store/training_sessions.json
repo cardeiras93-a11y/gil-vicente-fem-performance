@@ -7868,7 +7868,7 @@
     "2026-11-30": {
       "date": "2026-11-30",
       "dayType": "training",
-      "matchDayOffset": "MD-1",
+      "matchDayOffset": "MD",
       "startTime": "09:00",
       "endTime": "10:30",
       "durationMin": 90,
@@ -7881,10 +7881,17 @@
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
       "complementaryWork": {
-        "upperBody": true
+        "core": true,
+        "upperBody": true,
+        "iceBath": false,
+        "sauna": false,
+        "mobility": true,
+        "foamRoller": true,
+        "injuryPrevention": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059097894
+      "updatedAt": 1796059215286,
+      "matchCategory": "championship"
     },
     "2026-12-01": {
       "date": "2026-12-01",
@@ -7919,14 +7926,20 @@
       "startTime": "09:00",
       "endTime": "10:30",
       "dayType": "training",
-      "matchDayOffset": "MD+1",
-      "updatedAt": 1796059161815,
+      "matchDayOffset": "MD",
+      "updatedAt": 1796059221008,
       "complementaryWork": {
         "lowerBody": false,
         "upperBody": true,
         "core": true,
-        "iceBath": true
-      }
+        "iceBath": true,
+        "sauna": true,
+        "cardioSubmax": true,
+        "injuryPrevention": true,
+        "foamRoller": true,
+        "mobility": true
+      },
+      "matchCategory": "championship"
     },
     "2026-12-03": {
       "date": "2026-12-03",
@@ -7935,12 +7948,16 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+2",
-      "updatedAt": 1796059167747,
+      "updatedAt": 1796059173705,
       "complementaryWork": {
         "mobility": true,
         "foamRoller": true,
-        "upperBody": true,
-        "lowerBody": true
+        "upperBody": false,
+        "lowerBody": false,
+        "core": true,
+        "iceBath": true,
+        "sauna": true,
+        "cardioSubmax": true
       }
     },
     "2026-12-04": {
@@ -8041,7 +8058,7 @@
     "2026-11-01": "rest",
     "2026-11-08": "rest",
     "2026-11-22": "rest",
-    "2026-11-30": "match",
+    "2026-11-30": "training",
     "2026-12-01": "rest",
     "2026-12-02": "training",
     "2026-12-03": "training",
