@@ -7925,9 +7925,9 @@
       "durationMin": 90,
       "startTime": "09:00",
       "endTime": "10:30",
-      "dayType": "training",
-      "matchDayOffset": "MD+1",
-      "updatedAt": 1796059163983,
+      "dayType": "match",
+      "matchDayOffset": "MD",
+      "updatedAt": 1796059218111,
       "complementaryWork": {
         "lowerBody": false,
         "upperBody": true,
@@ -7938,7 +7938,8 @@
         "injuryPrevention": true,
         "foamRoller": true,
         "mobility": true
-      }
+      },
+      "matchCategory": "championship"
     },
     "2026-12-03": {
       "date": "2026-12-03",
@@ -8059,7 +8060,7 @@
     "2026-11-22": "rest",
     "2026-11-30": "training",
     "2026-12-01": "rest",
-    "2026-12-02": "training",
+    "2026-12-02": "match",
     "2026-12-03": "training",
     "2026-12-04": "match"
   },
