@@ -1,5 +1,28 @@
 [
   {
+    "id": "rpe-ath-5-2026-11-30-field",
+    "athleteId": "ath-5",
+    "athleteName": "FAITH",
+    "date": "2026-11-30",
+    "sessionType": "field",
+    "physicalDemand": 1,
+    "postFatigue": 1,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {
+      "Adutores (D/E)": 4
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-11-30T11:15:16.784Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-11-30T11:15:16.784Z"
+  },
+  {
     "id": "rpe-ath-28-2026-11-30-field",
     "athleteId": "ath-28",
     "athleteName": "IZZY",
