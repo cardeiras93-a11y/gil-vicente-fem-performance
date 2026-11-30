@@ -7895,6 +7895,7 @@
     "2026-12-01": {
       "date": "2026-12-01",
       "dayType": "rest",
+      "matchCategory": "championship",
       "matchDayOffset": "MD",
       "startTime": "10:30",
       "endTime": "12:30",
@@ -7916,8 +7917,7 @@
         "injuryPrevention": true
       },
       "athleteStatuses": {},
-      "updatedAt": 1796059112506,
-      "matchCategory": "championship"
+      "updatedAt": 1796059112506
     },
     "2026-12-02": {
       "date": "2026-12-02",
@@ -7946,12 +7946,14 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+2",
-      "updatedAt": 1796059170738,
+      "updatedAt": 1796059172952,
       "complementaryWork": {
         "mobility": true,
         "foamRoller": true,
         "upperBody": false,
-        "lowerBody": false
+        "lowerBody": false,
+        "core": true,
+        "iceBath": true
       }
     },
     "2026-12-04": {
