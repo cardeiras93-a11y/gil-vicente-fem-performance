@@ -1,5 +1,26 @@
 [
   {
+    "id": "rpe-ath-14-2026-11-26-field",
+    "athleteId": "ath-14",
+    "athleteName": "MERIVA",
+    "date": "2026-11-26",
+    "sessionType": "field",
+    "physicalDemand": 5,
+    "postFatigue": 5,
+    "sessionDurationMin": 120,
+    "muscleFatigue": {},
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-11-26T21:57:43.069Z",
+    "isLate": true,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": true,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-11-26T21:57:43.069Z"
+  },
+  {
     "id": "rpe-ath-1-2026-11-30-field",
     "athleteId": "ath-1",
     "athleteName": "CARLOTA",
