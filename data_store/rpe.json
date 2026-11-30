@@ -15,9 +15,9 @@
     "isLate": true,
     "isAuthorizedLate": false,
     "approvalStatus": "approved",
-    "keepFine": true,
-    "reviewedAt": null,
-    "reviewedBy": null,
+    "keepFine": false,
+    "reviewedAt": "2026-11-30T15:12:52.865Z",
+    "reviewedBy": "Treinador",
     "createdAt": "2026-11-30T15:12:22.976Z"
   },
   {
