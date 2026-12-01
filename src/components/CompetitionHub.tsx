@@ -633,8 +633,8 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
           {/* VIEW 1: LIVE SOFASCORE STANDINGS + NEXT ROUND FIXTURES */}
           {subView === 'standings' && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-900/70">
+              <div className="rounded-2xl border border-brand-blue/40 border-t-2 border-t-brand-red/70 bg-gradient-to-b from-[#0C2340] via-[#0B1220] to-slate-950 overflow-hidden shadow-xl">
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/80 bg-[#0C2340]/90">
                   <div className="flex items-center gap-2">
                     <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                     <span className="text-xs font-black uppercase tracking-wider text-white">
@@ -646,18 +646,20 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
                   </span>
                 </div>
 
-                <div className="bg-white p-2 sm:p-3 flex justify-center">
-                  <iframe
-                    id="sofa-standings-embed-97061-102339"
-                    title="Classificação da liga"
-                    src="https://widgets.sofascore.com/pt-PT/embed/tournament/97061/season/102339/standings/II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North?widgetTitle=II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North&showCompetitionLogo=true"
-                    style={{ height: '563px', maxWidth: '768px', width: '100%' }}
-                    frameBorder="0"
-                    scrolling="no"
-                  />
+                <div className="bg-[#0B1220] px-1.5 sm:px-3 py-2 flex justify-center">
+                  <div className="w-full max-w-[768px] rounded-xl overflow-hidden border border-slate-800/80 bg-[#171C26]">
+                    <iframe
+                      id="sofa-standings-embed-97061-102339"
+                      title="Classificação da liga"
+                      src="https://widgets.sofascore.com/pt-PT/embed/tournament/97061/season/102339/standings/II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North?widgetTitle=II%20Divis%C3%A3o%20Feminina%2026%2F27%20%E2%80%A2%20S%C3%A9rie%20Norte&showCompetitionLogo=true&widgetTheme=dark"
+                      style={{ height: '540px', maxWidth: '768px', width: '100%', display: 'block', background: 'transparent' }}
+                      frameBorder="0"
+                      scrolling="no"
+                    />
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/80 border-t border-slate-800 text-[10px] text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/90 border-t border-slate-800/80 text-[10px] text-slate-400">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-1.5">
                       <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
