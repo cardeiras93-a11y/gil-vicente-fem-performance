@@ -78,6 +78,7 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
   });
 
   const [subView, setSubView] = useState<'standings' | 'upcoming' | 'played'>('standings');
+  const [standingsSource, setStandingsSource] = useState<'sofascore' | 'club'>('sofascore');
   const [compFilter, setCompFilter] = useState<'all' | 'II Divisão' | 'Taça de Portugal'>('all');
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -750,139 +751,218 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
             </button>
           </div>
 
-          {/* VIEW 1: STANDINGS TABLE */}
+          {/* VIEW 1: STANDINGS TABLE (Live SofaScore Widget + Club Regulation Table) */}
           {subView === 'standings' && (
-            <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/70">
-                <span className="text-xs font-black uppercase tracking-wider text-white">
-                  Tabela Classificativa • {data.phaseName}
-                </span>
-                <span className="text-[10px] font-semibold text-slate-400">
-                  {sortedStandings.length} Equipas
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-slate-950/80 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                      <th className="py-2.5 pl-3 pr-1.5 w-8 text-center">#</th>
-                      <th className="py-2.5 px-2">Equipa</th>
-                      <th className="py-2.5 px-1.5 text-center">J</th>
-                      <th className="py-2.5 px-1.5 text-center">V</th>
-                      <th className="py-2.5 px-1.5 text-center">E</th>
-                      <th className="py-2.5 px-1.5 text-center">D</th>
-                      <th className="py-2.5 px-1.5 text-center hidden sm:table-cell">GM:GS</th>
-                      <th className="py-2.5 px-1.5 text-center">DG</th>
-                      <th className="py-2.5 pl-1.5 pr-3 text-center text-white">PTS</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/70 text-xs">
-                    {sortedStandings.map((row, idx) => {
-                      const pos = idx + 1;
-                      const isGil = Boolean(row.isGilVicente || row.team.toLowerCase().includes('gil vicente'));
-                      const promoSpots = data.promotionSpots || 3;
-                      const isPromotionZone = pos <= promoSpots;
-
-                      return (
-                        <tr
-                          key={row.team}
-                          className={`transition-colors ${
-                            isGil
-                              ? 'bg-gradient-to-r from-[#0C2340] via-sky-950/60 to-slate-900/60 font-bold'
-                              : 'hover:bg-slate-800/30'
-                          }`}
-                        >
-                          <td className="py-3 pl-3 pr-1.5 text-center relative">
-                            <span
-                              className={`absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full ${
-                                isPromotionZone ? 'bg-emerald-400' : 'bg-amber-500/60'
-                              }`}
-                              title={isPromotionZone ? '2.ª Fase • Apuramento de Campeão / Subida' : '2.ª Fase • Manutenção e Descida'}
-                            />
-                            <span
-                              className={`inline-flex h-6 w-6 items-center justify-center rounded-lg text-[11px] font-black ${
-                                isGil
-                                  ? 'bg-brand-red text-white shadow-sm'
-                                  : isPromotionZone
-                                  ? 'bg-emerald-500/20 text-emerald-300'
-                                  : 'bg-slate-800 text-slate-400'
-                              }`}
-                            >
-                              {pos}
-                            </span>
-                          </td>
-                          <td className="py-3 px-2">
-                            <div className="flex items-center gap-2">
-                              <span className={`truncate ${isGil ? 'text-white font-black' : 'text-slate-200 font-semibold'}`}>
-                                {row.team}
-                              </span>
-                              {isGil && (
-                                <span className="shrink-0 rounded-md bg-brand-red/25 border border-brand-red/50 px-1.5 py-0.5 text-[9px] font-black uppercase text-rose-300">
-                                  GVFC
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="py-3 px-1.5 text-center text-slate-300 font-semibold">{row.played}</td>
-                          <td className="py-3 px-1.5 text-center text-emerald-400 font-semibold">{row.won}</td>
-                          <td className="py-3 px-1.5 text-center text-amber-300 font-semibold">{row.drawn}</td>
-                          <td className="py-3 px-1.5 text-center text-rose-400 font-semibold">{row.lost}</td>
-                          <td className="py-3 px-1.5 text-center text-slate-400 hidden sm:table-cell">
-                            {row.goalsFor}:{row.goalsAgainst}
-                          </td>
-                          <td
-                            className={`py-3 px-1.5 text-center font-bold ${
-                              row.goalDiff > 0
-                                ? 'text-emerald-400'
-                                : row.goalDiff < 0
-                                ? 'text-rose-400'
-                                : 'text-slate-400'
-                            }`}
-                          >
-                            {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}
-                          </td>
-                          <td className="py-3 pl-1.5 pr-3 text-center">
-                            <span
-                              className={`inline-block min-w-[28px] rounded-lg px-2 py-0.5 text-xs font-black ${
-                                isGil
-                                  ? 'bg-amber-400 text-slate-950'
-                                  : 'bg-slate-800/90 text-white'
-                              }`}
-                            >
-                              {row.points}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/60 border-t border-slate-800 text-[10px] text-slate-400">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
-                    <span className="text-emerald-300 font-bold">2.ª Fase • Apuramento de Campeão / Subida (Top {data.promotionSpots || 3})</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/70" />
-                    <span>2.ª Fase • Manutenção e Descida ({(data.promotionSpots || 3) + 1}.º ao {sortedStandings.length}.º)</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <a
-                    href="https://resultados.fpf.pt/Competition/Details?competitionId=29910&seasonId=106"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
+            <div className="space-y-3">
+              {/* Source Switcher */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/80 px-3 py-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setStandingsSource('sofascore')}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-black transition-all ${
+                      standingsSource === 'sofascore'
+                        ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                        : 'bg-slate-800/80 text-slate-300 hover:text-white'
+                    }`}
                   >
-                    FPF Oficial ↗
-                  </a>
-                  <span>Atualizado: {new Date(data.updatedAt).toLocaleDateString('pt-PT')}</span>
+                    <span className="inline-block h-2 w-2 rounded-full bg-current animate-pulse" />
+                    <span>Ao Vivo • SofaScore</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStandingsSource('club')}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-black transition-all ${
+                      standingsSource === 'club'
+                        ? 'bg-sky-400 text-slate-950 shadow-sm'
+                        : 'bg-slate-800/80 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <span>Tabela Clube (Top {data.promotionSpots || 3})</span>
+                  </button>
                 </div>
+
+                <a
+                  href="https://resultados.fpf.pt/Competition/Details?competitionId=29910&seasonId=106"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
+                >
+                  FPF Oficial ↗
+                </a>
               </div>
+
+              {standingsSource === 'sofascore' ? (
+                <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
+                  <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-900/70">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-xs font-black uppercase tracking-wider text-white">
+                        Classificação Automática • {data.phaseName}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-300">Tempo Real</span>
+                  </div>
+
+                  <div className="bg-white p-2 sm:p-3 flex justify-center">
+                    <iframe
+                      id="sofa-standings-embed-97061-102339"
+                      title="Classificação da liga"
+                      src="https://widgets.sofascore.com/pt-PT/embed/tournament/97061/season/102339/standings/II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North?widgetTitle=II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North&showCompetitionLogo=true"
+                      style={{ height: '563px', maxWidth: '768px', width: '100%' }}
+                      frameBorder="0"
+                      scrolling="no"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/80 border-t border-slate-800 text-[10px] text-slate-400">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+                        <span className="text-emerald-300 font-bold">2.ª Fase • Apuramento de Campeão / Subida (Top {data.promotionSpots || 3})</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/70" />
+                        <span>2.ª Fase • Manutenção e Descida (4.º ao 6.º)</span>
+                      </div>
+                    </div>
+                    <div>
+                      Classificação fornecida pelo{' '}
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https://www.sofascore.com/pt-pt/football/tournament/portugal/campeonato-nacional-ii-women/29391#id:102339"
+                        className="font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
+                      >
+                        Sofascore ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/70">
+                    <span className="text-xs font-black uppercase tracking-wider text-white">
+                      Tabela Classificativa • {data.phaseName}
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-400">
+                      {sortedStandings.length} Equipas
+                    </span>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="bg-slate-950/80 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                          <th className="py-2.5 pl-3 pr-1.5 w-8 text-center">#</th>
+                          <th className="py-2.5 px-2">Equipa</th>
+                          <th className="py-2.5 px-1.5 text-center">J</th>
+                          <th className="py-2.5 px-1.5 text-center">V</th>
+                          <th className="py-2.5 px-1.5 text-center">E</th>
+                          <th className="py-2.5 px-1.5 text-center">D</th>
+                          <th className="py-2.5 px-1.5 text-center hidden sm:table-cell">GM:GS</th>
+                          <th className="py-2.5 px-1.5 text-center">DG</th>
+                          <th className="py-2.5 pl-1.5 pr-3 text-center text-white">PTS</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/70 text-xs">
+                        {sortedStandings.map((row, idx) => {
+                          const pos = idx + 1;
+                          const isGil = Boolean(row.isGilVicente || row.team.toLowerCase().includes('gil vicente'));
+                          const promoSpots = data.promotionSpots || 3;
+                          const isPromotionZone = pos <= promoSpots;
+
+                          return (
+                            <tr
+                              key={row.team}
+                              className={`transition-colors ${
+                                isGil
+                                  ? 'bg-gradient-to-r from-[#0C2340] via-sky-950/60 to-slate-900/60 font-bold'
+                                  : 'hover:bg-slate-800/30'
+                              }`}
+                            >
+                              <td className="py-3 pl-3 pr-1.5 text-center relative">
+                                <span
+                                  className={`absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full ${
+                                    isPromotionZone ? 'bg-emerald-400' : 'bg-amber-500/60'
+                                  }`}
+                                  title={isPromotionZone ? '2.ª Fase • Apuramento de Campeão / Subida' : '2.ª Fase • Manutenção e Descida'}
+                                />
+                                <span
+                                  className={`inline-flex h-6 w-6 items-center justify-center rounded-lg text-[11px] font-black ${
+                                    isGil
+                                      ? 'bg-brand-red text-white shadow-sm'
+                                      : isPromotionZone
+                                      ? 'bg-emerald-500/20 text-emerald-300'
+                                      : 'bg-slate-800 text-slate-400'
+                                  }`}
+                                >
+                                  {pos}
+                                </span>
+                              </td>
+                              <td className="py-3 px-2">
+                                <div className="flex items-center gap-2">
+                                  <span className={`truncate ${isGil ? 'text-white font-black' : 'text-slate-200 font-semibold'}`}>
+                                    {row.team}
+                                  </span>
+                                  {isGil && (
+                                    <span className="shrink-0 rounded-md bg-brand-red/25 border border-brand-red/50 px-1.5 py-0.5 text-[9px] font-black uppercase text-rose-300">
+                                      GVFC
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="py-3 px-1.5 text-center text-slate-300 font-semibold">{row.played}</td>
+                              <td className="py-3 px-1.5 text-center text-emerald-400 font-semibold">{row.won}</td>
+                              <td className="py-3 px-1.5 text-center text-amber-300 font-semibold">{row.drawn}</td>
+                              <td className="py-3 px-1.5 text-center text-rose-400 font-semibold">{row.lost}</td>
+                              <td className="py-3 px-1.5 text-center text-slate-400 hidden sm:table-cell">
+                                {row.goalsFor}:{row.goalsAgainst}
+                              </td>
+                              <td
+                                className={`py-3 px-1.5 text-center font-bold ${
+                                  row.goalDiff > 0
+                                    ? 'text-emerald-400'
+                                    : row.goalDiff < 0
+                                    ? 'text-rose-400'
+                                    : 'text-slate-400'
+                                }`}
+                              >
+                                {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}
+                              </td>
+                              <td className="py-3 pl-1.5 pr-3 text-center">
+                                <span
+                                  className={`inline-block min-w-[28px] rounded-lg px-2 py-0.5 text-xs font-black ${
+                                    isGil
+                                      ? 'bg-amber-400 text-slate-950'
+                                      : 'bg-slate-800/90 text-white'
+                                  }`}
+                                >
+                                  {row.points}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/60 border-t border-slate-800 text-[10px] text-slate-400">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+                        <span className="text-emerald-300 font-bold">2.ª Fase • Apuramento de Campeão / Subida (Top {data.promotionSpots || 3})</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/70" />
+                        <span>2.ª Fase • Manutenção e Descida ({(data.promotionSpots || 3) + 1}.º ao {sortedStandings.length}.º)</span>
+                      </div>
+                    </div>
+                    <span>Atualizado: {new Date(data.updatedAt).toLocaleDateString('pt-PT')}</span>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
