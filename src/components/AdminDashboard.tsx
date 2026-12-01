@@ -16,6 +16,7 @@ import { TrainingSessionManager } from './TrainingSessionManager';
 import { SquadMuscleHeatmap } from './SquadMuscleHeatmap';
 import { MatchDashboard } from './MatchDashboard';
 import { MatchMinutesDashboard } from './MatchMinutesDashboard';
+import { CompetitionHub } from './CompetitionHub';
 import { KioskModeView } from './KioskModeView';
 import { AdminMobilityManager } from './AdminMobilityManager';
 import { AdminNutritionManager } from './AdminNutritionManager';
@@ -217,14 +218,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
     }
   };
 
-  const [activeTab, setActiveTabState] = useState<'schedule' | 'overview' | 'collective' | 'individual' | 'nutrition' | 'fines' | 'pins' | 'matchReport' | 'matchMinutes' | 'mobility'>(() => {
+  const [activeTab, setActiveTabState] = useState<'schedule' | 'overview' | 'collective' | 'individual' | 'nutrition' | 'fines' | 'pins' | 'matchReport' | 'matchMinutes' | 'mobility' | 'competition'>(() => {
     if (typeof window !== 'undefined') {
       return (localStorage.getItem('femperf_admin_active_tab') as any) || 'schedule';
     }
     return 'schedule';
   });
 
-  const setActiveTab = (tab: 'schedule' | 'overview' | 'collective' | 'individual' | 'nutrition' | 'fines' | 'pins' | 'matchReport' | 'matchMinutes' | 'mobility') => {
+  const setActiveTab = (tab: 'schedule' | 'overview' | 'collective' | 'individual' | 'nutrition' | 'fines' | 'pins' | 'matchReport' | 'matchMinutes' | 'mobility' | 'competition') => {
     setActiveTabState(tab);
     if (typeof window !== 'undefined') {
       localStorage.setItem('femperf_admin_active_tab', tab);
@@ -1693,6 +1694,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
           >
             <User className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-brand-lime shrink-0" />
             <span>Análise Individual</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('competition')}
+            className={`flex-1 min-w-[125px] sm:min-w-[135px] flex items-center justify-center space-x-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs font-extrabold rounded-xl transition-all text-center leading-tight shadow-sm ${
+              activeTab === 'competition'
+                ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow-md shadow-amber-500/30 border border-amber-300'
+                : 'text-slate-400 bg-slate-900/60 hover:bg-slate-800 hover:text-white border border-slate-800/80'
+            }`}
+          >
+            <Trophy className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 ${activeTab === 'competition' ? 'text-slate-950' : 'text-amber-400'}`} />
+            <span>Classificação & Jogos</span>
           </button>
 
           <button
@@ -3326,6 +3340,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
             rpeList={allRpeList}
             hydrationList={allHydrationList}
           />
+        ) : activeTab === 'competition' ? (
+          <div className="max-w-4xl mx-auto animate-fade-in">
+            <CompetitionHub canEdit={true} />
+          </div>
         ) : activeTab === 'matchReport' ? (
           <MatchDashboard userRole="admin" />
         ) : activeTab === 'matchMinutes' ? (

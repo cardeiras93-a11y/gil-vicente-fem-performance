@@ -21,8 +21,9 @@ import { LanguageProvider, useLanguage } from '@/context/LanguageContext';
 import { MatchDashboard } from '@/components/MatchDashboard';
 import { MatchMinutesDashboard } from '@/components/MatchMinutesDashboard';
 import { AthleteNutritionCard } from '@/components/AthleteNutritionCard';
+import { CompetitionHub } from '@/components/CompetitionHub';
 import { isGoalkeeper } from '@/lib/data';
-import { HeartPulse, Dumbbell, Droplet, Scale, User, Smartphone, Shield, Stethoscope, AlertTriangle, Trash2, CheckCircle2, AlertCircle, Zap, Clock, Apple } from 'lucide-react';
+import { HeartPulse, Dumbbell, Droplet, Scale, User, Smartphone, Shield, Stethoscope, AlertTriangle, Trash2, CheckCircle2, AlertCircle, Zap, Clock, Apple, Trophy } from 'lucide-react';
 
 const VIEW_MODE_KEY = 'femperf_active_view_mode';
 
@@ -73,15 +74,15 @@ function MainAppContent() {
     return true;
   });
 
-  const [activeTab, setActiveTabState] = useState<'wellness' | 'rpe' | 'hydration' | 'matchday' | 'matchMinutes' | 'nutrition'>(() => {
+  const [activeTab, setActiveTabState] = useState<'wellness' | 'rpe' | 'hydration' | 'matchday' | 'matchMinutes' | 'nutrition' | 'competition'>(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('femperf_athlete_active_tab') as any;
-      if (stored === 'wellness' || stored === 'rpe' || stored === 'hydration' || stored === 'matchday' || stored === 'matchMinutes' || stored === 'nutrition') return stored;
+      if (stored === 'wellness' || stored === 'rpe' || stored === 'hydration' || stored === 'matchday' || stored === 'matchMinutes' || stored === 'nutrition' || stored === 'competition') return stored;
     }
     return 'wellness';
   });
 
-  const setActiveTab = (tab: 'wellness' | 'rpe' | 'hydration' | 'matchday' | 'matchMinutes' | 'nutrition') => {
+  const setActiveTab = (tab: 'wellness' | 'rpe' | 'hydration' | 'matchday' | 'matchMinutes' | 'nutrition' | 'competition') => {
     setActiveTabState(tab);
     if (typeof window !== 'undefined') {
       localStorage.setItem('femperf_athlete_active_tab', tab);
@@ -296,7 +297,7 @@ function MainAppContent() {
       />
 
       {/* Main Content Area */}
-      <main className={`flex-1 px-3 sm:px-4 py-4 ${(activeTab === 'matchday' || activeTab === 'matchMinutes') ? 'max-w-5xl' : 'max-w-lg md:max-w-xl lg:max-w-2xl'} mx-auto w-full space-y-4`}>
+      <main className={`flex-1 px-3 sm:px-4 py-4 ${(activeTab === 'matchday' || activeTab === 'matchMinutes') ? 'max-w-5xl' : activeTab === 'competition' ? 'max-w-3xl' : 'max-w-lg md:max-w-xl lg:max-w-2xl'} mx-auto w-full space-y-4`}>
         <ErrorBoundary fallbackTitle="FemPerf • Gil Vicente FC">
         {/* Home Screen Quick Actions Bar: Limpar Cache */}
         <div className="flex justify-end">
@@ -394,7 +395,7 @@ function MainAppContent() {
             <AthleteComplementaryWorkCard />
 
             {/* Top Navigation Tabs */}
-            <div className={`grid ${isAthleteGoalkeeper ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-6'} gap-1.5 rounded-2xl bg-dark-card p-1.5 border border-slate-800 shadow-md`}>
+            <div className={`grid ${isAthleteGoalkeeper ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-3 sm:grid-cols-4'} gap-1.5 rounded-2xl bg-dark-card p-1.5 border border-slate-800 shadow-md`}>
               <button
                 type="button"
                 onClick={() => setActiveTab('wellness')}
@@ -488,6 +489,22 @@ function MainAppContent() {
                   {isAthleteGoalkeeper ? '5. 🥗 Nutrição' : '6. 🥗 Nutrição'}
                 </span>
               </button>
+
+              {/* Classificação & Calendário de Jogos (Disponível para todo o plantel) */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('competition')}
+                className={`${!isAthleteGoalkeeper ? 'col-span-3 sm:col-span-2' : ''} flex flex-col items-center justify-center py-2 px-2 rounded-xl text-xs font-extrabold transition-all space-y-1 ${
+                  activeTab === 'competition'
+                    ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md shadow-amber-500/25 scale-102'
+                    : 'text-slate-300 bg-slate-900/50 hover:text-white border border-amber-500/20'
+                }`}
+              >
+                <Trophy className={`h-4 w-4 shrink-0 ${activeTab === 'competition' ? 'text-slate-950' : 'text-amber-400'}`} />
+                <span className="text-[10px] sm:text-[11px] font-black leading-none text-center">
+                  {isAthleteGoalkeeper ? '6. 🏆 Classificação' : '7. 🏆 Classificação & Jogos'}
+                </span>
+              </button>
             </div>
 
             {/* Active Tab Content */}
@@ -531,6 +548,12 @@ function MainAppContent() {
               {activeTab === 'nutrition' && (
                 <div className="w-full pt-1 animate-fade-in">
                   <AthleteNutritionCard athlete={activeAthlete} />
+                </div>
+              )}
+
+              {activeTab === 'competition' && (
+                <div className="w-full pt-1 animate-fade-in">
+                  <CompetitionHub canEdit={false} />
                 </div>
               )}
             </div>
