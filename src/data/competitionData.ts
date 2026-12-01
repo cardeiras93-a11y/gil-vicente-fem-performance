@@ -77,6 +77,64 @@ export function getGilOutcome(f: CompetitionFixture): 'W' | 'D' | 'L' | null {
   return 'D';
 }
 
+export interface SeriesRoundMatch {
+  homeTeam: string;
+  awayTeam: string;
+  date: string;
+  time?: string;
+  isGilMatch?: boolean;
+}
+
+export interface SeriesRound {
+  roundNumber: number;
+  label: string;
+  date: string;
+  matches: SeriesRoundMatch[];
+}
+
+export const SERIES_NORTH_UPCOMING_ROUNDS: SeriesRound[] = [
+  {
+    roundNumber: 7,
+    label: 'Jornada 7',
+    date: '2026-12-19',
+    matches: [
+      { homeTeam: 'Clube de Albergaria', awayTeam: 'Gil Vicente FC', date: '2026-12-19', time: '15:00', isGilMatch: true },
+      { homeTeam: 'SC Rio Tinto', awayTeam: 'FC Famalicão', date: '2026-12-19', time: '15:00' },
+      { homeTeam: 'Juveforce', awayTeam: 'SC Braga B', date: '2026-12-19', time: '15:00' },
+    ],
+  },
+  {
+    roundNumber: 8,
+    label: 'Jornada 8',
+    date: '2027-01-09',
+    matches: [
+      { homeTeam: 'Gil Vicente FC', awayTeam: 'FC Famalicão', date: '2027-01-09', time: '15:00', isGilMatch: true },
+      { homeTeam: 'SC Braga B', awayTeam: 'Clube de Albergaria', date: '2027-01-09', time: '15:00' },
+      { homeTeam: 'Juveforce', awayTeam: 'SC Rio Tinto', date: '2027-01-09', time: '15:00' },
+    ],
+  },
+  {
+    roundNumber: 9,
+    label: 'Jornada 9',
+    date: '2027-01-16',
+    matches: [
+      { homeTeam: 'Gil Vicente FC', awayTeam: 'SC Rio Tinto', date: '2027-01-16', time: '15:00', isGilMatch: true },
+      { homeTeam: 'FC Famalicão', awayTeam: 'SC Braga B', date: '2027-01-16', time: '15:00' },
+      { homeTeam: 'Clube de Albergaria', awayTeam: 'Juveforce', date: '2027-01-16', time: '15:00' },
+    ],
+  },
+  {
+    roundNumber: 10,
+    label: 'Jornada 10',
+    date: '2027-01-30',
+    matches: [
+      { homeTeam: 'SC Braga B', awayTeam: 'Gil Vicente FC', date: '2027-01-30', time: '15:00', isGilMatch: true },
+      { homeTeam: 'Juveforce', awayTeam: 'FC Famalicão', date: '2027-01-30', time: '15:00' },
+      { homeTeam: 'SC Rio Tinto', awayTeam: 'Clube de Albergaria', date: '2027-01-30', time: '15:00' },
+    ],
+  },
+];
+
 export const DEFAULT_COMPETITION_DATA: CompetitionData = {
   season: '2026/27',
   competitionName: 'Campeonato Nacional II Divisão Feminino',

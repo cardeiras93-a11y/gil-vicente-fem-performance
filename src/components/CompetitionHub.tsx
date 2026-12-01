@@ -23,6 +23,7 @@ import {
   CompetitionFixture,
   FixtureCompetition,
   DEFAULT_COMPETITION_DATA,
+  SERIES_NORTH_UPCOMING_ROUNDS,
   sortStandings,
   getGilOutcome,
 } from '@/data/competitionData';
@@ -81,6 +82,10 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
   });
 
   const [subView, setSubView] = useState<'standings' | 'upcoming' | 'played'>('standings');
+  const [selectedRoundNum, setSelectedRoundNum] = useState<number>(() => {
+    const nextRound = SERIES_NORTH_UPCOMING_ROUNDS.find((r) => getDaysUntil(r.date) >= 0);
+    return nextRound ? nextRound.roundNumber : SERIES_NORTH_UPCOMING_ROUNDS[0].roundNumber;
+  });
   const [compFilter, setCompFilter] = useState<'all' | 'II Divisão' | 'Taça de Portugal'>('all');
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -625,55 +630,164 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
             </button>
           </div>
 
-          {/* VIEW 1: LIVE SOFASCORE STANDINGS */}
+          {/* VIEW 1: LIVE SOFASCORE STANDINGS + NEXT ROUND FIXTURES */}
           {subView === 'standings' && (
-            <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-900/70">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs font-black uppercase tracking-wider text-white">
-                    Classificação ao Vivo • {data.phaseName}
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-900/70">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="text-xs font-black uppercase tracking-wider text-white">
+                      Classificação ao Vivo • {data.phaseName}
+                    </span>
+                  </div>
+                  <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-black text-emerald-300">
+                    Automático • SofaScore
                   </span>
                 </div>
-                <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-black text-emerald-300">
-                  Automático • SofaScore
-                </span>
-              </div>
 
-              <div className="bg-white p-2 sm:p-3 flex justify-center">
-                <iframe
-                  id="sofa-standings-embed-97061-102339"
-                  title="Classificação da liga"
-                  src="https://widgets.sofascore.com/pt-PT/embed/tournament/97061/season/102339/standings/II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North?widgetTitle=II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North&showCompetitionLogo=true"
-                  style={{ height: '563px', maxWidth: '768px', width: '100%' }}
-                  frameBorder="0"
-                  scrolling="no"
-                />
-              </div>
+                <div className="bg-white p-2 sm:p-3 flex justify-center">
+                  <iframe
+                    id="sofa-standings-embed-97061-102339"
+                    title="Classificação da liga"
+                    src="https://widgets.sofascore.com/pt-PT/embed/tournament/97061/season/102339/standings/II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North?widgetTitle=II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North&showCompetitionLogo=true"
+                    style={{ height: '563px', maxWidth: '768px', width: '100%' }}
+                    frameBorder="0"
+                    scrolling="no"
+                  />
+                </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/80 border-t border-slate-800 text-[10px] text-slate-400">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
-                    <span className="text-emerald-300 font-bold">2.ª Fase • Apuramento de Campeão / Subida (Top 3)</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/80 border-t border-slate-800 text-[10px] text-slate-400">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+                      <span className="text-emerald-300 font-bold">2.ª Fase • Apuramento de Campeão / Subida (Top 3)</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/70" />
+                      <span>2.ª Fase • Manutenção e Descida (4.º ao 6.º)</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/70" />
-                    <span>2.ª Fase • Manutenção e Descida (4.º ao 6.º)</span>
+                  <div>
+                    Classificação fornecida pelo{' '}
+                    <a
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      href="https://www.sofascore.com/pt-pt/football/tournament/portugal/ii-divisao-women/29391#id:102339"
+                      className="font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
+                    >
+                      Sofascore ↗
+                    </a>
                   </div>
                 </div>
-                <div>
-                  Classificação fornecida pelo{' '}
-                  <a
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    href="https://www.sofascore.com/pt-pt/football/tournament/portugal/campeonato-nacional-ii-women/29391#id:102339"
-                    className="font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
-                  >
-                    Sofascore ↗
-                  </a>
-                </div>
               </div>
+
+              {/* Próxima Jornada Completa da Série Norte (por baixo da Classificação) */}
+              {(() => {
+                const activeRound =
+                  SERIES_NORTH_UPCOMING_ROUNDS.find((r) => r.roundNumber === selectedRoundNum) ||
+                  SERIES_NORTH_UPCOMING_ROUNDS[0];
+                const dt = formatPtDate(activeRound.date);
+                const days = getDaysUntil(activeRound.date);
+
+                return (
+                  <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-900/80">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-amber-400 shrink-0" />
+                        <div>
+                          <div className="text-xs font-black uppercase tracking-wider text-white">
+                            Próximas Jornadas • Série Norte
+                          </div>
+                          <div className="text-[10px] font-semibold text-slate-400">
+                            {activeRound.label} • {dt.weekday}, {dt.full}
+                            {days >= 0 ? ` • ${days === 0 ? 'Hoje!' : `Faltam ${days} dias`}` : ''}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Round Selector Pills (J7 - J10) */}
+                      <div className="flex items-center gap-1">
+                        {SERIES_NORTH_UPCOMING_ROUNDS.map((r) => (
+                          <button
+                            key={r.roundNumber}
+                            type="button"
+                            onClick={() => setSelectedRoundNum(r.roundNumber)}
+                            className={`rounded-lg px-2.5 py-1 text-[10px] font-black transition-all border ${
+                              activeRound.roundNumber === r.roundNumber
+                                ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm'
+                                : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                            }`}
+                          >
+                            J{r.roundNumber}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-3 space-y-2">
+                      {activeRound.matches.map((m, idx) => {
+                        const isGilHome = m.homeTeam.toLowerCase().includes('gil vicente');
+                        const isGilAway = m.awayTeam.toLowerCase().includes('gil vicente');
+                        const isGil = Boolean(m.isGilMatch || isGilHome || isGilAway);
+
+                        return (
+                          <div
+                            key={`${activeRound.roundNumber}-${idx}`}
+                            className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 border transition-all ${
+                              isGil
+                                ? 'bg-gradient-to-r from-[#0C2340] via-sky-950/60 to-slate-900 border-sky-500/40 shadow-md'
+                                : 'bg-slate-950/60 border-slate-800/80'
+                            }`}
+                          >
+                            <div className="flex-1 text-right">
+                              <span className={`text-xs sm:text-sm ${isGilHome ? 'font-black text-amber-300' : 'font-bold text-slate-200'}`}>
+                                {m.homeTeam}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-col items-center shrink-0 px-2">
+                              <span
+                                className={`rounded-md px-2 py-0.5 text-[10px] font-black ${
+                                  isGil
+                                    ? 'bg-brand-red text-white'
+                                    : 'bg-slate-800 text-slate-300'
+                                }`}
+                              >
+                                {m.time || 'VS'}
+                              </span>
+                              {isGil && (
+                                <span className="mt-0.5 text-[8px] font-black uppercase tracking-wider text-sky-300">
+                                  {isGilHome ? 'Casa' : 'Fora'}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex-1 text-left">
+                              <span className={`text-xs sm:text-sm ${isGilAway ? 'font-black text-amber-300' : 'font-bold text-slate-200'}`}>
+                                {m.awayTeam}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/80 border-t border-slate-800 text-[10px] text-slate-400">
+                      <span>Todos os jogos da {activeRound.label} (II Divisão • Série Norte)</span>
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https://www.sofascore.com/pt-pt/football/tournament/portugal/ii-divisao-women/29391#id:102339"
+                        className="inline-flex items-center gap-1 font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
+                      >
+                        <span>Acompanhar jogos no Sofascore</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
