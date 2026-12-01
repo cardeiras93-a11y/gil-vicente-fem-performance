@@ -15,14 +15,13 @@ import {
   X,
   Home,
   Plane,
-  TrendingUp,
+  ExternalLink,
 } from 'lucide-react';
 import { secureFetch } from '@/lib/authGuard';
 import {
   CompetitionData,
   CompetitionFixture,
   FixtureCompetition,
-  StandingRow,
   DEFAULT_COMPETITION_DATA,
   sortStandings,
   getGilOutcome,
@@ -32,7 +31,7 @@ interface CompetitionHubProps {
   canEdit?: boolean;
 }
 
-const LOCAL_CACHE_KEY = 'femperf_competition_data_v2';
+const LOCAL_CACHE_KEY = 'femperf_competition_data_v3';
 
 function formatPtDate(dateStr: string): { dayMonth: string; weekday: string; full: string } {
   try {
@@ -65,8 +64,12 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
         const cached = localStorage.getItem(LOCAL_CACHE_KEY);
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (parsed?.standings?.length && Array.isArray(parsed.fixtures)) {
-            return { ...parsed, standings: sortStandings(parsed.standings) };
+          if (parsed && Array.isArray(parsed.fixtures)) {
+            return {
+              ...DEFAULT_COMPETITION_DATA,
+              ...parsed,
+              standings: sortStandings(parsed.standings || DEFAULT_COMPETITION_DATA.standings),
+            };
           }
         }
       } catch {}
@@ -78,11 +81,10 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
   });
 
   const [subView, setSubView] = useState<'standings' | 'upcoming' | 'played'>('standings');
-  const [standingsSource, setStandingsSource] = useState<'sofascore' | 'club'>('sofascore');
   const [compFilter, setCompFilter] = useState<'all' | 'II Divisão' | 'Taça de Portugal'>('all');
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  // Admin editor states
+  // Admin fixture editor states
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [draft, setDraft] = useState<CompetitionData | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -104,10 +106,11 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
       const res = await secureFetch(`/api/competition?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
-        if (json?.data?.standings?.length) {
+        if (json?.data && Array.isArray(json.data.fixtures)) {
           const normalized: CompetitionData = {
+            ...DEFAULT_COMPETITION_DATA,
             ...json.data,
-            standings: sortStandings(json.data.standings),
+            standings: sortStandings(json.data.standings || DEFAULT_COMPETITION_DATA.standings),
           };
           setData(normalized);
           try {
@@ -116,7 +119,7 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
         }
       }
     } catch (e) {
-      console.warn('Erro ao sincronizar classificação:', e);
+      console.warn('Erro ao sincronizar calendário:', e);
     } finally {
       setIsLoading(false);
     }
@@ -125,15 +128,6 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
   useEffect(() => {
     fetchFromCloud();
   }, []);
-
-  const sortedStandings = useMemo(() => sortStandings(data.standings), [data.standings]);
-
-  const gilIndex = useMemo(
-    () => sortedStandings.findIndex((r) => r.isGilVicente || r.team.toLowerCase().includes('gil vicente')),
-    [sortedStandings]
-  );
-  const gilRow = gilIndex >= 0 ? sortedStandings[gilIndex] : null;
-  const gilPosition = gilIndex >= 0 ? gilIndex + 1 : null;
 
   const upcomingFixtures = useMemo(() => {
     return data.fixtures
@@ -166,16 +160,7 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
     return list[0] || null;
   }, [data.fixtures]);
 
-  // Last 5 II Divisão results (oldest -> newest for classic form pill reading)
-  const leagueForm = useMemo(() => {
-    return data.fixtures
-      .filter((f) => f.status === 'played' && f.competition === 'II Divisão')
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(-5)
-      .map((f) => ({ id: f.id, outcome: getGilOutcome(f), round: f.round }));
-  }, [data.fixtures]);
-
-  // Admin editor handlers
+  // Admin editor handlers (Fixtures only — Standings are live from SofaScore)
   const handleStartEdit = () => {
     setDraft(JSON.parse(JSON.stringify(data)));
     setIsEditing(true);
@@ -186,18 +171,6 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
     setIsEditing(false);
     setDraft(null);
     setShowAddFixture(false);
-  };
-
-  const handleUpdateStandingField = (idx: number, field: keyof StandingRow, rawVal: string) => {
-    if (!draft) return;
-    const nextStandings = [...draft.standings];
-    const numVal = Math.max(0, parseInt(rawVal || '0', 10) || 0);
-    const updated = { ...nextStandings[idx], [field]: numVal };
-    updated.played = updated.won + updated.drawn + updated.lost;
-    updated.goalDiff = updated.goalsFor - updated.goalsAgainst;
-    updated.points = updated.won * 3 + updated.drawn;
-    nextStandings[idx] = updated;
-    setDraft({ ...draft, standings: nextStandings });
   };
 
   const handleUpdateFixture = (id: string, patch: Partial<CompetitionFixture>) => {
@@ -240,7 +213,7 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
     try {
       const payload: CompetitionData = {
         ...draft,
-        standings: sortStandings(draft.standings),
+        standings: sortStandings(draft.standings || DEFAULT_COMPETITION_DATA.standings),
         updatedAt: new Date().toISOString(),
       };
       const res = await secureFetch('/api/competition', {
@@ -257,7 +230,7 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
         } catch {}
         setIsEditing(false);
         setDraft(null);
-        setToast('✅ Classificação e calendário atualizados para todo o plantel!');
+        setToast('✅ Calendário de jogos atualizado para todo o plantel!');
         setTimeout(() => setToast(null), 4000);
       } else {
         setToast('❌ Não foi possível guardar na nuvem. Tenta novamente.');
@@ -280,9 +253,9 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
         </div>
       )}
 
-      {/* Hero Summary Card */}
-      <div className="relative overflow-hidden rounded-2xl border border-brand-blue/40 bg-gradient-to-br from-slate-900 via-[#0C2340] to-slate-950 p-4 sm:p-5 shadow-xl">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* Clean Header Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-brand-blue/40 bg-gradient-to-br from-slate-900 via-[#0C2340] to-slate-950 p-4 shadow-xl">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-400/40 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-300">
@@ -290,17 +263,27 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
               </span>
               <span className="text-[11px] font-bold text-sky-300">{data.phaseName}</span>
             </div>
-            <h2 className="mt-1.5 text-base sm:text-lg font-black text-white tracking-tight">
+            <h2 className="mt-1 text-base sm:text-lg font-black text-white tracking-tight">
               {data.competitionName}
             </h2>
           </div>
 
           <div className="flex items-center gap-2">
+            <a
+              href="https://resultados.fpf.pt/Competition/Details?competitionId=29910&seasonId=106"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-xl border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-bold text-sky-300 hover:bg-sky-500/20 transition-all"
+            >
+              <span>FPF</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+
             <button
               type="button"
               onClick={fetchFromCloud}
               disabled={isLoading}
-              title="Atualizar dados da nuvem"
+              title="Sincronizar calendário da nuvem"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-slate-700 transition-all"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin text-sky-400' : ''}`} />
@@ -314,78 +297,11 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
                 className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-[11px] font-black text-slate-950 hover:bg-amber-400 transition-all shadow-md"
               >
                 <Edit3 className="h-3.5 w-3.5" />
-                <span>Editar</span>
+                <span>Editar Jogos</span>
               </button>
             )}
           </div>
         </div>
-
-        {/* Gil Vicente FC KPI Strip */}
-        {gilRow && (
-          <div className="mt-4 grid grid-cols-4 gap-2">
-            <div className="rounded-xl bg-slate-950/60 border border-sky-500/30 p-2.5 text-center">
-              <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Posição</div>
-              <div className="mt-0.5 text-xl sm:text-2xl font-black text-amber-400">
-                {gilPosition}.º
-              </div>
-            </div>
-            <div className="rounded-xl bg-slate-950/60 border border-emerald-500/30 p-2.5 text-center">
-              <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Pontos</div>
-              <div className="mt-0.5 text-xl sm:text-2xl font-black text-emerald-400">
-                {gilRow.points}
-              </div>
-            </div>
-            <div className="rounded-xl bg-slate-950/60 border border-slate-700/60 p-2.5 text-center">
-              <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">V • E • D</div>
-              <div className="mt-1 text-xs sm:text-sm font-black text-white">
-                <span className="text-emerald-400">{gilRow.won}</span>
-                <span className="text-slate-500"> - </span>
-                <span className="text-amber-400">{gilRow.drawn}</span>
-                <span className="text-slate-500"> - </span>
-                <span className="text-rose-400">{gilRow.lost}</span>
-              </div>
-            </div>
-            <div className="rounded-xl bg-slate-950/60 border border-slate-700/60 p-2.5 text-center">
-              <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Golos</div>
-              <div className="mt-1 text-xs sm:text-sm font-black text-white">
-                {gilRow.goalsFor}:{gilRow.goalsAgainst}{' '}
-                <span className={gilRow.goalDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
-                  ({gilRow.goalDiff >= 0 ? `+${gilRow.goalDiff}` : gilRow.goalDiff})
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Recent League Form */}
-        {leagueForm.length > 0 && (
-          <div className="mt-3 flex items-center justify-between flex-wrap gap-2 border-t border-white/10 pt-3">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
-              <TrendingUp className="h-3.5 w-3.5 text-sky-400" />
-              <span>Forma recente (II Divisão):</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              {leagueForm.map((item) => {
-                const label = item.outcome === 'W' ? 'V' : item.outcome === 'D' ? 'E' : 'D';
-                const cls =
-                  item.outcome === 'W'
-                    ? 'bg-emerald-500 text-slate-950'
-                    : item.outcome === 'D'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-rose-500 text-white';
-                return (
-                  <span
-                    key={item.id}
-                    title={item.round}
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-black shadow-sm ${cls}`}
-                  >
-                    {label}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Next Match Spotlight Card */}
@@ -477,14 +393,14 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
         </div>
       )}
 
-      {/* ==================== ADMIN EDITOR MODE ==================== */}
+      {/* ==================== ADMIN EDITOR MODE (FIXTURES ONLY) ==================== */}
       {canEdit && isEditing && draft ? (
         <div className="space-y-4 rounded-2xl border border-amber-500/40 bg-slate-900/95 p-4 shadow-xl">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
-              <h3 className="text-sm font-black text-amber-300">✏️ Modo de Edição — Classificação & Calendário</h3>
+              <h3 className="text-sm font-black text-amber-300">✏️ Gerir Calendário de Jogos</h3>
               <p className="text-[11px] text-slate-400">
-                Os Jogos (J), Diferença de Golos (DG) e Pontos (PTS) são calculados automaticamente.
+                A classificação atualiza automaticamente via SofaScore. Aqui podes registar resultados ou agendar novos jogos.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -507,49 +423,7 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
             </div>
           </div>
 
-          {/* Editable Standings */}
-          <div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-sky-300 mb-2">
-              Tabela Classificativa ({draft.phaseName})
-            </h4>
-            <div className="overflow-x-auto rounded-xl border border-slate-800">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-950 text-[10px] uppercase text-slate-400">
-                  <tr>
-                    <th className="px-2.5 py-2">Equipa</th>
-                    <th className="px-1.5 py-2 text-center">V</th>
-                    <th className="px-1.5 py-2 text-center">E</th>
-                    <th className="px-1.5 py-2 text-center">D</th>
-                    <th className="px-1.5 py-2 text-center">GM</th>
-                    <th className="px-1.5 py-2 text-center">GS</th>
-                    <th className="px-2 py-2 text-center">PTS</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/80">
-                  {draft.standings.map((row, idx) => (
-                    <tr key={row.team} className={row.isGilVicente ? 'bg-sky-950/35' : 'bg-slate-900/40'}>
-                      <td className="px-2.5 py-2 font-bold text-white whitespace-nowrap">{row.team}</td>
-                      {(['won', 'drawn', 'lost', 'goalsFor', 'goalsAgainst'] as const).map((field) => (
-                        <td key={field} className="px-1 py-1.5 text-center">
-                          <input
-                            type="number"
-                            min={0}
-                            value={row[field]}
-                            onChange={(e) => handleUpdateStandingField(idx, field, e.target.value)}
-                            className="w-12 rounded-lg border border-slate-700 bg-slate-950 px-1.5 py-1 text-center text-xs font-bold text-white focus:border-sky-400 focus:outline-none"
-                          />
-                        </td>
-                      ))}
-                      <td className="px-2 py-2 text-center font-black text-emerald-400">{row.points}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Editable Fixtures */}
-          <div className="space-y-2.5 pt-2">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-black uppercase tracking-wider text-sky-300">
                 Jogos (Próximos & Disputados)
@@ -629,7 +503,7 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
               </div>
             )}
 
-            <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
               {[...draft.fixtures]
                 .sort((a, b) => b.date.localeCompare(a.date))
                 .map((f) => (
@@ -751,218 +625,55 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
             </button>
           </div>
 
-          {/* VIEW 1: STANDINGS TABLE (Live SofaScore Widget + Club Regulation Table) */}
+          {/* VIEW 1: LIVE SOFASCORE STANDINGS */}
           {subView === 'standings' && (
-            <div className="space-y-3">
-              {/* Source Switcher */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/80 px-3 py-2">
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setStandingsSource('sofascore')}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-black transition-all ${
-                      standingsSource === 'sofascore'
-                        ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                        : 'bg-slate-800/80 text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    <span className="inline-block h-2 w-2 rounded-full bg-current animate-pulse" />
-                    <span>Ao Vivo • SofaScore</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStandingsSource('club')}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-black transition-all ${
-                      standingsSource === 'club'
-                        ? 'bg-sky-400 text-slate-950 shadow-sm'
-                        : 'bg-slate-800/80 text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    <span>Tabela Clube (Top {data.promotionSpots || 3})</span>
-                  </button>
+            <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-900/70">
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-xs font-black uppercase tracking-wider text-white">
+                    Classificação ao Vivo • {data.phaseName}
+                  </span>
                 </div>
-
-                <a
-                  href="https://resultados.fpf.pt/Competition/Details?competitionId=29910&seasonId=106"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[11px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
-                >
-                  FPF Oficial ↗
-                </a>
+                <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-black text-emerald-300">
+                  Automático • SofaScore
+                </span>
               </div>
 
-              {standingsSource === 'sofascore' ? (
-                <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
-                  <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-900/70">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-xs font-black uppercase tracking-wider text-white">
-                        Classificação Automática • {data.phaseName}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-300">Tempo Real</span>
-                  </div>
+              <div className="bg-white p-2 sm:p-3 flex justify-center">
+                <iframe
+                  id="sofa-standings-embed-97061-102339"
+                  title="Classificação da liga"
+                  src="https://widgets.sofascore.com/pt-PT/embed/tournament/97061/season/102339/standings/II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North?widgetTitle=II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North&showCompetitionLogo=true"
+                  style={{ height: '563px', maxWidth: '768px', width: '100%' }}
+                  frameBorder="0"
+                  scrolling="no"
+                />
+              </div>
 
-                  <div className="bg-white p-2 sm:p-3 flex justify-center">
-                    <iframe
-                      id="sofa-standings-embed-97061-102339"
-                      title="Classificação da liga"
-                      src="https://widgets.sofascore.com/pt-PT/embed/tournament/97061/season/102339/standings/II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North?widgetTitle=II%20Divisao%2C%20Women%2026%2F27%2C%20Group%20North&showCompetitionLogo=true"
-                      style={{ height: '563px', maxWidth: '768px', width: '100%' }}
-                      frameBorder="0"
-                      scrolling="no"
-                    />
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/80 border-t border-slate-800 text-[10px] text-slate-400">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+                    <span className="text-emerald-300 font-bold">2.ª Fase • Apuramento de Campeão / Subida (Top 3)</span>
                   </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/80 border-t border-slate-800 text-[10px] text-slate-400">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
-                        <span className="text-emerald-300 font-bold">2.ª Fase • Apuramento de Campeão / Subida (Top {data.promotionSpots || 3})</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/70" />
-                        <span>2.ª Fase • Manutenção e Descida (4.º ao 6.º)</span>
-                      </div>
-                    </div>
-                    <div>
-                      Classificação fornecida pelo{' '}
-                      <a
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        href="https://www.sofascore.com/pt-pt/football/tournament/portugal/campeonato-nacional-ii-women/29391#id:102339"
-                        className="font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
-                      >
-                        Sofascore ↗
-                      </a>
-                    </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/70" />
+                    <span>2.ª Fase • Manutenção e Descida (4.º ao 6.º)</span>
                   </div>
                 </div>
-              ) : (
-                <div className="rounded-2xl border border-slate-800 bg-dark-card overflow-hidden shadow-lg">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/70">
-                    <span className="text-xs font-black uppercase tracking-wider text-white">
-                      Tabela Classificativa • {data.phaseName}
-                    </span>
-                    <span className="text-[10px] font-semibold text-slate-400">
-                      {sortedStandings.length} Equipas
-                    </span>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="bg-slate-950/80 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                          <th className="py-2.5 pl-3 pr-1.5 w-8 text-center">#</th>
-                          <th className="py-2.5 px-2">Equipa</th>
-                          <th className="py-2.5 px-1.5 text-center">J</th>
-                          <th className="py-2.5 px-1.5 text-center">V</th>
-                          <th className="py-2.5 px-1.5 text-center">E</th>
-                          <th className="py-2.5 px-1.5 text-center">D</th>
-                          <th className="py-2.5 px-1.5 text-center hidden sm:table-cell">GM:GS</th>
-                          <th className="py-2.5 px-1.5 text-center">DG</th>
-                          <th className="py-2.5 pl-1.5 pr-3 text-center text-white">PTS</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-800/70 text-xs">
-                        {sortedStandings.map((row, idx) => {
-                          const pos = idx + 1;
-                          const isGil = Boolean(row.isGilVicente || row.team.toLowerCase().includes('gil vicente'));
-                          const promoSpots = data.promotionSpots || 3;
-                          const isPromotionZone = pos <= promoSpots;
-
-                          return (
-                            <tr
-                              key={row.team}
-                              className={`transition-colors ${
-                                isGil
-                                  ? 'bg-gradient-to-r from-[#0C2340] via-sky-950/60 to-slate-900/60 font-bold'
-                                  : 'hover:bg-slate-800/30'
-                              }`}
-                            >
-                              <td className="py-3 pl-3 pr-1.5 text-center relative">
-                                <span
-                                  className={`absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full ${
-                                    isPromotionZone ? 'bg-emerald-400' : 'bg-amber-500/60'
-                                  }`}
-                                  title={isPromotionZone ? '2.ª Fase • Apuramento de Campeão / Subida' : '2.ª Fase • Manutenção e Descida'}
-                                />
-                                <span
-                                  className={`inline-flex h-6 w-6 items-center justify-center rounded-lg text-[11px] font-black ${
-                                    isGil
-                                      ? 'bg-brand-red text-white shadow-sm'
-                                      : isPromotionZone
-                                      ? 'bg-emerald-500/20 text-emerald-300'
-                                      : 'bg-slate-800 text-slate-400'
-                                  }`}
-                                >
-                                  {pos}
-                                </span>
-                              </td>
-                              <td className="py-3 px-2">
-                                <div className="flex items-center gap-2">
-                                  <span className={`truncate ${isGil ? 'text-white font-black' : 'text-slate-200 font-semibold'}`}>
-                                    {row.team}
-                                  </span>
-                                  {isGil && (
-                                    <span className="shrink-0 rounded-md bg-brand-red/25 border border-brand-red/50 px-1.5 py-0.5 text-[9px] font-black uppercase text-rose-300">
-                                      GVFC
-                                    </span>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="py-3 px-1.5 text-center text-slate-300 font-semibold">{row.played}</td>
-                              <td className="py-3 px-1.5 text-center text-emerald-400 font-semibold">{row.won}</td>
-                              <td className="py-3 px-1.5 text-center text-amber-300 font-semibold">{row.drawn}</td>
-                              <td className="py-3 px-1.5 text-center text-rose-400 font-semibold">{row.lost}</td>
-                              <td className="py-3 px-1.5 text-center text-slate-400 hidden sm:table-cell">
-                                {row.goalsFor}:{row.goalsAgainst}
-                              </td>
-                              <td
-                                className={`py-3 px-1.5 text-center font-bold ${
-                                  row.goalDiff > 0
-                                    ? 'text-emerald-400'
-                                    : row.goalDiff < 0
-                                    ? 'text-rose-400'
-                                    : 'text-slate-400'
-                                }`}
-                              >
-                                {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}
-                              </td>
-                              <td className="py-3 pl-1.5 pr-3 text-center">
-                                <span
-                                  className={`inline-block min-w-[28px] rounded-lg px-2 py-0.5 text-xs font-black ${
-                                    isGil
-                                      ? 'bg-amber-400 text-slate-950'
-                                      : 'bg-slate-800/90 text-white'
-                                  }`}
-                                >
-                                  {row.points}
-                                </span>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/60 border-t border-slate-800 text-[10px] text-slate-400">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
-                        <span className="text-emerald-300 font-bold">2.ª Fase • Apuramento de Campeão / Subida (Top {data.promotionSpots || 3})</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/70" />
-                        <span>2.ª Fase • Manutenção e Descida ({(data.promotionSpots || 3) + 1}.º ao {sortedStandings.length}.º)</span>
-                      </div>
-                    </div>
-                    <span>Atualizado: {new Date(data.updatedAt).toLocaleDateString('pt-PT')}</span>
-                  </div>
+                <div>
+                  Classificação fornecida pelo{' '}
+                  <a
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href="https://www.sofascore.com/pt-pt/football/tournament/portugal/campeonato-nacional-ii-women/29391#id:102339"
+                    className="font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
+                  >
+                    Sofascore ↗
+                  </a>
                 </div>
-              )}
+              </div>
             </div>
           )}
 
