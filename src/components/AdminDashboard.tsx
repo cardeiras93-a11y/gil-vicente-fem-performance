@@ -135,16 +135,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
 
     // Direct cloud query for targeted date to safeguard against any local storage quota lag
     try {
+      const ts = Date.now();
       const [rRes, wRes, hRes] = await Promise.all([
-        secureFetch(`/api/rpe?date=${targetDate}`),
-        secureFetch(`/api/wellness?date=${targetDate}`),
-        secureFetch(`/api/hydration?date=${targetDate}`),
+        secureFetch(`/api/rpe?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
+        secureFetch(`/api/wellness?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
+        secureFetch(`/api/hydration?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
       ]);
 
       if (rRes.ok) {
         const rJson = await rRes.json();
         if (Array.isArray(rJson.data) && rJson.data.length > 0) {
-          setRpeList((prev) => {
+          const mergeRpe = (prev: RPEEntry[]) => {
             const map = new Map<string, RPEEntry>();
             prev.forEach((item) => {
               const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
@@ -155,31 +156,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
               map.set(item.id || `${item.athleteId}-${item.date}-${sType}`, item);
             });
             return Array.from(map.values());
-          });
+          };
+          setRpeList((prev) => mergeRpe(prev.filter((e) => e.date === targetDate)));
+          setAllRpeList((prev) => mergeRpe(prev));
         }
       }
 
       if (wRes.ok) {
         const wJson = await wRes.json();
         if (Array.isArray(wJson.data) && wJson.data.length > 0) {
-          setWellnessList((prev) => {
+          const mergeWel = (prev: WellnessEntry[]) => {
             const map = new Map<string, WellnessEntry>();
             prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
             wJson.data.forEach((item: any) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
             return Array.from(map.values());
-          });
+          };
+          setWellnessList((prev) => mergeWel(prev.filter((e) => e.date === targetDate)));
+          setAllWellnessList((prev) => mergeWel(prev));
         }
       }
 
       if (hRes.ok) {
         const hJson = await hRes.json();
         if (Array.isArray(hJson.data) && hJson.data.length > 0) {
-          setHydrationList((prev) => {
+          const mergeHyd = (prev: HydrationEntry[]) => {
             const map = new Map<string, HydrationEntry>();
             prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
             hJson.data.forEach((item: any) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
             return Array.from(map.values());
-          });
+          };
+          setHydrationList((prev) => mergeHyd(prev.filter((e) => e.date === targetDate)));
+          setAllHydrationList((prev) => mergeHyd(prev));
         }
       }
     } catch {}
@@ -728,7 +735,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
   useEffect(() => {
     if (isOpen && isAuthenticated) {
       setIsSyncingCloud(true);
-      syncAllDataFromCloud()
+      loadAllData(selectedDate);
+      syncAllDataFromCloud(true)
         .then(() => {
           loadAllData(selectedDate);
           loadAllPins();
@@ -741,6 +749,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
       // Auto-poll cloud every 20 seconds while dashboard is open for real-time visibility
       const intervalId = setInterval(() => {
         if (typeof document !== 'undefined' && !document.hidden) {
+          loadAllData(selectedDate);
           syncAllDataFromCloud().then(() => {
             loadAllData(selectedDate);
             loadAllPins();
@@ -751,7 +760,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
 
       const onFocusOrResume = () => {
         setIsSyncingCloud(true);
-        syncAllDataFromCloud()
+        loadAllData(selectedDate);
+        syncAllDataFromCloud(true)
           .then(() => {
             loadAllData(selectedDate);
             loadAllPins();

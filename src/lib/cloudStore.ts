@@ -140,7 +140,7 @@ function queueCloudWrite<T>(filename: string, fn: () => Promise<T>): Promise<T> 
 }
 
 async function executeSaveCloudEntry(filename: string, entry: any): Promise<boolean> {
-  const maxRetries = 5;
+  const maxRetries = 10;
 
   // 1. Always update local fallback and memory cache immediately
   try {
@@ -160,12 +160,11 @@ async function executeSaveCloudEntry(filename: string, entry: any): Promise<bool
     });
   } catch {}
 
-  // 2. Retry loop for GitHub commit with exponential backoff on 409 conflict
+  // 2. Retry loop for GitHub commit with randomized backoff on 409 conflict
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       let sha: string | undefined = undefined;
-      let currentEntries: any[] = readLocalFallback(filename);
-      if (!Array.isArray(currentEntries)) currentEntries = [];
+      let currentEntries: any[] | null = null;
 
       // Always fetch the freshest sha and remote content directly
       const getUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data_store/${filename}?ref=main&t=${Date.now()}`;
@@ -187,6 +186,31 @@ async function executeSaveCloudEntry(filename: string, entry: any): Promise<bool
           if (Array.isArray(remoteArr)) {
             currentEntries = remoteArr;
           }
+        } else if (json.download_url) {
+          const rawRes = await fetch(`${json.download_url}?t=${Date.now()}`, {
+            headers: {
+              'Authorization': `token ${GITHUB_TOKEN}`,
+              'User-Agent': 'GVFC-Sync'
+            },
+            cache: 'no-store'
+          });
+          if (rawRes.ok) {
+            const remoteArr = await rawRes.json();
+            if (Array.isArray(remoteArr)) {
+              currentEntries = remoteArr;
+            }
+          }
+        }
+      }
+
+      // Never overwrite remote file if we couldn't read its latest remote array (prevents data loss when >1MB or transient error)
+      if (!currentEntries) {
+        if (getRes.status === 404) {
+          currentEntries = [];
+        } else {
+          const delay = Math.min(attempt * 350 + Math.floor(Math.random() * 400), 2500);
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          continue;
         }
       }
 
@@ -241,22 +265,24 @@ async function executeSaveCloudEntry(filename: string, entry: any): Promise<bool
       }
 
       if (putRes.status === 409 || putRes.status === 422) {
-        console.warn(`[CloudStore] Conflito (409) ao gravar ${filename} no GitHub (tentativa ${attempt}/${maxRetries}). A re-sincronizar...`);
-        const jitter = Math.floor(Math.random() * 300) + 150;
-        const delay = Math.min(attempt * 400 + jitter, 3000);
+        console.warn(`[CloudStore] Conflito (${putRes.status}) ao gravar ${filename} no GitHub (tentativa ${attempt}/${maxRetries}). A re-sincronizar...`);
+        const jitter = Math.floor(Math.random() * 550) + 150;
+        const delay = Math.min(attempt * 300 + jitter, 2500);
         await new Promise((resolve) => setTimeout(resolve, delay));
         continue;
       } else {
         console.warn(`[CloudStore] Falha ao gravar ${filename} no GitHub (status ${putRes.status})`);
+        const delay = Math.min(attempt * 400 + Math.floor(Math.random() * 400), 2500);
+        await new Promise((resolve) => setTimeout(resolve, delay));
       }
     } catch (err) {
       console.error(`[CloudStore] Exceção tentativa ${attempt} ao gravar ${filename}:`, err);
-      const delay = 300 + Math.floor(Math.random() * 300);
+      const delay = 300 + Math.floor(Math.random() * 400);
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
 
-  return true;
+  return false;
 }
 
 export async function saveCloudEntry(filename: string, entry: any): Promise<boolean> {

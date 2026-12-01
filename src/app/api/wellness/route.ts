@@ -283,7 +283,13 @@ export async function POST(request: Request) {
 
     // 1. Save to local JSON file backup and persistent cloud store
     saveEntryToFile(entryToSave);
-    await saveCloudEntry('wellness.json', entryToSave);
+    const savedToCloud = await saveCloudEntry('wellness.json', entryToSave);
+    if (!savedToCloud) {
+      return NextResponse.json(
+        { success: false, error: 'Servidor ocupado a sincronizar submissões simultâneas. Tentar novamente.' },
+        { status: 503 }
+      );
+    }
 
     // 2. Persist to Supabase
     if (isSupabaseConfigured && supabase) {

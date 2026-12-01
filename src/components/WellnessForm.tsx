@@ -168,8 +168,8 @@ export const WellnessForm: React.FC<WellnessFormProps> = ({
 
     const redirectDelay = 1800;
 
-    // 1. Guardar localmente de imediato para garantir persistência a 100% no dispositivo
-    saveWellnessLocally(newEntry);
+    // 1. Guardar localmente de imediato com skipApiSync=true (evita POST duplicado concorrente)
+    saveWellnessLocally(newEntry, true);
 
     let sent = false;
     try {
@@ -185,17 +185,15 @@ export const WellnessForm: React.FC<WellnessFormProps> = ({
 
     if (!sent) {
       try {
-        const netlifyRes = await fetch('https://gil-vicente-fem-performance.netlify.app/api/wellness', {
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        const retryRes = await secureFetch('/api/wellness', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-app-auth-token': 'GVFC_PERF_SECURE_2026_TOKEN'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newEntry),
         });
-        if (netlifyRes.ok) sent = true;
+        if (retryRes.ok) sent = true;
       } catch (retryErr) {
-        console.warn('Falha no envio direto ao Netlify:', retryErr);
+        console.warn('Falha na 2ª tentativa de envio API:', retryErr);
       }
     }
 

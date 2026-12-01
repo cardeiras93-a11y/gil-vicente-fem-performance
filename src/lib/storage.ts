@@ -1538,7 +1538,7 @@ export function saveBulkGsheetsData(
 
 
 // Offline / LocalStorage entries helper
-export function saveWellnessLocally(entry: WellnessEntry): void {
+export function saveWellnessLocally(entry: WellnessEntry, skipApiSync: boolean = false): void {
   if (typeof window === 'undefined') return;
   try {
     const list: WellnessEntry[] = JSON.parse(localStorage.getItem(WELLNESS_LOCAL_KEY) || '[]');
@@ -1548,12 +1548,14 @@ export function saveWellnessLocally(entry: WellnessEntry): void {
     } else {
       list.unshift(entry);
     }
-    localStorage.setItem(WELLNESS_LOCAL_KEY, JSON.stringify(list));
-    secureFetch('/api/wellness', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(entry),
-    }).catch(() => {});
+    safeSetLocalStorage(WELLNESS_LOCAL_KEY, JSON.stringify(list));
+    if (!skipApiSync) {
+      secureFetch('/api/wellness', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry),
+      }).catch(() => {});
+    }
     dispatchDataUpdatedEvent();
   } catch (e) {
     console.error('Erro ao guardar Wellness localmente:', e);
@@ -1593,7 +1595,7 @@ export function saveRPELocally(entry: RPEEntry, skipApiSync: boolean = false): v
     } else {
       list.unshift(entry);
     }
-    localStorage.setItem(RPE_LOCAL_KEY, JSON.stringify(list));
+    safeSetLocalStorage(RPE_LOCAL_KEY, JSON.stringify(list));
     if (!skipApiSync) {
       secureFetch('/api/rpe', {
         method: 'POST',

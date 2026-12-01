@@ -270,14 +270,35 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
   };
 
   const loadData = async (targetDate: string = selectedDate) => {
-    // 1. Immediately display local storage cache
+    // 1. Merge local storage cache into state (never wipe already-loaded cloud data)
     const w = getWellnessLocally();
     const r = getRPELocally();
     const h = getHydrationLocally();
 
-    setWellnessList(w);
-    setRpeList(r);
-    setHydrationList(h);
+    setWellnessList((prev) => {
+      const map = new Map<string, WellnessEntry>();
+      prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+      w.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+      return Array.from(map.values());
+    });
+    setRpeList((prev) => {
+      const map = new Map<string, RPEEntry>();
+      prev.forEach((item) => {
+        const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
+        map.set(item.id || `${item.athleteId}-${item.date}-${sType}`, item);
+      });
+      r.forEach((item) => {
+        const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
+        map.set(item.id || `${item.athleteId}-${item.date}-${sType}`, item);
+      });
+      return Array.from(map.values());
+    });
+    setHydrationList((prev) => {
+      const map = new Map<string, HydrationEntry>();
+      prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+      h.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+      return Array.from(map.values());
+    });
 
     try {
       const storedMap = JSON.parse(localStorage.getItem(PHYSIO_ATTENDANCE_KEY) || '{}');
@@ -286,12 +307,13 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
       setAttendanceMap({});
     }
 
-    // 2. Fetch directly from cloud API for the targeted date to ensure 100% real-time data
+    // 2. Fetch directly from cloud API for the targeted date with cache-busting
     try {
+      const ts = Date.now();
       const [wRes, rRes, hRes] = await Promise.all([
-        secureFetch(`/api/wellness?date=${targetDate}`),
-        secureFetch(`/api/rpe?date=${targetDate}`),
-        secureFetch(`/api/hydration?date=${targetDate}`),
+        secureFetch(`/api/wellness?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
+        secureFetch(`/api/rpe?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
+        secureFetch(`/api/hydration?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
       ]);
 
       if (rRes.ok) {
