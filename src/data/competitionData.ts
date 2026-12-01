@@ -81,8 +81,8 @@ export const DEFAULT_COMPETITION_DATA: CompetitionData = {
   season: '2026/27',
   competitionName: 'Campeonato Nacional II Divisão Feminino',
   phaseName: '1.ª Fase • Série Norte',
-  promotionSpots: 2,
-  updatedAt: '2026-12-01T09:50:00Z',
+  promotionSpots: 3,
+  updatedAt: '2026-12-01T10:07:00Z',
   standings: [
     {
       team: 'Clube de Albergaria',

@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       season: body.season || DEFAULT_COMPETITION_DATA.season,
       competitionName: body.competitionName || DEFAULT_COMPETITION_DATA.competitionName,
       phaseName: body.phaseName || DEFAULT_COMPETITION_DATA.phaseName,
-      promotionSpots: typeof body.promotionSpots === 'number' ? body.promotionSpots : 2,
+      promotionSpots: typeof body.promotionSpots === 'number' ? body.promotionSpots : 3,
       updatedAt: new Date().toISOString(),
       standings: sortStandings(body.standings),
       fixtures: body.fixtures,

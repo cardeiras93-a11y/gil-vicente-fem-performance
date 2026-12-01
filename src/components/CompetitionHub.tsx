@@ -32,7 +32,7 @@ interface CompetitionHubProps {
   canEdit?: boolean;
 }
 
-const LOCAL_CACHE_KEY = 'femperf_competition_data_v1';
+const LOCAL_CACHE_KEY = 'femperf_competition_data_v2';
 
 function formatPtDate(dateStr: string): { dayMonth: string; weekday: string; full: string } {
   try {
@@ -781,7 +781,8 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
                     {sortedStandings.map((row, idx) => {
                       const pos = idx + 1;
                       const isGil = Boolean(row.isGilVicente || row.team.toLowerCase().includes('gil vicente'));
-                      const isPromotionZone = pos <= (data.promotionSpots || 2);
+                      const promoSpots = data.promotionSpots || 3;
+                      const isPromotionZone = pos <= promoSpots;
 
                       return (
                         <tr
@@ -793,12 +794,12 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
                           }`}
                         >
                           <td className="py-3 pl-3 pr-1.5 text-center relative">
-                            {isPromotionZone && (
-                              <span
-                                className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-emerald-400"
-                                title="Zona de Apuramento"
-                              />
-                            )}
+                            <span
+                              className={`absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full ${
+                                isPromotionZone ? 'bg-emerald-400' : 'bg-amber-500/60'
+                              }`}
+                              title={isPromotionZone ? '2.ª Fase • Apuramento de Campeão / Subida' : '2.ª Fase • Manutenção e Descida'}
+                            />
                             <span
                               className={`inline-flex h-6 w-6 items-center justify-center rounded-lg text-[11px] font-black ${
                                 isGil
@@ -860,13 +861,27 @@ export const CompetitionHub: React.FC<CompetitionHubProps> = ({ canEdit = false 
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/60 border-t border-slate-800 text-[10px] text-slate-400">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
-                  <span>Apuramento Fase de Subida (Top {data.promotionSpots || 2})</span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+                    <span className="text-emerald-300 font-bold">2.ª Fase • Apuramento de Campeão / Subida (Top {data.promotionSpots || 3})</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/70" />
+                    <span>2.ª Fase • Manutenção e Descida ({(data.promotionSpots || 3) + 1}.º ao {sortedStandings.length}.º)</span>
+                  </div>
                 </div>
-                <span>
-                  Atualizado: {new Date(data.updatedAt).toLocaleDateString('pt-PT')}
-                </span>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="https://resultados.fpf.pt/Competition/Details?competitionId=29910&seasonId=106"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2"
+                  >
+                    FPF Oficial ↗
+                  </a>
+                  <span>Atualizado: {new Date(data.updatedAt).toLocaleDateString('pt-PT')}</span>
+                </div>
               </div>
             </div>
           )}
