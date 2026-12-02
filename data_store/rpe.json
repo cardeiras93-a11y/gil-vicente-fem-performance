@@ -1,5 +1,26 @@
 [
   {
+    "id": "rpe-ath-24-2026-12-02-field",
+    "athleteId": "ath-24",
+    "athleteName": "TITA",
+    "date": "2026-12-02",
+    "sessionType": "field",
+    "physicalDemand": 4,
+    "postFatigue": 4,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {},
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-02T10:48:29.068Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-02T10:48:29.068Z"
+  },
+  {
     "id": "rpe-ath-20-2026-12-02-field",
     "athleteId": "ath-20",
     "athleteName": "SARA TEIXEIRA",
