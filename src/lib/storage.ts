@@ -561,28 +561,32 @@ export async function syncCredentialsFromCloud(): Promise<boolean> {
         localStorage.setItem('femperf_physio_attendance_status', JSON.stringify(data.data.physioAttendance));
       }
 
-      // 12. Mobility Plans: Cloud sync
+      // 12. Mobility Plans: Cloud sync (single active key only, prevents Safari quota bloat)
       if (data.data.mobilityPlans && Array.isArray(data.data.mobilityPlans) && data.data.mobilityPlans.length > 0) {
-        localStorage.setItem('femperf_mobility_plans_v8', JSON.stringify(data.data.mobilityPlans));
-        localStorage.setItem('femperf_mobility_plans_v7', JSON.stringify(data.data.mobilityPlans));
-        localStorage.setItem('femperf_mobility_plans_v6', JSON.stringify(data.data.mobilityPlans));
-        localStorage.setItem('femperf_mobility_plans_v5', JSON.stringify(data.data.mobilityPlans));
-        localStorage.setItem('femperf_mobility_plans_v4', JSON.stringify(data.data.mobilityPlans));
-        localStorage.setItem('femperf_mobility_plans_v3', JSON.stringify(data.data.mobilityPlans));
-        localStorage.setItem('femperf_mobility_plans_v1', JSON.stringify(data.data.mobilityPlans));
+        safeSetLocalStorage('femperf_mobility_plans_v8', JSON.stringify(data.data.mobilityPlans));
       }
 
-      // 13. Athlete Plan Assignments: Cloud sync
+      // 13. Athlete Plan Assignments: Timestamp-aware merge so recent local assignments are NEVER overwritten by stale cloud reads
       if (data.data.athletePlanAssignments && typeof data.data.athletePlanAssignments === 'object') {
-        localStorage.setItem('femperf_athlete_plan_assignments_v10', JSON.stringify(data.data.athletePlanAssignments));
-        localStorage.setItem('femperf_athlete_plan_assignments_v9', JSON.stringify(data.data.athletePlanAssignments));
-        localStorage.setItem('femperf_athlete_plan_assignments_v8', JSON.stringify(data.data.athletePlanAssignments));
-        localStorage.setItem('femperf_athlete_plan_assignments_v7', JSON.stringify(data.data.athletePlanAssignments));
-        localStorage.setItem('femperf_athlete_plan_assignments_v6', JSON.stringify(data.data.athletePlanAssignments));
-        localStorage.setItem('femperf_athlete_plan_assignments_v5', JSON.stringify(data.data.athletePlanAssignments));
-        localStorage.setItem('femperf_athlete_plan_assignments_v4', JSON.stringify(data.data.athletePlanAssignments));
-        localStorage.setItem('femperf_athlete_plan_assignments_v3', JSON.stringify(data.data.athletePlanAssignments));
-        localStorage.setItem('femperf_athlete_plan_assignments_v1', JSON.stringify(data.data.athletePlanAssignments));
+        let localAsgns: Record<string, any> = {};
+        try {
+          localAsgns = JSON.parse(localStorage.getItem('femperf_athlete_plan_assignments_v10') || '{}');
+        } catch {}
+        const mergedAsgns: Record<string, any> = { ...localAsgns };
+        for (const [k, cloudItem] of Object.entries(data.data.athletePlanAssignments as Record<string, any>)) {
+          if (!cloudItem) continue;
+          const locItem = mergedAsgns[k];
+          if (!locItem) {
+            mergedAsgns[k] = cloudItem;
+          } else {
+            const locTime = locItem.assignedAt ? new Date(locItem.assignedAt).getTime() : 0;
+            const cloudTime = cloudItem.assignedAt ? new Date(cloudItem.assignedAt).getTime() : 0;
+            if (cloudTime >= locTime) {
+              mergedAsgns[k] = cloudItem;
+            }
+          }
+        }
+        safeSetLocalStorage('femperf_athlete_plan_assignments_v10', JSON.stringify(mergedAsgns));
       }
 
       // Asynchronous continuous library sync

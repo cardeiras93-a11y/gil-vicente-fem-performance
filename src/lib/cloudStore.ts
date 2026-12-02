@@ -309,8 +309,22 @@ export async function getCloudObject(filename: string): Promise<Record<string, a
 
     if (res.ok) {
       const json = await res.json();
+      let decoded: string | null = null;
       if (json.content) {
-        const decoded = Buffer.from(json.content, 'base64').toString('utf-8');
+        decoded = Buffer.from(json.content, 'base64').toString('utf-8');
+      } else if (json.download_url) {
+        const rawRes = await fetch(`${json.download_url}?t=${Date.now()}`, {
+          headers: {
+            'Authorization': `token ${GITHUB_TOKEN}`,
+            'User-Agent': 'GVFC-Sync'
+          },
+          cache: 'no-store'
+        });
+        if (rawRes.ok) {
+          decoded = await rawRes.text();
+        }
+      }
+      if (decoded) {
         const parsed = JSON.parse(decoded);
         if (parsed && typeof parsed === 'object') {
           memoryCache.set(filename, {
@@ -332,7 +346,7 @@ export async function getCloudObject(filename: string): Promise<Record<string, a
 }
 
 async function executeSaveCloudObject(filename: string, obj: Record<string, any>): Promise<boolean> {
-  const maxRetries = 5;
+  const maxRetries = 8;
   try {
     writeLocalFallback(filename, obj);
     memoryCache.set(filename, {
@@ -359,10 +373,24 @@ async function executeSaveCloudObject(filename: string, obj: Record<string, any>
       if (getRes.ok) {
         const json = await getRes.json();
         sha = json.sha;
+        let remoteStr: string | null = null;
         if (json.content) {
-          const decoded = Buffer.from(json.content, 'base64').toString('utf-8');
+          remoteStr = Buffer.from(json.content, 'base64').toString('utf-8');
+        } else if (json.download_url) {
+          const rawRes = await fetch(`${json.download_url}?t=${Date.now()}`, {
+            headers: {
+              'Authorization': `token ${GITHUB_TOKEN}`,
+              'User-Agent': 'GVFC-Sync'
+            },
+            cache: 'no-store'
+          });
+          if (rawRes.ok) {
+            remoteStr = await rawRes.text();
+          }
+        }
+        if (remoteStr) {
           try {
-            const remoteObj = JSON.parse(decoded);
+            const remoteObj = JSON.parse(remoteStr);
             if (JSON.stringify(remoteObj) === JSON.stringify(obj)) {
               memoryCache.set(filename, {
                 data: obj,
@@ -400,23 +428,28 @@ async function executeSaveCloudObject(filename: string, obj: Record<string, any>
           sha: putData.content?.sha || '',
           timestamp: Date.now()
         });
+        writeLocalFallback(filename, obj);
         return true;
       }
 
       if (putRes.status === 409 || putRes.status === 422) {
-        console.warn(`[CloudStore] Conflito (409) ao gravar objeto ${filename} no GitHub (tentativa ${attempt}/${maxRetries}). A re-sincronizar...`);
-        const jitter = Math.floor(Math.random() * 300) + 150;
-        const delay = Math.min(attempt * 400 + jitter, 3000);
+        console.warn(`[CloudStore] Conflito (${putRes.status}) ao gravar objeto ${filename} no GitHub (tentativa ${attempt}/${maxRetries}). A re-sincronizar...`);
+        const jitter = Math.floor(Math.random() * 450) + 150;
+        const delay = Math.min(attempt * 350 + jitter, 2500);
         await new Promise((resolve) => setTimeout(resolve, delay));
         continue;
+      } else {
+        console.warn(`[CloudStore] Falha ao gravar objeto ${filename} no GitHub (status ${putRes.status})`);
+        const delay = Math.min(attempt * 400 + Math.floor(Math.random() * 300), 2500);
+        await new Promise((resolve) => setTimeout(resolve, delay));
       }
     } catch (err) {
       console.error(`[CloudStore] Exceção tentativa ${attempt} ao gravar objeto ${filename}:`, err);
-      const delay = 300 + Math.floor(Math.random() * 300);
+      const delay = 300 + Math.floor(Math.random() * 350);
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
-  return true;
+  return false;
 }
 
 export async function saveCloudObject(filename: string, obj: Record<string, any>): Promise<boolean> {

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { verifyApiAuth } from '@/lib/authGuard';
+import { getCloudObject, saveCloudObject } from '@/lib/cloudStore';
 import fs from 'fs';
 import path from 'path';
 
@@ -134,7 +135,32 @@ export async function GET(request: Request) {
   if (authError) return authError;
 
   try {
-    let result = getStoredCredentialsFile();
+    const localResult = getStoredCredentialsFile();
+    let result: any = { ...localResult };
+
+    // 1. Read authoritative persistent cloud store (GitHub data_store/credentials.json)
+    try {
+      const cloudCreds = await getCloudObject('credentials.json');
+      if (cloudCreds && typeof cloudCreds === 'object' && Object.keys(cloudCreds).length > 0) {
+        result = {
+          ...localResult,
+          ...cloudCreds,
+          athletePins: { ...(localResult.athletePins || {}), ...(cloudCreds.athletePins || {}) },
+          athleteAvatars: { ...(localResult.athleteAvatars || {}), ...(cloudCreds.athleteAvatars || {}) },
+          finesEnabledDays: { ...(localResult.finesEnabledDays || {}), ...(cloudCreds.finesEnabledDays || {}) },
+          individualFineExemptions: { ...(localResult.individualFineExemptions || {}), ...(cloudCreds.individualFineExemptions || {}) },
+          editedProfiles: { ...(localResult.editedProfiles || {}), ...(cloudCreds.editedProfiles || {}) },
+          mobilityPlans: Array.isArray(cloudCreds.mobilityPlans) && cloudCreds.mobilityPlans.length > 0
+            ? cloudCreds.mobilityPlans
+            : localResult.mobilityPlans,
+          athletePlanAssignments: cloudCreds.athletePlanAssignments && typeof cloudCreds.athletePlanAssignments === 'object'
+            ? cloudCreds.athletePlanAssignments
+            : localResult.athletePlanAssignments,
+        };
+      }
+    } catch (cloudErr) {
+      console.warn('Erro ao ler credentials.json do CloudStore:', cloudErr);
+    }
 
     if (isSupabaseConfigured && supabase) {
       // 1. First, read fallback __APP_CREDENTIALS__ from athletes table to establish baseline
@@ -249,7 +275,30 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const current = getStoredCredentialsFile();
+    const localCurrent = getStoredCredentialsFile();
+    let current: any = { ...localCurrent };
+
+    // 1. Always merge from freshest cloud store before applying updates so nothing is ever lost
+    try {
+      const cloudCreds = await getCloudObject('credentials.json');
+      if (cloudCreds && typeof cloudCreds === 'object' && Object.keys(cloudCreds).length > 0) {
+        current = {
+          ...localCurrent,
+          ...cloudCreds,
+          athletePins: { ...(localCurrent.athletePins || {}), ...(cloudCreds.athletePins || {}) },
+          athleteAvatars: { ...(localCurrent.athleteAvatars || {}), ...(cloudCreds.athleteAvatars || {}) },
+          finesEnabledDays: { ...(localCurrent.finesEnabledDays || {}), ...(cloudCreds.finesEnabledDays || {}) },
+          individualFineExemptions: { ...(localCurrent.individualFineExemptions || {}), ...(cloudCreds.individualFineExemptions || {}) },
+          editedProfiles: { ...(localCurrent.editedProfiles || {}), ...(cloudCreds.editedProfiles || {}) },
+          mobilityPlans: Array.isArray(cloudCreds.mobilityPlans) && cloudCreds.mobilityPlans.length > 0
+            ? cloudCreds.mobilityPlans
+            : localCurrent.mobilityPlans,
+          athletePlanAssignments: cloudCreds.athletePlanAssignments && typeof cloudCreds.athletePlanAssignments === 'object'
+            ? cloudCreds.athletePlanAssignments
+            : localCurrent.athletePlanAssignments,
+        };
+      }
+    } catch {}
 
     if (isSupabaseConfigured && supabase) {
       try {
@@ -310,8 +359,23 @@ export async function POST(request: Request) {
     if (body.mobilityPlans !== undefined) {
       current.mobilityPlans = body.mobilityPlans;
     }
-    if (body.athletePlanAssignments !== undefined) {
-      current.athletePlanAssignments = body.athletePlanAssignments;
+    if (body.athletePlanAssignments !== undefined && typeof body.athletePlanAssignments === 'object') {
+      // Timestamp-aware merge so concurrent changes never wipe each other, while newer toggles always win
+      const mergedAsgns: Record<string, any> = { ...(current.athletePlanAssignments || {}) };
+      for (const [k, incoming] of Object.entries(body.athletePlanAssignments as Record<string, any>)) {
+        if (!incoming) continue;
+        const existing = mergedAsgns[k];
+        if (!existing) {
+          mergedAsgns[k] = incoming;
+          continue;
+        }
+        const existingTime = existing.assignedAt ? new Date(existing.assignedAt).getTime() : 0;
+        const incomingTime = incoming.assignedAt ? new Date(incoming.assignedAt).getTime() : 0;
+        if (incomingTime >= existingTime) {
+          mergedAsgns[k] = incoming;
+        }
+      }
+      current.athletePlanAssignments = mergedAsgns;
     }
     if (body.deletedAthletes !== undefined) {
       const mergedDeleted = Array.from(new Set([...(current.deletedAthletes || []), ...body.deletedAthletes]));
@@ -360,6 +424,15 @@ export async function POST(request: Request) {
     current.athletePins = { ...KNOWN_BASELINE_ATHLETE_PINS, ...(current.athletePins || {}) };
 
     saveCredentialsFile(current);
+
+    // Persist permanently to GitHub data_store/credentials.json
+    const savedToCloud = await saveCloudObject('credentials.json', current);
+    if (!savedToCloud) {
+      return NextResponse.json(
+        { success: false, error: 'Erro temporário ao sincronizar na nuvem. Tenta novamente.' },
+        { status: 503 }
+      );
+    }
 
     if (isSupabaseConfigured && supabase) {
       // 1. Direct, guaranteed atomic save to __APP_CREDENTIALS__ in athletes table

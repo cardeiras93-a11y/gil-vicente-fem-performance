@@ -5,6 +5,7 @@ import { MobilityPlan, Athlete, AthletePlanAssignment } from '@/lib/types';
 import {
   getStoredMobilityPlans,
   getStoredAthletePlanAssignments,
+  saveAthletePlanAssignments,
   toggleAthletePlanAssignment,
   togglePositionPlanAssignment,
   toggleAllSquadPlanAssignment,
@@ -186,35 +187,67 @@ export const AdminMobilityManager: React.FC = () => {
   };
 
   // Assign plan directly to selected athlete
-  const handleAssignPlanToSelectedAthlete = (plan: MobilityPlan) => {
+  const handleAssignPlanToSelectedAthlete = async (plan: MobilityPlan) => {
     if (!selectedAthlete) return;
-    const updated = toggleAthletePlanAssignment(selectedAthlete.id, selectedAthlete.name, plan.id, true);
+    const updated = toggleAthletePlanAssignment(selectedAthlete.id, selectedAthlete.name, plan.id, true, true);
 
     const cleanName = (selectedAthlete.name || '').trim().toUpperCase();
     if (cleanName.includes('IZZY') || selectedAthlete.id === 'ath-28' || selectedAthlete.id === 'ath-custom-1790842877064') {
       const altId = selectedAthlete.id === 'ath-28' ? 'ath-custom-1790842877064' : 'ath-28';
-      toggleAthletePlanAssignment(altId, selectedAthlete.name, plan.id, true);
+      const altKey = `athlete_${altId}_${plan.id}`;
+      updated[altKey] = {
+        id: altKey,
+        targetType: 'athlete',
+        targetId: altId,
+        targetName: selectedAthlete.name,
+        planId: plan.id,
+        assignedAt: new Date().toISOString(),
+        assignedBy: 'Treinador',
+        active: true,
+      };
     }
 
     setAssignments({ ...updated });
-    setFeedback(`✓ Plano "${plan.titlePt}" atribuído com sucesso a ${selectedAthlete.name}!`);
-    setTimeout(() => setFeedback(null), 3500);
+    setFeedback(`⏳ A guardar "${plan.titlePt}" na nuvem para ${selectedAthlete.name}...`);
+    const saved = await saveAthletePlanAssignments(updated);
+    setFeedback(
+      saved
+        ? `✓ Plano "${plan.titlePt}" atribuído e guardado permanentemente na nuvem para ${selectedAthlete.name}!`
+        : `⚠️ Guardado localmente, mas falhou o envio para a nuvem. Clica em "Sincronizar Nuvem".`
+    );
+    setTimeout(() => setFeedback(null), 4000);
   };
 
   // Remove plan specifically from selected athlete
-  const handleRemovePlanFromSelectedAthlete = (plan: MobilityPlan) => {
+  const handleRemovePlanFromSelectedAthlete = async (plan: MobilityPlan) => {
     if (!selectedAthlete) return;
-    const updated = toggleAthletePlanAssignment(selectedAthlete.id, selectedAthlete.name, plan.id, false);
+    const updated = toggleAthletePlanAssignment(selectedAthlete.id, selectedAthlete.name, plan.id, false, true);
 
     const cleanName = (selectedAthlete.name || '').trim().toUpperCase();
     if (cleanName.includes('IZZY') || selectedAthlete.id === 'ath-28' || selectedAthlete.id === 'ath-custom-1790842877064') {
       const altId = selectedAthlete.id === 'ath-28' ? 'ath-custom-1790842877064' : 'ath-28';
-      toggleAthletePlanAssignment(altId, selectedAthlete.name, plan.id, false);
+      const altKey = `athlete_${altId}_${plan.id}`;
+      updated[altKey] = {
+        id: altKey,
+        targetType: 'athlete',
+        targetId: altId,
+        targetName: selectedAthlete.name,
+        planId: plan.id,
+        assignedAt: new Date().toISOString(),
+        assignedBy: 'Treinador',
+        active: false,
+      };
     }
 
     setAssignments({ ...updated });
-    setFeedback(`Plano "${plan.titlePt}" removido de ${selectedAthlete.name}.`);
-    setTimeout(() => setFeedback(null), 3500);
+    setFeedback(`⏳ A remover "${plan.titlePt}" de ${selectedAthlete.name} na nuvem...`);
+    const saved = await saveAthletePlanAssignments(updated);
+    setFeedback(
+      saved
+        ? `✓ Plano "${plan.titlePt}" removido permanentemente de ${selectedAthlete.name}.`
+        : `⚠️ Removido localmente, mas falhou a sincronização com a nuvem. Clica em "Sincronizar Nuvem".`
+    );
+    setTimeout(() => setFeedback(null), 4000);
   };
 
   // Filter athletes for the selector bar

@@ -421,19 +421,45 @@ export function getStoredAthletePlanAssignments(): Record<string, AthletePlanAss
 export async function saveAthletePlanAssignments(assignments: Record<string, AthletePlanAssignment>): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   try {
-    // 1. Persist to active key
-    localStorage.setItem(ATHLETE_PLAN_ASSIGNMENTS_KEY, JSON.stringify(assignments));
+    cleanupLegacyMobilityStorage();
+    // 1. Persist to active key safely
+    try {
+      localStorage.setItem(ATHLETE_PLAN_ASSIGNMENTS_KEY, JSON.stringify(assignments));
+    } catch {
+      cleanupLegacyMobilityStorage();
+      try {
+        localStorage.setItem(ATHLETE_PLAN_ASSIGNMENTS_KEY, JSON.stringify(assignments));
+      } catch {}
+    }
 
+    lastSyncTimestamp = Date.now();
     window.dispatchEvent(new Event('femperf_mobility_plans_updated'));
     window.dispatchEvent(new Event('femperf_credentials_updated'));
 
-    // 2. Persist to cloud server & Supabase
-    const res = await secureFetch('/api/credentials', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ athletePlanAssignments: assignments }),
-    });
-    return res.ok;
+    // 2. Persist permanently to cloud server (GitHub data_store/credentials.json) with automatic retry
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await secureFetch('/api/credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ athletePlanAssignments: assignments }),
+        });
+        if (res.ok) {
+          const json = await res.json().catch(() => ({}));
+          if (json?.data?.athletePlanAssignments && typeof json.data.athletePlanAssignments === 'object') {
+            const merged = mergeAssignments(json.data.athletePlanAssignments, assignments);
+            try {
+              localStorage.setItem(ATHLETE_PLAN_ASSIGNMENTS_KEY, JSON.stringify(merged));
+            } catch {}
+          }
+          return true;
+        }
+      } catch {}
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, 800));
+      }
+    }
+    return false;
   } catch (e) {
     console.error('Erro ao guardar atribuições de planos:', e);
     return false;
@@ -517,9 +543,14 @@ export async function syncMobilityLibraryWithCloud(force: boolean = false): Prom
     let mergedAssignments = mergeAssignments(DEFAULT_PLAN_ASSIGNMENTS, cloudAssignments);
     mergedAssignments = mergeAssignments(mergedAssignments, localAssignments);
 
-    // 3. Save to client storage keys
-    localStorage.setItem(MOBILITY_PLANS_KEY, JSON.stringify(mergedPlans));
-    localStorage.setItem(ATHLETE_PLAN_ASSIGNMENTS_KEY, JSON.stringify(mergedAssignments));
+    // 3. Save to client storage keys safely
+    cleanupLegacyMobilityStorage();
+    try {
+      localStorage.setItem(MOBILITY_PLANS_KEY, JSON.stringify(mergedPlans));
+    } catch {}
+    try {
+      localStorage.setItem(ATHLETE_PLAN_ASSIGNMENTS_KEY, JSON.stringify(mergedAssignments));
+    } catch {}
 
     // 4. If Cloud was lacking assignments or canonical plans, push back to Cloud
     const assignmentsDifferent = JSON.stringify(cloudAssignments) !== JSON.stringify(mergedAssignments);
@@ -590,7 +621,8 @@ export function toggleAthletePlanAssignment(
   athleteId: string,
   athleteName: string,
   planId: string,
-  forceState?: boolean
+  forceState?: boolean,
+  skipCloudSave: boolean = false
 ): Record<string, AthletePlanAssignment> {
   const current = { ...getStoredAthletePlanAssignments() };
   const id = `athlete_${athleteId}_${planId}`;
@@ -635,7 +667,9 @@ export function toggleAthletePlanAssignment(
     active: nextActive,
   };
 
-  saveAthletePlanAssignments(current);
+  if (!skipCloudSave) {
+    saveAthletePlanAssignments(current);
+  }
   return current;
 }
 
@@ -643,7 +677,8 @@ export function togglePositionPlanAssignment(
   position: 'GR' | 'Campo',
   planId: string,
   athletesList: Athlete[],
-  forceState?: boolean
+  forceState?: boolean,
+  skipCloudSave: boolean = false
 ): Record<string, AthletePlanAssignment> {
   const current = { ...getStoredAthletePlanAssignments() };
   const posKey = `pos_${position}_${planId}`;
@@ -682,14 +717,17 @@ export function togglePositionPlanAssignment(
     }
   });
 
-  saveAthletePlanAssignments(current);
+  if (!skipCloudSave) {
+    saveAthletePlanAssignments(current);
+  }
   return current;
 }
 
 export function toggleAllSquadPlanAssignment(
   planId: string,
   athletesList: Athlete[],
-  forceState?: boolean
+  forceState?: boolean,
+  skipCloudSave: boolean = false
 ): Record<string, AthletePlanAssignment> {
   const current = { ...getStoredAthletePlanAssignments() };
   const allKey = `all_all_${planId}`;
@@ -722,7 +760,9 @@ export function toggleAllSquadPlanAssignment(
     };
   });
 
-  saveAthletePlanAssignments(current);
+  if (!skipCloudSave) {
+    saveAthletePlanAssignments(current);
+  }
   return current;
 }
 
