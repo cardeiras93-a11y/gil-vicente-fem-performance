@@ -4548,8 +4548,19 @@ export const DEFAULT_ANAMNESE_ASSIGNMENTS: Record<string, AthletePlanAssignment>
     "planId": "plan_indiv_ath-5_faith",
     "assignedAt": "2026-10-25T00:00:00.000Z",
     "assignedBy": "Sistema (Anamnese)",
-    "active": true,
+    "active": false,
     "notes": "Prioridade Clínica: Proteção do menisco medial e alinhamento rotuliano + Core Seg & Qua."
+  },
+  "athlete_ath-5_recuperacao_adutores_pelvica_faith": {
+    "id": "athlete_ath-5_recuperacao_adutores_pelvica_faith",
+    "targetType": "athlete",
+    "targetId": "ath-5",
+    "targetName": "FAITH",
+    "planId": "recuperacao_adutores_pelvica_faith",
+    "assignedAt": "2026-12-02T18:00:00.000Z",
+    "assignedBy": "Fisioterapia / Performance GVFC",
+    "active": true,
+    "notes": "Protocolo Clínico 30 MIN: Recuperação de Adutores e Região Pélvica com foco em Isometrias Analgésicas (Ponte Adutora & Copenhagen Alavanca Curta) e Reforço com Banda Elástica (Adução Lateral, Iliopsoas, Abdução, Pallof Press, Dead-Bug e Ponte Pélvica)."
   },
   "athlete_ath-6_plan_indiv_ath-6_lara": {
     "id": "athlete_ath-6_plan_indiv_ath-6_lara",

@@ -3403,4 +3403,166 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
       },
     ]
   },
+  {
+    id: "recuperacao_adutores_pelvica_faith",
+    titlePt: "Plano de Recupera\u00e7\u00e3o: Adutores & Regi\u00e3o P\u00e9lvica \u2014 FAITH (30 MIN)",
+    titleEn: "Adductor & Pelvic Region Recovery Plan \u2014 FAITH (30 MIN)",
+    categoryPt: "Reabilita\u00e7\u00e3o & Fisioterapia \u2022 Adutores & Estabilidade Lombo-P\u00e9lvica",
+    categoryEn: "Rehab & Physical Therapy \u2022 Adductors & Lumbo-Pelvic Stability",
+    group: "inferiores",
+    groupBadgePt: "\ud83d\udee1\ufe0f Central \u2022 Recupera\u00e7\u00e3o Adutores & Regi\u00e3o P\u00e9lvica",
+    groupBadgeEn: "\ud83d\udee1\ufe0f Center-Back \u2022 Adductor & Pelvic Recovery",
+    seasonLinePt: "GIL VICENTE FUTEBOL CLUBE \u2022 \u00c9POCA 2026/2027 \u2022 DEPARTAMENTO DE PERFORMANCE & SA\u00daDE",
+    seasonLineEn: "GIL VICENTE FOOTBALL CLUB \u2022 2026/2027 SEASON \u2022 PERFORMANCE & HEALTH DEPARTMENT",
+    targetPosition: "all",
+    durationMinutes: 30,
+    durationTextPt: "30 MIN",
+    durationTextEn: "30 MIN",
+    warmupPt: "Respira\u00e7\u00e3o diafragm\u00e1tica com ativa\u00e7\u00e3o do transverso abdominal (3x 5 ciclos) + B\u00e1sculas p\u00e9lvicas suaves em dec\u00fabito dorsal (2x 12 reps). REGRA CL\u00cdNICA: Dor estritamente controlada (EVA \u2264 3/10) durante o treino e sem rigidez agravada na manh\u00e3 seguinte.",
+    warmupEn: "Diaphragmatic breathing with transverse abdominis activation (3x 5 cycles) + Gentle supine pelvic tilts (2x 12 reps). CLINICAL RULE: Strictly controlled pain (VAS \u2264 3/10) during session with zero morning stiffness flare-up.",
+    finisherPt: "Crioterapia local nos adutores/s\u00ednfise p\u00fabica (10-12 MIN) + Descompress\u00e3o p\u00e9lvica em supino com pernas apoiadas a 90\u00b0 num banco e respira\u00e7\u00e3o lenta para retorno venoso.",
+    finisherEn: "Local cryotherapy over adductors/pubic symphysis (10-12 MIN) + Supine pelvic decompression with legs supported at 90\u00b0 on a box and slow breathing for venous return.",
+    blocks: [
+      {
+        id: "recuperacao_adutores_pelvica_faith_block_01",
+        number: "01",
+        titlePt: "Analgesia Isom\u00e9trica de Adutores & Estabilidade P\u00fabica",
+        titleEn: "Adductor Isometric Analgesia & Pubic Stability",
+        durationMinutes: 8,
+        durationTextPt: "8 MIN",
+        durationTextEn: "8 MIN",
+        exercises: [
+          {
+            id: "recuperacao_adutores_pelvica_faith_b01_ex1",
+            namePt: "1.1 Ponte Gl\u00fatea Isom\u00e9trica c/ Aperto Adutor (Bola a 45\u00b0)",
+            nameEn: "1.1 Isometric Glute Bridge w/ Adductor Squeeze (45\u00b0 Ball)",
+            seriesRepsPt: "4x 35-40s isometria (70%)",
+            seriesRepsEn: "4x 35-40s isometric hold (70%)",
+            restPt: "45s",
+            restEn: "45s",
+            descriptionPt: "Deitada de costas com joelhos a 45\u00b0 e bola macia/almofada firme entre os joelhos. Pressiona a bola de forma progressiva (70% esfor\u00e7o sem dor aguda) enquanto elevas e sustentas a bacia em ponte neutra. Produz analgesia imediata nos adutores e equilibra a s\u00ednfise p\u00fabica.",
+            descriptionEn: "Supine with knees at 45\u00b0 and soft ball/pillow squeezed between knees. Progressively press ball inward (~70% pain-free effort) while holding hips in a neutral bridge. Delivers immediate adductor analgesia and stabilizes the pubic symphysis.",
+            imageSrc: "/exercises/adductor_bridge_pro.svg"
+          },
+          {
+            id: "recuperacao_adutores_pelvica_faith_b01_ex2",
+            namePt: "1.2 Prancha Copenhagen Isom\u00e9trica (Alavanca Curta no Joelho)",
+            nameEn: "1.2 Short-Lever Isometric Copenhagen Plank (Knee Support)",
+            seriesRepsPt: "3x 15-20s isometria / lado",
+            seriesRepsEn: "3x 15-20s isometric / side",
+            restPt: "45s",
+            restEn: "45s",
+            descriptionPt: "Prancha lateral apoiada no antebra\u00e7o com o joelho da perna superior apoiado num banco baixo (alavanca curta que protege o menisco do joelho direito). Eleva a anca alinhando tronco e coxa em sustenta\u00e7\u00e3o isom\u00e9trica limpa, sem queda p\u00e9lvica nem dor inguinal aguda.",
+            descriptionEn: "Side plank on forearm with top knee supported on a low bench (short lever protecting right knee meniscus). Lift hips aligning torso and thigh in a clean isometric hold, preventing pelvic drop or sharp groin pain.",
+            imageSrc: "/exercises/copenhagen_plank_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "recuperacao_adutores_pelvica_faith_block_02",
+        number: "02",
+        titlePt: "Refor\u00e7o de Adutores & Flexores da Anca com Banda El\u00e1stica",
+        titleEn: "Adductor & Hip Flexor Strengthening with Elastic Band",
+        durationMinutes: 8,
+        durationTextPt: "8 MIN",
+        durationTextEn: "8 MIN",
+        exercises: [
+          {
+            id: "recuperacao_adutores_pelvica_faith_b02_ex1",
+            namePt: "2.1 Adu\u00e7\u00e3o de Anca Controlada c/ Banda El\u00e1stica (Dec\u00fabito Lateral)",
+            nameEn: "2.1 Banded Side-Lying Controlled Hip Adduction",
+            seriesRepsPt: "3x 10-12 reps (Tempo 2-2-3)",
+            seriesRepsEn: "3x 10-12 reps (Tempo 2-2-3)",
+            restPt: "45s",
+            restEn: "45s",
+            descriptionPt: "Deitada de lado com banda el\u00e1stica leve ancorada no tornozelo da perna de baixo (ou mini-banda acima dos joelhos) e perna superior apoiada \u00e0 frente. Eleva a perna inferior em adu\u00e7\u00e3o pura, pausa isom\u00e9trica de 2s no topo e desce em 3s controlados para remodela\u00e7\u00e3o tendinosa.",
+            descriptionEn: "Side-lying with light elastic band anchored around bottom ankle (or mini-band above knees) and top foot planted in front. Lift bottom leg in pure adduction, hold 2s isometrically at peak and lower for 3s to drive tendon remodeling.",
+            imageSrc: "/exercises/side_lying_hip_adduction_pro.svg"
+          },
+          {
+            id: "recuperacao_adutores_pelvica_faith_b02_ex2",
+            namePt: "2.2 Marcha Isom\u00e9trica de Flexores da Anca & Iliopsoas c/ Banda",
+            nameEn: "2.2 Banded Standing Hip Flexor & Iliopsoas Isometric March",
+            seriesRepsPt: "3x 10 reps (3s pausa) / lado",
+            seriesRepsEn: "3x 10 reps (3s hold) / side",
+            restPt: "30s",
+            restEn: "30s",
+            descriptionPt: "De p\u00e9 com mini-banda nos p\u00e9s (ou banda longa ancorada atr\u00e1s). Eleva o joelho at\u00e9 90\u00b0 de flex\u00e3o da anca mantendo a bacia rigorosamente nivelada (sem inclina\u00e7\u00e3o lombar) e sustenta 3s em isometria no topo. Equilibra o torque anterior p\u00e9lvico protegendo a inser\u00e7\u00e3o p\u00fabica.",
+            descriptionEn: "Standing tall with mini-band looped around feet (or long band anchored behind). Drive knee to 90\u00b0 hip flexion keeping pelvis rock-solid and level, holding 3s isometrically at peak. Balances anterior pelvic torque and offloads pubic insertion.",
+            imageSrc: "/exercises/banded_hip_flexor_oscillations_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "recuperacao_adutores_pelvica_faith_block_03",
+        number: "03",
+        titlePt: "Estabilidade P\u00e9lvica Lateral & Anti-Rota\u00e7\u00e3o c/ Banda",
+        titleEn: "Lateral Pelvic Stability & Banded Anti-Rotation",
+        durationMinutes: 7,
+        durationTextPt: "7 MIN",
+        durationTextEn: "7 MIN",
+        exercises: [
+          {
+            id: "recuperacao_adutores_pelvica_faith_b03_ex1",
+            namePt: "3.1 Abdu\u00e7\u00e3o em P\u00e9 c/ Banda El\u00e1stica & Pausa Isom\u00e9trica",
+            nameEn: "3.1 Standing Banded Hip Abduction w/ Isometric Hold",
+            seriesRepsPt: "3x 12 reps (2s pausa) / lado",
+            seriesRepsEn: "3x 12 reps (2s hold) / side",
+            restPt: "30s",
+            restEn: "30s",
+            descriptionPt: "De p\u00e9 com banda el\u00e1stica ancorada no tornozelo e apoio lateral leve se necess\u00e1rio. Afasta a perna contra a banda sem inclinar o tronco, sustentando 2s em isometria enquanto a perna de apoio estabiliza a bacia. Restaura o r\u00e1cio adutor/abdutor vital na cintura p\u00e9lvica.",
+            descriptionEn: "Standing with elastic band anchored at ankle and light hand support if needed. Abduct leg outward without torso lean, holding 2s at peak tension while stance leg locks pelvic level. Restores optimal adductor-to-abductor pelvic balance.",
+            imageSrc: "/exercises/standing_leg_abduction_band_pro.svg"
+          },
+          {
+            id: "recuperacao_adutores_pelvica_faith_b03_ex2",
+            namePt: "3.2 Pallof Press Isom\u00e9trico c/ Banda (Anti-Rota\u00e7\u00e3o P\u00e9lvica)",
+            nameEn: "3.2 Isometric Banded Pallof Press (Pelvic Anti-Rotation)",
+            seriesRepsPt: "3x 20-25s isometria / lado",
+            seriesRepsEn: "3x 20-25s isometric / side",
+            restPt: "30s",
+            restEn: "30s",
+            descriptionPt: "Em meio-ajoelhado ou base atl\u00e9tica perpendicular \u00e0 banda ancorada ao n\u00edvel do peito. Empurra as m\u00e3os \u00e0 frente do esterno e sustenta em isometria rigorosa contra a for\u00e7a rotacional. Recruta obl\u00edquos e parede abdominal reduzindo o cisalhamento sobre a s\u00ednfise p\u00fabica.",
+            descriptionEn: "Half-kneeling or athletic stance perpendicular to chest-height band anchor. Press hands forward from sternum and hold strict isometric brace against rotational pull. Fires obliques and anterior abdominal wall to reduce pubic symphysis shear.",
+            imageSrc: "/exercises/pallof_press_band_rotation_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "recuperacao_adutores_pelvica_faith_block_04",
+        number: "04",
+        titlePt: "Co-Contra\u00e7\u00e3o Lombo-P\u00e9lvica & Core com Mini-Banda",
+        titleEn: "Lumbo-Pelvic Co-Contraction & Mini-Band Core",
+        durationMinutes: 7,
+        durationTextPt: "7 MIN",
+        durationTextEn: "7 MIN",
+        exercises: [
+          {
+            id: "recuperacao_adutores_pelvica_faith_b04_ex1",
+            namePt: "4.1 Dead-Bug c/ Mini-Banda nos P\u00e9s (Isometria Psoas & Transverso)",
+            nameEn: "4.1 Mini-Band Dead-Bug (Psoas & Transverse Isometric)",
+            seriesRepsPt: "3x 8 reps (3s pausa) / lado",
+            seriesRepsEn: "3x 8 reps (3s hold) / side",
+            restPt: "30s",
+            restEn: "30s",
+            descriptionPt: "Deitada de costas com mini-banda ao redor dos p\u00e9s e joelhos a 90\u00b0. Estende uma perna contra a banda com 3s de pausa isom\u00e9trica enquanto o joelho oposto trava a 90\u00b0 e a lombar permanece colada ao ch\u00e3o. Integra\u00e7\u00e3o profunda entre core anterior, psoas e bacia.",
+            descriptionEn: "Supine with mini-band looped around feet and knees at 90\u00b0. Extend one leg against band tension with a 3s isometric hold while opposite knee locks at 90\u00b0 and lumbar spine presses flat into floor. Deep integration of anterior core, psoas and pelvis.",
+            imageSrc: "/exercises/deadbug_miniband_pro.svg"
+          },
+          {
+            id: "recuperacao_adutores_pelvica_faith_b04_ex2",
+            namePt: "4.2 Ponte Gl\u00fatea Isom\u00e9trica c/ Mini-Banda nos Joelhos",
+            nameEn: "4.2 Isometric Glute Bridge w/ Knee Mini-Band",
+            seriesRepsPt: "3x 30s isometria cont\u00ednua",
+            seriesRepsEn: "3x 30s continuous isometric",
+            restPt: "30s",
+            restEn: "30s",
+            descriptionPt: "Deitada de costas com mini-banda acima dos joelhos fletidos a 90\u00b0. Eleva a bacia at\u00e9 alinhamento neutro (ombro-anca-joelho) empurrando ativamente os joelhos para fora contra a banda sem hiperextens\u00e3o lombar. Estabiliza\u00e7\u00e3o posterior p\u00e9lvica segura para o joelho direito.",
+            descriptionEn: "Supine with mini-band above knees bent at 90\u00b0. Lift hips into neutral alignment (shoulder-hip-knee) actively pushing knees outward against band without lumbar arch. Posterior pelvic stabilization with zero torsional stress on right knee.",
+            imageSrc: "/exercises/glute_bridge_band_pro.svg"
+          },
+        ]
+      },
+    ]
+  },
 ];

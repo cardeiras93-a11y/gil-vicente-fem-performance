@@ -334,6 +334,9 @@ export const AdminMobilityManager: React.FC = () => {
     if ((ath.id === 'ath-2' || cleanName.includes('CAROL')) && activePlan.id === 'recuperacao_quadricep_casa_carol') {
       return true;
     }
+    if ((ath.id === 'ath-5' || cleanName.includes('FAITH')) && activePlan.id === 'recuperacao_adutores_pelvica_faith') {
+      return true;
+    }
     if (activePlan.id.startsWith('plan_indiv_') && activePlan.id.includes(ath.id)) {
       return true;
     }

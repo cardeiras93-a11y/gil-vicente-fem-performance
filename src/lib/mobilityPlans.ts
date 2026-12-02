@@ -2,8 +2,8 @@ import { MobilityPlan, AthletePlanAssignment, Athlete } from './types';
 import { secureFetch } from './authGuard';
 import { isGoalkeeper } from './data';
 
-export const MOBILITY_PLANS_KEY = 'femperf_mobility_plans_v6';
-export const ATHLETE_PLAN_ASSIGNMENTS_KEY = 'femperf_athlete_plan_assignments_v9';
+export const MOBILITY_PLANS_KEY = 'femperf_mobility_plans_v7';
+export const ATHLETE_PLAN_ASSIGNMENTS_KEY = 'femperf_athlete_plan_assignments_v10';
 export const MOBILITY_DAILY_COMPLETIONS_KEY = 'femperf_mobility_daily_completions_v3';
 
 export const DEFAULT_GK_MOBILITY_PLAN: MobilityPlan = {
@@ -253,9 +253,12 @@ export const PLAN_HTML_MAP: Record<string, string> = {
   'reforco_ombro_estabilidade_nicole': '/planos/plano_reforco_ombro_nicole.html',
   'tratamento_tendinopatia_glutea_serena': '/planos/plano_tratamento_tendinopatia_glutea_serena.html',
   'reforco_gluteo_serena': '/planos/plano_tratamento_tendinopatia_glutea_serena.html',
+  'recuperacao_adutores_pelvica_faith': '/planos/plano_recuperacao_adutores_pelvica_faith.html',
+  'adutores_faith': '/planos/plano_recuperacao_adutores_pelvica_faith.html',
 
   // Planos Preventivos Anamnese (Dossiês dedicados ou seção no dossiê global)
   'plan_indiv_ath-1_carlota': '/planos/plano_reforco_joelho_hiperextensao_carlota.html',
+  'plan_indiv_ath-5_faith': '/planos/plano_recuperacao_adutores_pelvica_faith.html',
   'plan_indiv_ath-10_magui': '/planos/plano_individual_magui.html',
   'plan_indiv_ath-11_malta': '/planos/plano_ativacao_maria_malta_bandas.html',
   'plan_indiv_ath-15_nicole': '/planos/plano_reforco_ombro_nicole.html',
@@ -848,7 +851,8 @@ export function getPlansForAthlete(
       (cleanName.includes('NICOLE') && planId.includes('nicole')) ||
       (cleanName.includes('CAROL') && planId.includes('carol')) ||
       (cleanName.includes('IZZY') && planId.includes('izzy')) ||
-      (cleanName.includes('MALTA') && planId.includes('malta'))
+      (cleanName.includes('MALTA') && planId.includes('malta')) ||
+      (cleanName.includes('FAITH') && planId.includes('faith'))
     );
 
   assignedPlans.sort((a, b) => {
