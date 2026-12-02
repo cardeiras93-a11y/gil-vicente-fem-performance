@@ -178,7 +178,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
     setInputWeight(updated.toString());
   };
 
-  const handleSaveWeighingStation = (e: React.FormEvent) => {
+  const handleSaveWeighingStation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAthleteIdForWeighing) return;
 
@@ -252,12 +252,22 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
       };
     }
 
-    saveHydrationLocally(newEntry);
-    secureFetch('/api/hydration', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newEntry),
-    }).catch(() => {});
+    saveHydrationLocally(newEntry, true);
+    try {
+      const res = await secureFetch('/api/hydration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newEntry),
+      });
+      if (!res.ok) {
+        await new Promise((r) => setTimeout(r, 800));
+        await secureFetch('/api/hydration', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newEntry),
+        });
+      }
+    } catch {}
 
     loadData();
 

@@ -165,7 +165,7 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
   };
 
   // Submit Stage 1: Pre-Training / Morning Weight
-  const handlePreWeightSubmit = (e: React.FormEvent) => {
+  const handlePreWeightSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const pre = parseNum(preWeight);
     if (pre <= 0) return;
@@ -202,13 +202,28 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
       createdAt: existingEntry?.createdAt || nowIso,
     };
 
-    saveHydrationLocally(partialEntry);
+    saveHydrationLocally(partialEntry, true);
 
-    secureFetch('/api/hydration', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(partialEntry),
-    }).catch(() => {});
+    let sent = false;
+    try {
+      const res = await secureFetch('/api/hydration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(partialEntry),
+      });
+      if (res.ok) sent = true;
+    } catch {}
+
+    if (!sent) {
+      try {
+        await new Promise((r) => setTimeout(r, 900));
+        await secureFetch('/api/hydration', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(partialEntry),
+        });
+      } catch {}
+    }
 
     secureFetch('/api/sync-sheets', {
       method: 'POST',
@@ -289,16 +304,29 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
       createdAt: todayEntry?.createdAt || nowIso,
     };
 
-    saveHydrationLocally(fullEntry);
+    saveHydrationLocally(fullEntry, true);
 
+    let sentPost = false;
     try {
-      await secureFetch('/api/hydration', {
+      const res = await secureFetch('/api/hydration', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(fullEntry),
       });
+      if (res.ok) sentPost = true;
     } catch (err) {
       console.error('Erro no envio API pós-treino:', err);
+    }
+
+    if (!sentPost) {
+      try {
+        await new Promise((r) => setTimeout(r, 900));
+        await secureFetch('/api/hydration', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(fullEntry),
+        });
+      } catch {}
     }
 
     try {

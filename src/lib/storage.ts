@@ -1644,7 +1644,7 @@ export function saveHydrationLocally(entry: HydrationEntry, skipApiSync: boolean
     } else {
       list.unshift(entry);
     }
-    localStorage.setItem(HYDRATION_LOCAL_KEY, JSON.stringify(list));
+    safeSetLocalStorage(HYDRATION_LOCAL_KEY, JSON.stringify(list));
     if (!skipApiSync) {
       secureFetch('/api/hydration', {
         method: 'POST',

@@ -263,7 +263,13 @@ export async function POST(request: Request) {
     };
 
     saveEntryToFile(entryToSave);
-    await saveCloudEntry('hydration.json', entryToSave);
+    const savedToCloud = await saveCloudEntry('hydration.json', entryToSave);
+    if (!savedToCloud) {
+      return NextResponse.json(
+        { success: false, error: 'Servidor ocupado a sincronizar pesagens simultâneas. Tentar novamente.' },
+        { status: 503 }
+      );
+    }
 
     // Send data to Google Sheets Webhook if configured
     const webhookUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;

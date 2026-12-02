@@ -158,6 +158,7 @@ export const WellnessForm: React.FC<WellnessFormProps> = ({
       morningWeight: existingToday?.morningWeight,
       muscleFatigue,
       needsPhysio,
+      physioReason: translatedReason,
       isLate,
       isAuthorizedLate,
       keepFine,

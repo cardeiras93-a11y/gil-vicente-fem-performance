@@ -444,14 +444,22 @@ export const KioskModeView: React.FC<KioskModeViewProps> = ({
       };
     }
 
-    saveHydrationLocally(updatedEntry);
+    saveHydrationLocally(updatedEntry, true);
 
     try {
-      secureFetch('/api/hydration', {
+      const res = await secureFetch('/api/hydration', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedEntry),
-      }).catch(() => {});
+      });
+      if (!res.ok) {
+        await new Promise((r) => setTimeout(r, 800));
+        await secureFetch('/api/hydration', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updatedEntry),
+        });
+      }
 
       secureFetch('/api/sync-sheets', {
         method: 'POST',
