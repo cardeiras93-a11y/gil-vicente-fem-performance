@@ -1,5 +1,29 @@
 [
   {
+    "id": "rpe-ath-22-2026-12-02-field",
+    "athleteId": "ath-22",
+    "athleteName": "SIMÃES",
+    "date": "2026-12-02",
+    "sessionType": "field",
+    "physicalDemand": 5,
+    "postFatigue": 6,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {
+      "Glúteo / Abdutores D": 4,
+      "Glúteo / Abdutores E": 4
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-02T11:05:48.682Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-02T11:05:48.682Z"
+  },
+  {
     "id": "rpe-ath-10-2026-12-02-field",
     "athleteId": "ath-10",
     "athleteName": "MAGUI",
