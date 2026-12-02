@@ -1,5 +1,28 @@
 [
   {
+    "id": "rpe-ath-3-2026-12-02-field",
+    "athleteId": "ath-3",
+    "athleteName": "CARTAXO",
+    "date": "2026-12-02",
+    "sessionType": "field",
+    "physicalDemand": 5,
+    "postFatigue": 3,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {
+      "Pé Direito": 3
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-02T11:21:39.664Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-02T11:21:39.664Z"
+  },
+  {
     "id": "rpe-ath-22-2026-12-02-field",
     "athleteId": "ath-22",
     "athleteName": "SIMÃES",
