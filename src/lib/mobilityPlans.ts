@@ -2,7 +2,7 @@ import { MobilityPlan, AthletePlanAssignment, Athlete } from './types';
 import { secureFetch } from './authGuard';
 import { isGoalkeeper } from './data';
 
-export const MOBILITY_PLANS_KEY = 'femperf_mobility_plans_v7';
+export const MOBILITY_PLANS_KEY = 'femperf_mobility_plans_v8';
 export const ATHLETE_PLAN_ASSIGNMENTS_KEY = 'femperf_athlete_plan_assignments_v10';
 export const MOBILITY_DAILY_COMPLETIONS_KEY = 'femperf_mobility_daily_completions_v3';
 
@@ -255,6 +255,8 @@ export const PLAN_HTML_MAP: Record<string, string> = {
   'reforco_gluteo_serena': '/planos/plano_tratamento_tendinopatia_glutea_serena.html',
   'recuperacao_adutores_pelvica_faith': '/planos/plano_recuperacao_adutores_pelvica_faith.html',
   'adutores_faith': '/planos/plano_recuperacao_adutores_pelvica_faith.html',
+  'superiores_peito_ombros_biceps': '/planos/plano_superiores_peito_ombros_biceps.html',
+  'superiores_costas_triceps_ombros': '/planos/plano_superiores_costas_triceps_ombros.html',
 
   // Planos Preventivos Anamnese (Dossiês dedicados ou seção no dossiê global)
   'plan_indiv_ath-1_carlota': '/planos/plano_reforco_joelho_hiperextensao_carlota.html',
@@ -295,6 +297,7 @@ export function cleanupLegacyMobilityStorage(): void {
       'femperf_mobility_plans_v4',
       'femperf_mobility_plans_v5',
       'femperf_mobility_plans_v6',
+      'femperf_mobility_plans_v7',
       'femperf_athlete_plan_assignments_v1',
       'femperf_athlete_plan_assignments_v3',
       'femperf_athlete_plan_assignments_v4',

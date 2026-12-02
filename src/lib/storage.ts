@@ -563,6 +563,7 @@ export async function syncCredentialsFromCloud(): Promise<boolean> {
 
       // 12. Mobility Plans: Cloud sync
       if (data.data.mobilityPlans && Array.isArray(data.data.mobilityPlans) && data.data.mobilityPlans.length > 0) {
+        localStorage.setItem('femperf_mobility_plans_v8', JSON.stringify(data.data.mobilityPlans));
         localStorage.setItem('femperf_mobility_plans_v7', JSON.stringify(data.data.mobilityPlans));
         localStorage.setItem('femperf_mobility_plans_v6', JSON.stringify(data.data.mobilityPlans));
         localStorage.setItem('femperf_mobility_plans_v5', JSON.stringify(data.data.mobilityPlans));

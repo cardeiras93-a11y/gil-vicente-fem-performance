@@ -3565,4 +3565,328 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
       },
     ]
   },
+  {
+    id: "superiores_peito_ombros_biceps",
+    titlePt: "Plano de Membros Superiores A \u2014 Peito, Ombros & B\u00edceps (35 MIN)",
+    titleEn: "Upper Body Plan A \u2014 Chest, Shoulders & Biceps (35 MIN)",
+    categoryPt: "Gin\u00e1sio \u2022 For\u00e7a & Hipertrofia Funcional (Empurr\u00e3o & Flex\u00e3o)",
+    categoryEn: "Gym \u2022 Strength & Functional Hypertrophy (Push & Flexion)",
+    group: "superiores",
+    groupBadgePt: "\ud83d\udcaa Superiores A \u2022 Peito, Ombros & B\u00edceps",
+    groupBadgeEn: "\ud83d\udcaa Upper Body A \u2022 Chest, Shoulders & Biceps",
+    seasonLinePt: "GIL VICENTE FUTEBOL CLUBE \u2022 \u00c9POCA 2026/2027 \u2022 DEPARTAMENTO DE PERFORMANCE & SA\u00daDE",
+    seasonLineEn: "GIL VICENTE FOOTBALL CLUB \u2022 2026/2027 SEASON \u2022 PERFORMANCE & HEALTH DEPARTMENT",
+    targetPosition: "all",
+    durationMinutes: 35,
+    durationTextPt: "35 MIN",
+    durationTextEn: "35 MIN",
+    warmupPt: "Passagens de ombros com banda el\u00e1stica larga (Shoulder Dislocates 2x 10 reps) + Rota\u00e7\u00f5es externas com banda e toalha axilar (2x 12 reps / lado) + 1 s\u00e9rie ligeira de aquecimento no supino.",
+    warmupEn: "Wide-grip elastic band shoulder dislocates (2x 10 reps) + Banded external rotations with axillary towel (2x 12 reps / side) + 1 light warm-up set on incline press.",
+    finisherPt: "Alongamento suave de peitoral e b\u00edceps no rack/parede a 90\u00b0 (2x 30s / lado) + Respira\u00e7\u00e3o diafragm\u00e1tica com abertura tor\u00e1cica.",
+    finisherEn: "Gentle wall/rack pectoral and biceps stretch at 90\u00b0 (2x 30s / side) + Diaphragmatic breathing with thoracic opening.",
+    blocks: [
+      {
+        id: "superiores_peito_ombros_biceps_block_01",
+        number: "01",
+        titlePt: "For\u00e7a Principal de Peito (Empurr\u00e3o Horizontal & Inclinado)",
+        titleEn: "Primary Chest Strength (Incline & Horizontal Press)",
+        durationMinutes: 10,
+        durationTextPt: "10 MIN",
+        durationTextEn: "10 MIN",
+        exercises: [
+          {
+            id: "superiores_peito_ombros_biceps_b01_ex1",
+            namePt: "1.1 Supino Inclinado com Halteres (Banco 30\u00b0)",
+            nameEn: "1.1 Incline Dumbbell Bench Press (30\u00b0 Bench)",
+            seriesRepsPt: "3x 8-10 reps",
+            seriesRepsEn: "3x 8-10 reps",
+            restPt: "75s",
+            restEn: "75s",
+            descriptionPt: "Banco a 30\u00b0, omoplatas retra\u00eddas e p\u00e9s firmes no ch\u00e3o. Desce os halteres com cotovelos a 45\u00b0 do tronco em 2s controlados at\u00e9 \u00e0 linha do peito e empurra com pot\u00eancia at\u00e9 \u00e0 extens\u00e3o completa sem perder a estabilidade escapular.",
+            descriptionEn: "Bench at 30\u00b0, scapulae retracted and feet planted. Lower dumbbells with elbows at 45\u00b0 to torso in a controlled 2s descent to chest level, then press forcefully to lockout while maintaining scapular stability.",
+            imageSrc: "/exercises/incline_dumbbell_press_pro.svg"
+          },
+          {
+            id: "superiores_peito_ombros_biceps_b01_ex2",
+            namePt: "1.2 Press de Peito na M\u00e1quina (Chest Press Guiado)",
+            nameEn: "1.2 Guided Machine Chest Press",
+            seriesRepsPt: "3x 10-12 reps",
+            seriesRepsEn: "3x 10-12 reps",
+            restPt: "60s",
+            restEn: "60s",
+            descriptionPt: "Banco regulado com pegas alinhadas ao meio do peito. Empurra de forma fluida mantendo os ombros afastados das orelhas e pausa 1s na contra\u00e7\u00e3o m\u00e1xima antes do retorno travado em 3s. Volume seguro e de elevada tens\u00e3o mec\u00e2nica.",
+            descriptionEn: "Seat adjusted with handles aligned to mid-chest. Press smoothly keeping shoulders depressed away from ears, pause 1s at peak contraction and control a 3s eccentric return. Safe, high-tension pectoral overload.",
+            imageSrc: "/exercises/chest_press_machine_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "superiores_peito_ombros_biceps_block_02",
+        number: "02",
+        titlePt: "Isolamento Peitoral & Pot\u00eancia Bal\u00edstica",
+        titleEn: "Pectoral Isolation & Ballistic Upper Power",
+        durationMinutes: 9,
+        durationTextPt: "9 MIN",
+        durationTextEn: "9 MIN",
+        exercises: [
+          {
+            id: "superiores_peito_ombros_biceps_b02_ex1",
+            namePt: "2.1 Aberturas na Polia / Crossover (Cable Chest Fly)",
+            nameEn: "2.1 Standing Cable Chest Fly (Crossover)",
+            seriesRepsPt: "3x 10-12 reps",
+            seriesRepsEn: "3x 10-12 reps",
+            restPt: "60s",
+            restEn: "60s",
+            descriptionPt: "Polias \u00e0 altura do peito em base est\u00e1vel (passo dividido). Fecha os bra\u00e7os em arco \u00e0 frente do esterno com ligeira flex\u00e3o de cotovelos fixa, espremendo o peitoral 1s no centro com regresso lento.",
+            descriptionEn: "Pulleys set at chest height in a split athletic stance. Sweep arms forward in a hugging arc with fixed slight elbow bend, squeezing pecs 1s at midline with slow eccentric return.",
+            imageSrc: "/exercises/cable_chest_fly_pro.svg"
+          },
+          {
+            id: "superiores_peito_ombros_biceps_b02_ex2",
+            namePt: "2.2 Passe de Peito Explosivo com Bola Medicinal (Supino)",
+            nameEn: "2.2 Supine Medicine Ball Explosive Chest Pass",
+            seriesRepsPt: "3x 8 reps explosivas",
+            seriesRepsEn: "3x 8 explosive reps",
+            restPt: "60s",
+            restEn: "60s",
+            descriptionPt: "Deitada de costas com bola medicinal (3-4 kg) sobre o esterno. Lan\u00e7a a bola verticalmente com m\u00e1xima velocidade de empurr\u00e3o, absorvendo a rece\u00e7\u00e3o de forma amortecida. Desenvolve pot\u00eancia r\u00e1pida de contacto f\u00edsico.",
+            descriptionEn: "Supine holding a 3-4 kg medicine ball at sternum. Explosively launch ball straight upward at maximal intent, catching and absorbing softly. Builds rapid upper-body push power for on-pitch duels.",
+            imageSrc: "/exercises/supine_medball_chest_pass_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "superiores_peito_ombros_biceps_block_03",
+        number: "03",
+        titlePt: "For\u00e7a & Defini\u00e7\u00e3o de Ombros (Anterior & Lateral)",
+        titleEn: "Shoulder Strength & Hypertrophy (Anterior & Lateral)",
+        durationMinutes: 8,
+        durationTextPt: "8 MIN",
+        durationTextEn: "8 MIN",
+        exercises: [
+          {
+            id: "superiores_peito_ombros_biceps_b03_ex1",
+            namePt: "3.1 Press de Ombros Sentado com Halteres (Banco 80\u00b0)",
+            nameEn: "3.1 Seated Dumbbell Overhead Shoulder Press (80\u00b0)",
+            seriesRepsPt: "3x 8-10 reps",
+            seriesRepsEn: "3x 8-10 reps",
+            restPt: "60-75s",
+            restEn: "60-75s",
+            descriptionPt: "Costas totalmente apoiadas no banco a 80\u00b0, core ativo e halteres junto \u00e0s orelhas ligeiramente \u00e0 frente do plano corporal (plano escapular). Empurra verticalmente sem arquear a zona lombar.",
+            descriptionEn: "Back firmly supported on 80\u00b0 bench, core braced and dumbbells at ear height slightly forward in the scapular plane. Press vertically overhead without arching the lower back.",
+            imageSrc: "/exercises/seated_dumbbell_shoulder_press_pro.svg"
+          },
+          {
+            id: "superiores_peito_ombros_biceps_b03_ex2",
+            namePt: "3.2 Eleva\u00e7\u00e3o Lateral com Halteres no Plano Escapular",
+            nameEn: "3.2 Standing Dumbbell Lateral Raise (Scapular Plane)",
+            seriesRepsPt: "3x 12-15 reps",
+            seriesRepsEn: "3x 12-15 reps",
+            restPt: "45s",
+            restEn: "45s",
+            descriptionPt: "Em p\u00e9 com ligeira inclina\u00e7\u00e3o anterior de 10\u00b0. Eleva os halteres a 30\u00b0 \u00e0 frente do corpo at\u00e9 \u00e0 linha dos ombros (sem encolher os trap\u00e9zios) e trava a descida em 2-3s para m\u00e1xima ativa\u00e7\u00e3o do deltoide lateral.",
+            descriptionEn: "Standing with 10\u00b0 slight forward lean. Raise dumbbells 30\u00b0 anterior to body up to shoulder line without shrugging traps, controlling a 2-3s descent for pure lateral deltoid recruitment.",
+            imageSrc: "/exercises/dumbbell_lateral_raise_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "superiores_peito_ombros_biceps_block_04",
+        number: "04",
+        titlePt: "Isolamento & For\u00e7a de B\u00edceps (Supina\u00e7\u00e3o & Braquial)",
+        titleEn: "Biceps Isolation & Strength (Supination & Brachialis)",
+        durationMinutes: 8,
+        durationTextPt: "8 MIN",
+        durationTextEn: "8 MIN",
+        exercises: [
+          {
+            id: "superiores_peito_ombros_biceps_b04_ex1",
+            namePt: "4.1 Curl de B\u00edceps com Halteres c/ Supina\u00e7\u00e3o",
+            nameEn: "4.1 Standing Dumbbell Bicep Curl w/ Supination",
+            seriesRepsPt: "3x 10-12 reps",
+            seriesRepsEn: "3x 10-12 reps",
+            restPt: "60s",
+            restEn: "60s",
+            descriptionPt: "Em p\u00e9 com cotovelos fixos junto \u00e0s costelas e tronco im\u00f3vel. Flete os bra\u00e7os rodando ativamente a palma da m\u00e3o para cima no topo da contra\u00e7\u00e3o e resiste \u00e0 fase exc\u00eantrica em 3s controlados.",
+            descriptionEn: "Standing with elbows pinned by ribs and zero torso swing. Curl dumbbells while actively rotating palms upward at peak contraction, resisting the eccentric lowering phase for 3s.",
+            imageSrc: "/exercises/dumbbell_bicep_curl_supination_pro.svg"
+          },
+          {
+            id: "superiores_peito_ombros_biceps_b04_ex2",
+            namePt: "4.2 Curl Martelo Alternado com Halteres (Pega Neutra)",
+            nameEn: "4.2 Alternating Dumbbell Hammer Curl (Neutral Grip)",
+            seriesRepsPt: "3x 10-12 reps / bra\u00e7o",
+            seriesRepsEn: "3x 10-12 reps / arm",
+            restPt: "45s",
+            restEn: "45s",
+            descriptionPt: "Mantendo os halteres na vertical durante todo o percurso (polegares apontados para cima). Flete de forma alternada com pausa de 1s no topo. Desenvolve o braquial, braquiorradial e estabilidade do cotovelo.",
+            descriptionEn: "Keeping dumbbells vertical throughout the entire range (thumbs pointing up). Alternate curls with a 1s squeeze at top. Targets brachialis, brachioradialis, and elbow joint resilience.",
+            imageSrc: "/exercises/dumbbell_hammer_curl_pro.svg"
+          },
+        ]
+      },
+    ]
+  },
+  {
+    id: "superiores_costas_triceps_ombros",
+    titlePt: "Plano de Membros Superiores B \u2014 Costas, Tr\u00edceps & Ombros (35 MIN)",
+    titleEn: "Upper Body Plan B \u2014 Back, Triceps & Shoulders (35 MIN)",
+    categoryPt: "Gin\u00e1sio \u2022 Tra\u00e7\u00e3o, Cadeia Posterior & Extens\u00e3o de Bra\u00e7os",
+    categoryEn: "Gym \u2022 Pulling, Posterior Chain & Arm Extension",
+    group: "superiores",
+    groupBadgePt: "\ud83c\udfcb\ufe0f Superiores B \u2022 Costas, Tr\u00edceps & Ombros",
+    groupBadgeEn: "\ud83c\udfcb\ufe0f Upper Body B \u2022 Back, Triceps & Shoulders",
+    seasonLinePt: "GIL VICENTE FUTEBOL CLUBE \u2022 \u00c9POCA 2026/2027 \u2022 DEPARTAMENTO DE PERFORMANCE & SA\u00daDE",
+    seasonLineEn: "GIL VICENTE FOOTBALL CLUB \u2022 2026/2027 SEASON \u2022 PERFORMANCE & HEALTH DEPARTMENT",
+    targetPosition: "all",
+    durationMinutes: 35,
+    durationTextPt: "35 MIN",
+    durationTextEn: "35 MIN",
+    warmupPt: "Extens\u00e3o tor\u00e1cica no rolo de espuma (2x 30s) + Wall-Slides de W para Y com mini-banda nos pulsos (2x 8 reps lentas) + 1 s\u00e9rie ligeira de puxada alta para ativa\u00e7\u00e3o escapular.",
+    warmupEn: "Thoracic foam roller extensions (2x 30s) + Wall-Slides W to Y with wrist mini-band (2x 8 slow reps) + 1 light pulldown warm-up set for scapular priming.",
+    finisherPt: "Postura da crian\u00e7a lateral no colch\u00e3o para alongamento de grande dorsal e tr\u00edceps (2x 30s / lado) + Relaxamento cervical suave.",
+    finisherEn: "Lateral child's pose on mat stretching latissimus dorsi and triceps (2x 30s / side) + Gentle cervical decompression.",
+    blocks: [
+      {
+        id: "superiores_costas_triceps_ombros_block_01",
+        number: "01",
+        titlePt: "For\u00e7a Principal de Costas (Tra\u00e7\u00e3o Vertical & Horizontal)",
+        titleEn: "Primary Back Strength (Vertical & Horizontal Pull)",
+        durationMinutes: 10,
+        durationTextPt: "10 MIN",
+        durationTextEn: "10 MIN",
+        exercises: [
+          {
+            id: "superiores_costas_triceps_ombros_b01_ex1",
+            namePt: "1.1 Puxada na Polia Alta c/ Pega Neutra (Lat Pulldown)",
+            nameEn: "1.1 Neutral-Grip Lat Pulldown (V-Bar)",
+            seriesRepsPt: "3x 8-10 reps",
+            seriesRepsEn: "3x 8-10 reps",
+            restPt: "75s",
+            restEn: "75s",
+            descriptionPt: "Coxas fixas nos rolos e tronco inclinado 15\u00b0 para tr\u00e1s. Puxa a pega neutra ao topo do peito iniciando pela depress\u00e3o das omoplatas e conduzindo os cotovelos para baixo, com subida controlada em 3s.",
+            descriptionEn: "Thighs locked under pads, torso tilted back 15\u00b0. Pull V-bar to upper sternum initiating with scapular depression and driving elbows down, controlling a 3s eccentric ascent.",
+            imageSrc: "/exercises/neutral_grip_pulldown_pro.svg"
+          },
+          {
+            id: "superiores_costas_triceps_ombros_b01_ex2",
+            namePt: "1.2 Remada c/ Halteres Apoiada no Banco a 30\u00b0",
+            nameEn: "1.2 Chest-Supported Dumbbell Row (30\u00b0 Bench)",
+            seriesRepsPt: "3x 10-12 reps",
+            seriesRepsEn: "3x 10-12 reps",
+            restPt: "60s",
+            restEn: "60s",
+            descriptionPt: "Peito totalmente apoiado no banco inclinado a 30\u00b0 eliminando sobrecarga lombar. Puxa os halteres em dire\u00e7\u00e3o \u00e0 anca aproximando conscientemente as omoplatas (romboides, trap\u00e9zio m\u00e9dio e grande dorsal).",
+            descriptionEn: "Chest firmly resting on 30\u00b0 incline bench eliminating lumbar shear. Row dumbbells back toward hips with deliberate scapular retraction targeting rhomboids, mid-traps, and lats.",
+            imageSrc: "/exercises/chest_supported_dumbbell_row_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "superiores_costas_triceps_ombros_block_02",
+        number: "02",
+        titlePt: "Tra\u00e7\u00e3o Unilateral & Deltoide Posterior",
+        titleEn: "Unilateral Pull & Rear Deltoid Posture",
+        durationMinutes: 8,
+        durationTextPt: "8 MIN",
+        durationTextEn: "8 MIN",
+        exercises: [
+          {
+            id: "superiores_costas_triceps_ombros_b02_ex1",
+            namePt: "2.1 Remada Unilateral em Base Dividida (Cabo ou Banda)",
+            nameEn: "2.1 Split-Stance Single-Arm Row (Cable or Band)",
+            seriesRepsPt: "3x 10 reps / lado",
+            seriesRepsEn: "3x 10 reps / side",
+            restPt: "45s",
+            restEn: "45s",
+            descriptionPt: "Em base atl\u00e9tica de lunge dividido mantendo a bacia im\u00f3vel. Puxa o cabo/banda junto \u00e0s costelas resistindo \u00e0 rota\u00e7\u00e3o do tronco com o core. Integra a for\u00e7a de dorsais com estabilidade anti-rotacional.",
+            descriptionEn: "In an athletic split stance keeping pelvis locked. Row cable/band close to ribs while resisting torso rotation with core brace. Integrates unilateral lat strength with anti-rotational control.",
+            imageSrc: "/exercises/lunge_frontal_remada_banda_pro.svg"
+          },
+          {
+            id: "superiores_costas_triceps_ombros_b02_ex2",
+            namePt: "2.2 Face-Pull c/ Cabo ou Banda & Rota\u00e7\u00e3o Externa",
+            nameEn: "2.2 Cable/Band Face-Pull w/ External Rotation",
+            seriesRepsPt: "3x 12-15 reps",
+            seriesRepsEn: "3x 12-15 reps",
+            restPt: "45s",
+            restEn: "45s",
+            descriptionPt: "Polia/banda \u00e0 altura dos olhos. Puxa as m\u00e3os em dire\u00e7\u00e3o \u00e0 testa abrindo os cotovelos e finalizando com rota\u00e7\u00e3o externa das m\u00e3os. Fortalece o deltoide posterior, infraespinhoso e sa\u00fade postural do ombro.",
+            descriptionEn: "Anchor set at eye height. Pull handles toward forehead with elbows wide, finishing in terminal external rotation. Builds rear delts, infraspinatus, and postural shoulder resilience.",
+            imageSrc: "/exercises/band_face_pull_posture_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "superiores_costas_triceps_ombros_block_03",
+        number: "03",
+        titlePt: "For\u00e7a & Estabilidade de Ombros (Press Guiado & Landmine)",
+        titleEn: "Shoulder Strength & Stability (Machine & Landmine)",
+        durationMinutes: 9,
+        durationTextPt: "9 MIN",
+        durationTextEn: "9 MIN",
+        exercises: [
+          {
+            id: "superiores_costas_triceps_ombros_b03_ex1",
+            namePt: "3.1 Press de Ombros na M\u00e1quina (Shoulder Press Guiado)",
+            nameEn: "3.1 Seated Machine Shoulder Press",
+            seriesRepsPt: "3x 10 reps",
+            seriesRepsEn: "3x 10 reps",
+            restPt: "60s",
+            restEn: "60s",
+            descriptionPt: "Assento ajustado com pegas ao n\u00edvel dos ombros e costas coladas ao encosto. Empurra de forma controlada para cima sem estender excessivamente o pesco\u00e7o e controla a descida em 2-3s.",
+            descriptionEn: "Seat adjusted with handles at shoulder line and spine flush against pad. Press smoothly overhead without cervical jutting and brake the eccentric descent for 2-3s.",
+            imageSrc: "/exercises/shoulder_press_machine_pro.svg"
+          },
+          {
+            id: "superiores_costas_triceps_ombros_b03_ex2",
+            namePt: "3.2 Press Landmine Unilateral em P\u00e9 (Plano Escapular)",
+            nameEn: "3.2 Standing Single-Arm Landmine Press",
+            seriesRepsPt: "3x 8 reps / lado",
+            seriesRepsEn: "3x 8 reps / side",
+            restPt: "60s",
+            restEn: "60s",
+            descriptionPt: "De p\u00e9 segurando a ponta da barra landmine \u00e0 frente do ombro. Empurra em diagonal ascendente estendendo o bra\u00e7o e ativando o serr\u00e1til anterior no final do alcance, sem compensar com a lombar.",
+            descriptionEn: "Standing holding landmine barbell end at shoulder front. Press diagonally upward reaching through the shoulder blade to engage serratus anterior without lumbar hyperextension.",
+            imageSrc: "/exercises/landmine_press_foot_twist_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "superiores_costas_triceps_ombros_block_04",
+        number: "04",
+        titlePt: "Isolamento & For\u00e7a de Tr\u00edceps (Cabe\u00e7a Longa & Lateral)",
+        titleEn: "Triceps Isolation & Strength (Long & Lateral Heads)",
+        durationMinutes: 8,
+        durationTextPt: "8 MIN",
+        durationTextEn: "8 MIN",
+        exercises: [
+          {
+            id: "superiores_costas_triceps_ombros_b04_ex1",
+            namePt: "4.1 Extens\u00e3o de Tr\u00edceps \u00e0 Testa com Halteres (Skull Crusher)",
+            nameEn: "4.1 Flat Bench Dumbbell Skull Crusher",
+            seriesRepsPt: "3x 10-12 reps",
+            seriesRepsEn: "3x 10-12 reps",
+            restPt: "60s",
+            restEn: "60s",
+            descriptionPt: "Deitada no banco plano com bra\u00e7os fixos na vertical (ligeiramente inclinados para tr\u00e1s). Flete apenas os cotovelos descendo os halteres junto \u00e0s t\u00eamporas em 2-3s e estende totalmente ao topo.",
+            descriptionEn: "Lying on flat bench with upper arms fixed vertical (slight backward angle). Hinge solely at elbows lowering dumbbells beside temples in 2-3s, then drive back to crisp lockout.",
+            imageSrc: "/exercises/dumbbell_skull_crusher_pro.svg"
+          },
+          {
+            id: "superiores_costas_triceps_ombros_b04_ex2",
+            namePt: "4.2 Extens\u00e3o de Tr\u00edceps na Polia Alta c/ Corda (Pushdown)",
+            nameEn: "4.2 High-Pulley Rope Tricep Pushdown",
+            seriesRepsPt: "3x 12-15 reps",
+            seriesRepsEn: "3x 12-15 reps",
+            restPt: "45s",
+            restEn: "45s",
+            descriptionPt: "Tronco inclinado 15\u00b0 para a frente e cotovelos firmemente colados \u00e0s costelas. Estende os antebra\u00e7os para baixo abrindo ligeiramente as pontas da corda no fundo (1s pausa isom\u00e9trica) para m\u00e1xima contra\u00e7\u00e3o do tr\u00edceps.",
+            descriptionEn: "Torso leaned 15\u00b0 forward with elbows pinned tight to ribs. Extend forearms straight down flaring rope ends apart at bottom (1s isometric squeeze) for complete triceps contraction.",
+            imageSrc: "/exercises/cable_tricep_pushdown_pro.svg"
+          },
+        ]
+      },
+    ]
+  },
 ];
