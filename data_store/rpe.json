@@ -1,5 +1,29 @@
 [
   {
+    "id": "rpe-ath-17-2026-12-02-field",
+    "athleteId": "ath-17",
+    "athleteName": "RIBEIRO",
+    "date": "2026-12-02",
+    "sessionType": "field",
+    "physicalDemand": 7,
+    "postFatigue": 7,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {
+      "Ísquiotibiais Direito": 1,
+      "Ísquiotibiais Esquerdo": 3
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-02T12:39:11.763Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-02T12:39:11.763Z"
+  },
+  {
     "id": "rpe-ath-13-2026-12-02-field",
     "athleteId": "ath-13",
     "athleteName": "MARTHE",
