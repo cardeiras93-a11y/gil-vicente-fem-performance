@@ -1,5 +1,33 @@
 [
   {
+    "id": "wel-1796197225410",
+    "athleteId": "ath-5",
+    "athleteName": "FAITH",
+    "date": "2026-12-02",
+    "menstrualCycle": "1ª Semana após a menstruação",
+    "sleepQuality": 4,
+    "sleepDuration": 4,
+    "mood": 4,
+    "stress": 4,
+    "fatigue": 4,
+    "soreness": 4,
+    "heavyLegs": 4,
+    "wellnessTotal": 28,
+    "muscleFatigue": {
+      "Adutores (D/E)": 5
+    },
+    "needsPhysio": true,
+    "physioReason": null,
+    "submittedAt": "2026-12-02T07:40:25.410Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-02T07:40:25.410Z"
+  },
+  {
     "id": "wel-1796197083883",
     "athleteId": "ath-26",
     "athleteName": "PAYTON",
