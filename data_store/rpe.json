@@ -1,5 +1,26 @@
 [
   {
+    "id": "rpe-ath-19-2026-12-02-field",
+    "athleteId": "ath-19",
+    "athleteName": "SARA ALVES",
+    "date": "2026-12-02",
+    "sessionType": "field",
+    "physicalDemand": 7,
+    "postFatigue": 8,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {},
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-02T11:38:27.487Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-02T11:38:27.487Z"
+  },
+  {
     "id": "rpe-ath-21-2026-12-02-field",
     "athleteId": "ath-21",
     "athleteName": "SERENA",
