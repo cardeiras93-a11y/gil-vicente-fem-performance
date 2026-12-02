@@ -1,5 +1,26 @@
 [
   {
+    "id": "rpe-ath-23-2026-11-27-field",
+    "athleteId": "ath-23",
+    "athleteName": "TICHA",
+    "date": "2026-11-27",
+    "sessionType": "field",
+    "physicalDemand": 7,
+    "postFatigue": 7,
+    "sessionDurationMin": 75,
+    "muscleFatigue": {},
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-11-26T22:57:32.449Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-11-26T22:57:32.449Z"
+  },
+  {
     "id": "rpe-ath-21-2026-11-26-field",
     "athleteId": "ath-21",
     "athleteName": "SERENA",
