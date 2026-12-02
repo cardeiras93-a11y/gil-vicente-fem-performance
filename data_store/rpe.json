@@ -1,5 +1,29 @@
 [
   {
+    "id": "rpe-ath-20-2026-12-02-field",
+    "athleteId": "ath-20",
+    "athleteName": "SARA TEIXEIRA",
+    "date": "2026-12-02",
+    "sessionType": "field",
+    "physicalDemand": 8,
+    "postFatigue": 8,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {
+      "Pé Direito": 9,
+      "Pé Esquerdo": 7
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-02T10:46:04.336Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-02T10:46:04.336Z"
+  },
+  {
     "id": "rpe-ath-23-2026-12-02-field",
     "athleteId": "ath-23",
     "athleteName": "TICHA",
