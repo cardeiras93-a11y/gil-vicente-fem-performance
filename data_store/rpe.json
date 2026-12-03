@@ -1,5 +1,35 @@
 [
   {
+    "id": "rpe-ath-2-2026-12-03-field",
+    "athleteId": "ath-2",
+    "athleteName": "CAROL",
+    "date": "2026-12-03",
+    "sessionType": "field",
+    "physicalDemand": 3,
+    "postFatigue": 4,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {
+      "Quadríceps Direito": 2,
+      "Pé Direito": 3,
+      "Ombro Post. E": 3,
+      "Ombro Esquerdo": 3,
+      "Antebraço Direito": 2,
+      "Cervical / Trapézio": 2,
+      "Dorsal / Costas Sup.": 2,
+      "Lombar": 3
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-03T12:25:36.996Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-03T12:25:36.996Z"
+  },
+  {
     "id": "rpe-ath-19-2026-12-03-field",
     "athleteId": "ath-19",
     "athleteName": "SARA ALVES",
