@@ -1,5 +1,34 @@
 [
   {
+    "id": "wel-1796281041660",
+    "athleteId": "ath-22",
+    "athleteName": "SIMÃES",
+    "date": "2026-12-03",
+    "menstrualCycle": "3ª Semana após a menstruação",
+    "sleepQuality": 4,
+    "sleepDuration": 3,
+    "mood": 3,
+    "stress": 3,
+    "fatigue": 4,
+    "soreness": 3,
+    "heavyLegs": 3,
+    "wellnessTotal": 23,
+    "muscleFatigue": {
+      "Glúteo / Abdutores D": 3,
+      "Glúteo / Abdutores E": 2
+    },
+    "needsPhysio": false,
+    "physioReason": null,
+    "submittedAt": "2026-12-03T06:57:21.660Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-03T06:57:21.660Z"
+  },
+  {
     "id": "wel-1796280773031",
     "athleteId": "ath-12",
     "athleteName": "MANU",
