@@ -1,5 +1,28 @@
 [
   {
+    "id": "rpe-ath-10-2026-12-03-field",
+    "athleteId": "ath-10",
+    "athleteName": "MAGUI",
+    "date": "2026-12-03",
+    "sessionType": "field",
+    "physicalDemand": 5,
+    "postFatigue": 5,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {
+      "Ísquiotibiais Direito": 4
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-03T11:30:30.000Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-03T11:30:30.000Z"
+  },
+  {
     "id": "rpe-ath-24-2026-12-03-field",
     "athleteId": "ath-24",
     "athleteName": "TITA",
