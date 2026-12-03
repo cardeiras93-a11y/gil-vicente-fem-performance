@@ -1,5 +1,33 @@
 [
   {
+    "id": "wel-1796284128921",
+    "athleteId": "ath-28",
+    "athleteName": "IZZY",
+    "date": "2026-12-03",
+    "menstrualCycle": "1ª Semana após a menstruação",
+    "sleepQuality": 3,
+    "sleepDuration": 2,
+    "mood": 3,
+    "stress": 3,
+    "fatigue": 3,
+    "soreness": 4,
+    "heavyLegs": 4,
+    "wellnessTotal": 22,
+    "muscleFatigue": {
+      "Calcanhar / Aquiles D": 2
+    },
+    "needsPhysio": true,
+    "physioReason": "Foot",
+    "submittedAt": "2026-12-03T07:48:48.921Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-03T07:48:48.921Z"
+  },
+  {
     "id": "wel-1796284406454",
     "athleteId": "ath-3",
     "athleteName": "CARTAXO",
