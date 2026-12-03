@@ -1,5 +1,28 @@
 [
   {
+    "id": "rpe-ath-15-2026-12-03-field",
+    "athleteId": "ath-15",
+    "athleteName": "NICOLE",
+    "date": "2026-12-03",
+    "sessionType": "field",
+    "physicalDemand": 4,
+    "postFatigue": 3,
+    "sessionDurationMin": 90,
+    "muscleFatigue": {
+      "Ombro Esquerdo": 3
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-03T11:18:18.308Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-03T11:18:18.308Z"
+  },
+  {
     "id": "rpe-ath-12-2026-12-03-field",
     "athleteId": "ath-12",
     "athleteName": "MANU",
