@@ -1,5 +1,33 @@
 [
   {
+    "id": "wel-1796371201176",
+    "athleteId": "ath-10",
+    "athleteName": "MAGUI",
+    "date": "2026-12-04",
+    "menstrualCycle": "1ª Semana após a menstruação",
+    "sleepQuality": 4,
+    "sleepDuration": 4,
+    "mood": 4,
+    "stress": 4,
+    "fatigue": 4,
+    "soreness": 4,
+    "heavyLegs": 4,
+    "wellnessTotal": 28,
+    "muscleFatigue": {
+      "Ísquiotibiais Direito": 4
+    },
+    "needsPhysio": false,
+    "physioReason": null,
+    "submittedAt": "2026-12-04T08:00:01.177Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-04T08:00:01.177Z"
+  },
+  {
     "id": "wel-1796371179993",
     "athleteId": "ath-23",
     "athleteName": "TICHA",
