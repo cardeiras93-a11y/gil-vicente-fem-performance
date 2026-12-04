@@ -43,12 +43,35 @@
     "match_20261126_gvfc_vsc__serena": 0,
     "match_20261126_gvfc_vsc__carlota": 0,
     "match_20261126_gvfc_vsc__izzy": 0,
-    "match_20261126_gvfc_vsc__carol": 0
+    "match_20261126_gvfc_vsc__carol": 0,
+    "match_20261204_gvfc_fcp__payton": 88,
+    "match_20261204_gvfc_fcp__magui": 88,
+    "match_20261204_gvfc_fcp__cartaxo": 88,
+    "match_20261204_gvfc_fcp__sara t.": 80,
+    "match_20261204_gvfc_fcp__simães": 75,
+    "match_20261204_gvfc_fcp__ticha": 68,
+    "match_20261204_gvfc_fcp__malta": 68,
+    "match_20261204_gvfc_fcp__ribeiro": 68,
+    "match_20261204_gvfc_fcp__marthe": 65,
+    "match_20261204_gvfc_fcp__meriva": 55,
+    "match_20261204_gvfc_fcp__serena": 55,
+    "match_20261204_gvfc_fcp__chelsea": 46,
+    "match_20261204_gvfc_fcp__manu": 46,
+    "match_20261204_gvfc_fcp__nicole": 42,
+    "match_20261204_gvfc_fcp__carlota": 42,
+    "match_20261204_gvfc_fcp__tita": 42,
+    "match_20261204_gvfc_fcp__verónica": 42,
+    "match_20261204_gvfc_fcp__eva": 28,
+    "match_20261204_gvfc_fcp__sara alves": 28,
+    "match_20261204_gvfc_fcp__faith": 0,
+    "match_20261204_gvfc_fcp__izzy": 0,
+    "match_20261204_gvfc_fcp__carol": 0
   },
   "categoryOverrides": {
     "match_20261121_gvfc_juveforce": "championship",
-    "match_20261126_gvfc_vsc": "friendly"
+    "match_20261126_gvfc_vsc": "friendly",
+    "match_20261204_gvfc_fcp": "friendly"
   },
   "customMatches": [],
-  "updatedAt": 1732698000000
+  "updatedAt": 1796340000000
 }
