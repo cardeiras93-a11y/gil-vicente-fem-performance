@@ -1,5 +1,33 @@
 [
   {
+    "id": "wel-1796370853326",
+    "athleteId": "ath-27",
+    "athleteName": "CHELSEA",
+    "date": "2026-12-04",
+    "menstrualCycle": "Menstruação",
+    "sleepQuality": 4,
+    "sleepDuration": 5,
+    "mood": 4,
+    "stress": 4,
+    "fatigue": 4,
+    "soreness": 4,
+    "heavyLegs": 4,
+    "wellnessTotal": 29,
+    "muscleFatigue": {
+      "Lombar": 3
+    },
+    "needsPhysio": false,
+    "physioReason": null,
+    "submittedAt": "2026-12-04T07:54:13.326Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-04T07:54:13.326Z"
+  },
+  {
     "id": "wel-1796369938188",
     "athleteId": "ath-15",
     "athleteName": "NICOLE",
