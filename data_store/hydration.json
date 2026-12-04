@@ -1,5 +1,26 @@
 [
   {
+    "id": "hyd-2026-12-04-ath-25",
+    "athleteId": "ath-25",
+    "athleteName": "VERÓNICA",
+    "date": "2026-12-04",
+    "durationMin": 90,
+    "preWeight": 67.6,
+    "postWeight": 0,
+    "fluidsIntake": 0,
+    "weightLoss": 0,
+    "dehydrationRate": 0,
+    "status": "Pendente",
+    "refillNeededLiters": 0,
+    "recommendation": "Peso pré-treino registado. Conclui a pesagem no final do treino.",
+    "biologicalImpact": "Aguardando pesagem pós-treino para calcular a taxa de desidratação.",
+    "preWeightTime": "2026-12-04T08:49:05.047Z",
+    "postWeightTime": null,
+    "submittedAtPre": "2026-12-04T08:49:05.047Z",
+    "submittedAtPost": null,
+    "createdAt": "2026-12-04T08:49:05.047Z"
+  },
+  {
     "id": "hyd-2026-12-03-ath-26",
     "athleteId": "ath-26",
     "athleteName": "PAYTON",
