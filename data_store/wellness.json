@@ -1,5 +1,33 @@
 [
   {
+    "id": "wel-1796371064290",
+    "athleteId": "ath-24",
+    "athleteName": "TITA",
+    "date": "2026-12-04",
+    "menstrualCycle": "2ª Semana após a menstruação",
+    "sleepQuality": 4,
+    "sleepDuration": 4,
+    "mood": 4,
+    "stress": 4,
+    "fatigue": 4,
+    "soreness": 4,
+    "heavyLegs": 4,
+    "wellnessTotal": 28,
+    "muscleFatigue": {
+      "Joelho Esquerdo": 3
+    },
+    "needsPhysio": false,
+    "physioReason": null,
+    "submittedAt": "2026-12-04T07:57:44.290Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-04T07:57:44.290Z"
+  },
+  {
     "id": "wel-1796370853326",
     "athleteId": "ath-27",
     "athleteName": "CHELSEA",
