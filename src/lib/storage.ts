@@ -671,7 +671,7 @@ export async function saveMatchCustomizationsToCloud(updates: {
 
 let lastSyncTimestamp = 0;
 let activeSyncPromise: Promise<boolean> | null = null;
-const SYNC_THROTTLE_MS = 25000; // 25s throttle to protect bandwidth
+const SYNC_THROTTLE_MS = 60000; // 60s throttle to protect monthly Netlify bandwidth & function credits
 
 export async function syncAllDataFromCloud(force = false): Promise<boolean> {
   if (typeof window === 'undefined') return false;

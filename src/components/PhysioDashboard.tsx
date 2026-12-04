@@ -390,7 +390,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
     if (isOpen && isAuthenticated) {
       setIsSyncingCloud(true);
       loadData(selectedDate);
-      syncAllDataFromCloud(true)
+      syncAllDataFromCloud(false)
         .then(() => {
           loadData(selectedDate);
           setLastSyncTime(new Date());
@@ -399,7 +399,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
           setIsSyncingCloud(false);
         });
 
-      // Auto-poll cloud every 30 seconds while dashboard is open for real-time visibility
+      // Auto-poll cloud every 3 minutes while dashboard is open (preserves monthly Netlify credits)
       const intervalId = setInterval(() => {
         if (typeof document !== 'undefined' && !document.hidden) {
           loadData(selectedDate);
@@ -408,12 +408,12 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
             setLastSyncTime(new Date());
           });
         }
-      }, 30000);
+      }, 180000);
 
       const onFocusOrResume = () => {
         setIsSyncingCloud(true);
         loadData(selectedDate);
-        syncAllDataFromCloud(true)
+        syncAllDataFromCloud(false)
           .then(() => {
             loadData(selectedDate);
             setLastSyncTime(new Date());

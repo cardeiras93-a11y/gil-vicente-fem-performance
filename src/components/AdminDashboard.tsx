@@ -737,7 +737,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
     if (isOpen && isAuthenticated) {
       setIsSyncingCloud(true);
       loadAllData(selectedDate);
-      syncAllDataFromCloud(true)
+      syncAllDataFromCloud(false)
         .then(() => {
           loadAllData(selectedDate);
           loadAllPins();
@@ -747,7 +747,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
           setIsSyncingCloud(false);
         });
 
-      // Auto-poll cloud every 20 seconds while dashboard is open for real-time visibility
+      // Auto-poll cloud every 3 minutes while dashboard is open (preserves monthly Netlify credits)
       const intervalId = setInterval(() => {
         if (typeof document !== 'undefined' && !document.hidden) {
           loadAllData(selectedDate);
@@ -757,12 +757,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
             setLastSyncTime(new Date());
           });
         }
-      }, 20000);
+      }, 180000);
 
       const onFocusOrResume = () => {
         setIsSyncingCloud(true);
         loadAllData(selectedDate);
-        syncAllDataFromCloud(true)
+        syncAllDataFromCloud(false)
           .then(() => {
             loadAllData(selectedDate);
             loadAllPins();

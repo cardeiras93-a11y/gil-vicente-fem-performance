@@ -15,7 +15,7 @@ interface MemoryCacheItem {
 }
 
 const memoryCache = new Map<string, MemoryCacheItem>();
-const CACHE_TTL_MS = 10000; // 10s local cache
+const CACHE_TTL_MS = 45000; // 45s local cache (invalidated immediately on write)
 
 function getLocalFilePath(filename: string): string {
   if (!fs.existsSync(DATA_DIR)) {

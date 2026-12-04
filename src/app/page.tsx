@@ -156,12 +156,12 @@ function MainAppContent() {
       syncAllDataFromCloud();
     });
 
-    // 3. Fast fallback heartbeat poll (every 120s while active to preserve bandwidth)
+    // 3. Fallback heartbeat poll (every 5 min while active to preserve monthly bandwidth & credits)
     const intervalId = setInterval(() => {
       if (typeof document !== 'undefined' && !document.hidden) {
         syncAllDataFromCloud();
       }
-    }, 120000);
+    }, 300000);
 
     // 4. Instant sync on tab focus, visibility change, or device wake/resume (pageshow)
     const handleVisibilityChange = () => {
