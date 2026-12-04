@@ -1,5 +1,34 @@
 [
   {
+    "id": "wel-1796371363340",
+    "athleteId": "ath-17",
+    "athleteName": "RIBEIRO",
+    "date": "2026-12-04",
+    "menstrualCycle": "1ª Semana após a menstruação",
+    "sleepQuality": 4,
+    "sleepDuration": 4,
+    "mood": 4,
+    "stress": 4,
+    "fatigue": 3,
+    "soreness": 3,
+    "heavyLegs": 3,
+    "wellnessTotal": 25,
+    "muscleFatigue": {
+      "Lombar": 5,
+      "Cervical / Trapézio": 5
+    },
+    "needsPhysio": true,
+    "physioReason": "Aquecer adutor",
+    "submittedAt": "2026-12-04T08:02:43.340Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-04T08:02:43.340Z"
+  },
+  {
     "id": "wel-1796371312808",
     "athleteId": "ath-22",
     "athleteName": "SIMÃES",
