@@ -1,5 +1,33 @@
 [
   {
+    "id": "rpe-ath-2-2026-12-04-field",
+    "athleteId": "ath-2",
+    "athleteName": "CAROL",
+    "date": "2026-12-04",
+    "sessionType": "field",
+    "physicalDemand": 1,
+    "postFatigue": 1,
+    "sessionDurationMin": 120,
+    "muscleFatigue": {
+      "Quadríceps Direito": 4,
+      "Pé Direito": 3,
+      "Ombro Esquerdo": 3,
+      "Ombro Post. E": 3,
+      "Dorsal / Costas Sup.": 3,
+      "Cervical / Trapézio": 3
+    },
+    "preWorkoutPlans": [],
+    "comments": null,
+    "submittedAt": "2026-12-04T17:23:59.108Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-04T17:23:59.108Z"
+  },
+  {
     "id": "rpe-ath-21-2026-12-04-field",
     "athleteId": "ath-21",
     "athleteName": "SERENA",
