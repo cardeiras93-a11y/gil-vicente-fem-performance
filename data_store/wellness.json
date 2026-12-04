@@ -1,5 +1,34 @@
 [
   {
+    "id": "wel-1796374527919",
+    "athleteId": "ath-3",
+    "athleteName": "CARTAXO",
+    "date": "2026-12-04",
+    "menstrualCycle": "3ª Semana após a menstruação",
+    "sleepQuality": 4,
+    "sleepDuration": 4,
+    "mood": 4,
+    "stress": 4,
+    "fatigue": 4,
+    "soreness": 4,
+    "heavyLegs": 3,
+    "wellnessTotal": 27,
+    "muscleFatigue": {
+      "Quadríceps Direito": 3,
+      "Quadríceps Esquerdo": 3
+    },
+    "needsPhysio": true,
+    "physioReason": "pé direito",
+    "submittedAt": "2026-12-04T08:55:27.919Z",
+    "isLate": false,
+    "isAuthorizedLate": false,
+    "approvalStatus": "approved",
+    "keepFine": false,
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "createdAt": "2026-12-04T08:55:27.919Z"
+  },
+  {
     "id": "wel-1796374330522",
     "athleteId": "ath-4",
     "athleteName": "EVA",
