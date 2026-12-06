@@ -1,13 +1,13 @@
 {
   "sessions": {
-    "2026-12-11": {
-      "date": "2026-12-11",
+    "2026-12-10": {
+      "date": "2026-12-10",
       "durationMin": 90,
       "startTime": "09:00",
       "endTime": "10:30",
       "dayType": "training",
-      "matchDayOffset": "MD-1",
-      "updatedAt": 1796558395576,
+      "matchDayOffset": "MD-2",
+      "updatedAt": 1796558392044,
       "gymStartTime": "10:45",
       "gymEndTime": "11:30",
       "gymDurationMin": 45,
@@ -17,7 +17,12 @@
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
       "complementaryWork": {
-        "cardioSubmax": true
+        "upperBody": true,
+        "core": true,
+        "mobility": true,
+        "foamRoller": true,
+        "injuryPrevention": true,
+        "iceBath": true
       },
       "athleteStatuses": {
         "ath-1": {
@@ -156,7 +161,7 @@
     }
   },
   "schedule": {
-    "2026-12-11": "training"
+    "2026-12-10": "training"
   },
   "weeklyPlan": {}
 }
