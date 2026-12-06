@@ -8148,7 +8148,9 @@
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
       "complementaryWork": {
-        "upperBody": true
+        "upperBody": true,
+        "lowerBody": true,
+        "core": true
       },
       "athleteStatuses": {
         "ath-1": {
@@ -8284,7 +8286,7 @@
           "notes": ""
         }
       },
-      "updatedAt": 1796558316992
+      "updatedAt": 1796558319097
     },
     "2026-12-08": {
       "date": "2026-12-08",
