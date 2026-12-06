@@ -28,6 +28,8 @@ yarn-error.log*
 next-env.d.ts
 .env*
 .netlify/
+.open-next/
+.wrangler/
 .config/
 .npm/
 Library/
