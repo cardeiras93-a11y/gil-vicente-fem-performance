@@ -1208,7 +1208,7 @@ export async function waiveFineForAllAthletes(
 ): Promise<{ success: boolean; athletesCount: number; date: string; type: string }> {
   if (typeof window === 'undefined') return { success: false, athletesCount: 0, date, type };
   try {
-    const athletes = getDynamicAthletes();
+    const athletes = getDynamicAthletes(true);
     const now = new Date().toISOString();
 
     // 1. Atualizar configuração do dia (finesEnabledDays) desativando a multa no questionário indicado
@@ -1224,7 +1224,7 @@ export async function waiveFineForAllAthletes(
       hydration: (type === 'hydration' || type === 'all') ? false : currentCfg.hydration,
     };
     currentDays[date] = updatedCfg;
-    localStorage.setItem(FINES_ENABLED_DAYS_KEY, JSON.stringify(currentDays));
+    safeSetLocalStorage(FINES_ENABLED_DAYS_KEY, JSON.stringify(currentDays));
 
     // 2. Retirar keepFine de submissões fora de horas já aprovadas para esse dia
     if (type === 'wellness' || type === 'all') {
@@ -1257,6 +1257,7 @@ export async function waiveFineForAllAthletes(
 
     // 3. Registar isenções individuais para todo o plantel
     const currentExemptions = getStoredFineExemptions();
+    const addedExemptions: Record<string, IndividualFineExemption> = {};
     athletes.forEach((ath) => {
       const cleanId = (ath.id || '').trim();
       const cleanName = (ath.name || '').trim();
@@ -1277,33 +1278,50 @@ export async function waiveFineForAllAthletes(
           reason: 'Isenção coletiva aplicada pelo treinador',
         };
         currentExemptions[`${cleanId}_${date}_${t}`] = ex;
+        addedExemptions[`${cleanId}_${date}_${t}`] = ex;
         if (cleanName) {
           currentExemptions[`${cleanName}_${date}_${t}`] = ex;
-          if (slug) currentExemptions[`${slug}_${date}_${t}`] = ex;
+          addedExemptions[`${cleanName}_${date}_${t}`] = ex;
+          if (slug) {
+            currentExemptions[`${slug}_${date}_${t}`] = ex;
+            addedExemptions[`${slug}_${date}_${t}`] = ex;
+          }
         }
       });
     });
-    localStorage.setItem(FINE_EXEMPTIONS_KEY, JSON.stringify(currentExemptions));
+    safeSetLocalStorage(FINE_EXEMPTIONS_KEY, JSON.stringify(currentExemptions));
 
     // 4. Disparar eventos imediatos para atualizar a UI em tempo real
     window.dispatchEvent(new Event('femperf_fines_updated'));
     window.dispatchEvent(new Event('femperf_credentials_updated'));
     window.dispatchEvent(new Event('femperf_data_updated'));
 
-    // 5. Gravação atómica e definitiva na nuvem (Supabase + fallback) sem perdas
-    const cloudRes = await secureFetch('/api/credentials', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        finesEnabledDays: currentDays,
-        replaceFinesEnabledDays: currentDays,
-        individualFineExemptions: currentExemptions,
-        replaceIndividualFineExemptions: currentExemptions,
-      }),
+    // 5. Gravação incremental atómica na nuvem (preserva isenções de outros dias e mantém payload leve)
+    const payloadStr = JSON.stringify({
+      finesEnabledDays: { [date]: updatedCfg },
+      individualFineExemptions: addedExemptions,
     });
 
+    let cloudOk = false;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const cloudRes = await secureFetch('/api/credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payloadStr,
+        });
+        if (cloudRes.ok) {
+          cloudOk = true;
+          break;
+        }
+      } catch {}
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, 600));
+      }
+    }
+
     return {
-      success: cloudRes.ok,
+      success: cloudOk,
       athletesCount: athletes.length,
       date,
       type,

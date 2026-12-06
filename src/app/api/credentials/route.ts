@@ -270,30 +270,25 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const localCurrent = getStoredCredentialsFile();
-    let current: any = { ...localCurrent };
+    let current: any = null;
 
-    // 1. Always merge from freshest cloud store before applying updates so nothing is ever lost
+    // 1. Always read freshest cloud store FIRST (zero local fs overhead on Cloudflare Workers)
     try {
       const cloudCreds = await getCloudObject('credentials.json');
       if (cloudCreds && typeof cloudCreds === 'object' && Object.keys(cloudCreds).length > 0) {
         current = {
-          ...localCurrent,
+          activationCode: 'GVFC2026@',
+          adminPin: '2627',
+          physioPin: '1924',
           ...cloudCreds,
-          athletePins: { ...(localCurrent.athletePins || {}), ...(cloudCreds.athletePins || {}) },
-          athleteAvatars: { ...(localCurrent.athleteAvatars || {}), ...(cloudCreds.athleteAvatars || {}) },
-          finesEnabledDays: { ...(localCurrent.finesEnabledDays || {}), ...(cloudCreds.finesEnabledDays || {}) },
-          individualFineExemptions: { ...(localCurrent.individualFineExemptions || {}), ...(cloudCreds.individualFineExemptions || {}) },
-          editedProfiles: { ...(localCurrent.editedProfiles || {}), ...(cloudCreds.editedProfiles || {}) },
-          mobilityPlans: Array.isArray(cloudCreds.mobilityPlans) && cloudCreds.mobilityPlans.length > 0
-            ? cloudCreds.mobilityPlans
-            : localCurrent.mobilityPlans,
-          athletePlanAssignments: cloudCreds.athletePlanAssignments && typeof cloudCreds.athletePlanAssignments === 'object'
-            ? cloudCreds.athletePlanAssignments
-            : localCurrent.athletePlanAssignments,
+          athletePins: { ...KNOWN_BASELINE_ATHLETE_PINS, ...(cloudCreds.athletePins || {}) },
         };
       }
     } catch {}
+
+    if (!current) {
+      current = { ...getStoredCredentialsFile() };
+    }
 
     if (isSupabaseConfigured && supabase) {
       try {
@@ -418,7 +413,9 @@ export async function POST(request: Request) {
     current.physioPin = current.physioPin || '1924';
     current.athletePins = { ...KNOWN_BASELINE_ATHLETE_PINS, ...(current.athletePins || {}) };
 
-    saveCredentialsFile(current);
+    if (process.env.NODE_ENV === 'development') {
+      saveCredentialsFile(current);
+    }
 
     // Persist permanently to GitHub data_store/credentials.json
     const savedToCloud = await saveCloudObject('credentials.json', current);
@@ -496,7 +493,14 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, data: current, message: 'Credenciais guardadas permanentemente na nuvem.' });
+    return NextResponse.json({
+      success: true,
+      data: {
+        customAthletes: current.customAthletes || [],
+        finesEnabledDays: current.finesEnabledDays || {},
+      },
+      message: 'Credenciais guardadas permanentemente na nuvem.',
+    });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Erro ao guardar credenciais' }, { status: 500 });
   }

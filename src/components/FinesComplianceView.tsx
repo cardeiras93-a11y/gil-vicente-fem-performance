@@ -168,6 +168,12 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
           ? 'Pesagem (Hidratação)'
           : 'Todos os Questionários';
 
+      if (!result.success) {
+        setActionFeedback(`⚠️ Falha ao gravar a isenção na nuvem. Tenta novamente dentro de instantes.`);
+        setTimeout(() => setActionFeedback(null), 6000);
+        return;
+      }
+
       setActionFeedback(`✓ Multa de ${qLabel} do dia ${targetDate} retirada com sucesso a todas as ${result.athletesCount} jogadoras! Guardada permanentemente na nuvem.`);
       setTimeout(() => setActionFeedback(null), 7000);
       setShowWaiveModal(false);
