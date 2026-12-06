@@ -2,7 +2,7 @@ import { MobilityPlan, AthletePlanAssignment, Athlete } from './types';
 import { secureFetch } from './authGuard';
 import { isGoalkeeper } from './data';
 
-export const MOBILITY_PLANS_KEY = 'femperf_mobility_plans_v9';
+export const MOBILITY_PLANS_KEY = 'femperf_mobility_plans_v10';
 export const ATHLETE_PLAN_ASSIGNMENTS_KEY = 'femperf_athlete_plan_assignments_v10';
 export const MOBILITY_DAILY_COMPLETIONS_KEY = 'femperf_mobility_daily_completions_v3';
 
@@ -301,6 +301,7 @@ export function cleanupLegacyMobilityStorage(): void {
       'femperf_mobility_plans_v6',
       'femperf_mobility_plans_v7',
       'femperf_mobility_plans_v8',
+      'femperf_mobility_plans_v9',
       'femperf_athlete_plan_assignments_v1',
       'femperf_athlete_plan_assignments_v3',
       'femperf_athlete_plan_assignments_v4',

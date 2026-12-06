@@ -4164,14 +4164,14 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
           },
           {
             id: "ativacao_quarta_hsr_vmax_b03_ex2",
-            namePt: "3.2 Mobilidade Din\u00e2mica de Anca & Leg Swings Ativos",
-            nameEn: "3.2 Dynamic Hip Mobility & Active Leg Swings",
+            namePt: "3.2 Avan\u00e7o Din\u00e2mico de Anca no Colch\u00e3o (Psoas & Posterior)",
+            nameEn: "3.2 Dynamic Half-Kneeling Hip Lunge (Psoas & Posterior)",
             seriesRepsPt: "2x 8 oscila\u00e7\u00f5es / lado",
-            seriesRepsEn: "2x 8 swings / side",
+            seriesRepsEn: "2x 8 rocks / side",
             restPt: "20s",
             restEn: "20s",
-            descriptionPt: "Esta\u00e7\u00e3o 4: Balan\u00e7os din\u00e2micos controlados frontais e laterais + abertura din\u00e2mica da anca em amplitude progressiva. Prepara a extens\u00e3o e flex\u00e3o ampla da passada SEM usar alongamentos est\u00e1ticos prolongados antes de velocidade m\u00e1xima.",
-            descriptionEn: "Station 4: Controlled forward and lateral dynamic leg swings plus active hip openers through progressive range. Unlocks full stride amplitude WITHOUT prolonged static stretching prior to top-speed running.",
+            descriptionPt: "Esta\u00e7\u00e3o 4: Ajoelhada no colch\u00e3o com a perna da frente fletida a 90\u00b0 e m\u00e3os apoiadas no ch\u00e3o. Realiza avan\u00e7os e recuos din\u00e2micos suaves da bacia (abrindo a frente da anca atr\u00e1s e estendendo a perna da frente). Desbloqueia a amplitude da passada sem alongamento est\u00e1tico prolongado.",
+            descriptionEn: "Station 4: Half-kneeling on mat with front knee bent at 90\u00b0 and hands planted on floor. Smoothly rock hips forward and back dynamically (opening rear hip flexors and gently lengthening front hamstring). Unlocks stride range without prolonged static stretching.",
             imageSrc: "/exercises/dynamic_hip_warmup_pro.svg"
           },
         ]
@@ -4179,8 +4179,8 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
       {
         id: "ativacao_quarta_hsr_vmax_block_04",
         number: "04",
-        titlePt: "Fecho Reativo (08:39\u201308:41 \u2022 TODAS JUNTAS): Stiffness & S\u00f3leo",
-        titleEn: "Reactive Finisher (08:39\u201308:41 \u2022 ALL TOGETHER): Stiffness & Soleus",
+        titlePt: "Fecho Reativo (08:39\u201308:41 \u2022 TODAS JUNTAS): Stiffness & Sprint",
+        titleEn: "Reactive Finisher (08:39\u201308:41 \u2022 ALL TOGETHER): Stiffness & Sprint",
         durationMinutes: 2,
         durationTextPt: "2 MIN",
         durationTextEn: "2 MIN",
@@ -4193,21 +4193,21 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
             seriesRepsEn: "2x 12 crisp contacts",
             restPt: "20s",
             restEn: "20s",
-            descriptionPt: "Saltos verticais curtos e secos mantendo os joelhos quase r\u00edgidos, tornozelo em dorsiflex\u00e3o ativa no ar e contacto ultrarr\u00e1pido no solo (\"ch\u00e3o quente\"). Ativa a mola el\u00e1stica do tend\u00e3o de Aquiles e g\u00e9meo-s\u00f3leo para alta velocidade.",
-            descriptionEn: "Short, stiff vertical hops keeping knees nearly straight, ankles actively dorsiflexed mid-air and ultra-short ground contact (\"hot floor\"). Primes Achilles and calf elastic stiffness for high-speed running.",
+            descriptionPt: "Saltos verticais curtos e secos mantendo os joelhos quase r\u00edgidos, p\u00e9s em dorsiflex\u00e3o ativa no ar e contacto ultrarr\u00e1pido no solo (\"ch\u00e3o quente\"). Ativa a mola el\u00e1stica do Aquiles e g\u00e9meo-s\u00f3leo. (Nota cl\u00ednica Aquiles/Haglund: substituir por eleva\u00e7\u00e3o isom\u00e9trica de g\u00e9meos em solo plano).",
+            descriptionEn: "Short, stiff vertical hops keeping knees nearly straight, ankles actively dorsiflexed mid-air and ultra-short ground contact (\"hot floor\"). Primes Achilles and calf elastic stiffness. (Clinical Achilles/Haglund note: swap for flat-ground isometric calf hold).",
             imageSrc: "/exercises/pogo_hops_pro.svg"
           },
           {
             id: "ativacao_quarta_hsr_vmax_b04_ex2",
-            namePt: "4.2 Adapta\u00e7\u00e3o Cl\u00ednica (Aquiles/Haglund): Isometria S\u00f3leo 0\u00b0",
-            nameEn: "4.2 Clinical Swap (Achilles/Haglund): Flat Soleus Iso 0\u00b0",
-            seriesRepsPt: "2x 30s solo plano",
-            seriesRepsEn: "2x 30s flat ground",
-            restPt: "25s",
-            restEn: "25s",
-            descriptionPt: "Substitui\u00e7\u00e3o obrigat\u00f3ria para atletas com sensibilidade no Aquiles ou deformidade de Haglund (ex.: Izzy): sentada com joelhos a 90\u00b0 em SOLO PLANO (0\u00b0, proibido degrau), sustenta eleva\u00e7\u00e3o isom\u00e9trica de calcanhar para analgesia e prontid\u00e3o segura.",
-            descriptionEn: "Mandatory swap for athletes with Achilles sensitivity or Haglund deformity (e.g., Izzy): seated bent-knee (90\u00b0) on FLAT GROUND (0\u00b0, no deficit step), holding isometric calf raise for safe analgesia and tendon priming.",
-            imageSrc: "/exercises/soleus_bent_knee_isometric_pro.svg"
+            namePt: "4.2 A-Skips / Skipping Alto R\u00e1pido no S\u00edtio (Mec\u00e2nica Sprint)",
+            nameEn: "4.2 High-Tempo A-Skips in Place (Sprint Mechanics)",
+            seriesRepsPt: "2x 10s ritmo r\u00e1pido",
+            seriesRepsEn: "2x 10s crisp tempo",
+            restPt: "20s",
+            restEn: "20s",
+            descriptionPt: "De p\u00e9 em postura alta e tronco firme. Eleva\u00e7\u00e3o r\u00e1pida e alternada dos joelhos a 90\u00b0 com p\u00e9 ativo (ponta para cima), contacto reativo no antep\u00e9 e bra\u00e7os coordenados a 90\u00b0. Liga o sistema nervoso ao ritmo de passada r\u00e1pida imediatamente antes de entrar no relvado.",
+            descriptionEn: "Tall upright posture with braced trunk. Rapid alternating knee drives to 90\u00b0 with active dorsiflexed foot, crisp forefoot ground contacts and coordinated 90\u00b0 arm swing. Primes high-velocity stride mechanics right before stepping onto the pitch.",
+            imageSrc: "/exercises/a_skips_sprint_prep_pro.svg"
           },
         ]
       },
