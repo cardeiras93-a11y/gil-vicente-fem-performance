@@ -17,7 +17,12 @@
       "focusNotes": "",
       "complementaryWork": {
         "upperBody": true,
-        "lowerBody": true
+        "lowerBody": false,
+        "core": true,
+        "sauna": false,
+        "mobility": true,
+        "foamRoller": true,
+        "injuryPrevention": true
       },
       "athleteStatuses": {
         "ath-1": {
@@ -153,7 +158,7 @@
           "notes": ""
         }
       },
-      "updatedAt": 1796558317548
+      "updatedAt": 1796558324941
     }
   },
   "schedule": {
