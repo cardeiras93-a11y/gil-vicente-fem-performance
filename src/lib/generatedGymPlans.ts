@@ -2306,8 +2306,8 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
             seriesRepsEn: "2x 6-8 reps / side",
             restPt: "60s entre s\u00e9ries",
             restEn: "60s between sets",
-            descriptionPt: "P\u00e9s \u00e0 largura dos ombros com banda el\u00e1stica ancorada. Flete em agachamento profundo, d\u00e1 um passo firme em frente mantendo a tens\u00e3o el\u00e1stica e rota\u00e7\u00e3o controlada do tronco, e regressa de forma est\u00e1vel com o core ativado.",
-            descriptionEn: "Shoulder-width stance with anchored elastic band. Squat deep, step firmly forward maintaining elastic tension and controlled trunk rotation, returning under control with active core.",
+            descriptionPt: "P\u00e9s \u00e0 largura dos ombros com banda ancorada. Agacha fundo, d\u00e1 um passo firme em frente mantendo a tens\u00e3o e rota\u00e7\u00e3o controlada do tronco, e regressa est\u00e1vel com o core ativo.",
+            descriptionEn: "Shoulder-width stance with anchored band. Squat deep, step firmly forward maintaining elastic tension and controlled trunk rotation, returning under control with active core.",
             imageSrc: "/exercises/squat_band_trunk_rotation_pro.svg"
           },
           {
@@ -2318,8 +2318,8 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
             seriesRepsEn: "2x 8-10 reps",
             restPt: "60s entre s\u00e9ries",
             restEn: "60s between sets",
-            descriptionPt: "P\u00e9s \u00e0 largura dos ombros segurando a ponta da barra ao peito com ambas as m\u00e3os. Agacha com controlo e sobe de forma explosiva transferindo a for\u00e7a das pernas para um press diagonal de ombros no topo com bloqueio terminal.",
-            descriptionEn: "Shoulder-width stance holding barbell sleeve at chest with both hands. Squat under control and drive up explosively, transferring leg drive into a diagonal overhead press at lockout.",
+            descriptionPt: "Segura a ponta da barra ao peito com ambas as m\u00e3os. Agacha com controlo e sobe de forma explosiva, transferindo a for\u00e7a das pernas para um press diagonal de ombros no topo.",
+            descriptionEn: "Hold barbell sleeve at chest with both hands. Squat under control and drive up explosively, transferring leg drive into a diagonal overhead press at full lockout.",
             imageSrc: "/exercises/landmine_squat_to_press_pro.svg"
           },
         ]
@@ -2341,8 +2341,8 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
             seriesRepsEn: "2x 8-10 reps",
             restPt: "75s entre s\u00e9ries",
             restEn: "75s between sets",
-            descriptionPt: "Omoplatas apoiadas no banco, barra na anca com prote\u00e7\u00e3o. Eleva a bacia pela for\u00e7a dos calcanhares at\u00e9 \u00e0 extens\u00e3o neutra completa, pausa 2s de contra\u00e7\u00e3o m\u00e1xima no topo e descida lenta e controlada.",
-            descriptionEn: "Upper back on bench, padded barbell on hips. Drive through heels to full neutral hip extension, hold 2s peak contraction at the top, controlled eccentric lower.",
+            descriptionPt: "Omoplatas apoiadas no banco e barra na anca com prote\u00e7\u00e3o. Eleva a bacia pelos calcanhares at\u00e9 extens\u00e3o neutra completa, pausa 2s no topo e desce de forma controlada.",
+            descriptionEn: "Upper back on bench, padded barbell on hips. Drive through heels to full neutral hip extension, hold 2s peak contraction at the top and lower under control.",
             imageSrc: "/exercises/gym_hip_thrust_barbell_pro.svg"
           },
           {
@@ -2353,8 +2353,8 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
             seriesRepsEn: "2x 6-8 reps / side",
             restPt: "60s cada perna",
             restEn: "60s each leg",
-            descriptionPt: "P\u00e9 de ataque firme na caixa com a medicine ball segura ao peito. Sobe em extens\u00e3o potente e explosiva de anca e joelho, rodando suavemente o tronco para o lado do apoio com total estabilidade p\u00e9lvica.",
-            descriptionEn: "Plant lead foot on box holding medball at chest. Drive up to explosive hip extension rotating torso smoothly toward the lead leg with complete pelvic stability.",
+            descriptionPt: "P\u00e9 de ataque firme na caixa com medicine ball ao peito. Sobe em extens\u00e3o potente de anca e joelho, rodando suavemente o tronco para o lado do apoio com bacia est\u00e1vel.",
+            descriptionEn: "Plant lead foot on box holding medball at chest. Drive up into explosive hip extension, rotating torso smoothly toward the lead leg with complete pelvic stability.",
             imageSrc: "/exercises/step_up_medball_rotation_pro.svg"
           },
         ]
@@ -2370,26 +2370,26 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
         exercises: [
           {
             id: "competitivo_ginasio_potencia_v4_b03_ex1",
-            namePt: "3.1 Abdutores com Banda (Abdu\u00e7\u00e3o de Anca Unipodal)",
+            namePt: "3.1 Abdutores com Banda (Unipodal)",
             nameEn: "3.1 Standing Banded Hip Abduction",
             seriesRepsPt: "2x 10-12 reps / lado",
             seriesRepsEn: "2x 10-12 reps / side",
             restPt: "45s entre s\u00e9ries",
             restEn: "45s between sets",
-            descriptionPt: "De p\u00e9 em apoio unipodal firme com banda el\u00e1stica/mini-band nos tornozelos e tronco ereto. Afasta a perna ativa lateralmente contra a tens\u00e3o da banda sem inclinar a bacia nem rodar o p\u00e9, ativando o gl\u00fateo m\u00e9dio e estabilizadores laterais com retorno controlado.",
-            descriptionEn: "Standing tall in stable single-leg stance with elastic band/miniband around ankles. Abduct working leg laterally against band resistance without tilting pelvis or rotating foot, firing gluteus medius and lateral hip stabilizers with controlled return.",
+            descriptionPt: "Em apoio unipodal firme com mini-band nos tornozelos e tronco ereto. Afasta a perna lateralmente contra a banda sem inclinar a bacia, ativando o gl\u00fateo m\u00e9dio com retorno lento.",
+            descriptionEn: "Standing tall in single-leg stance with miniband around ankles. Abduct working leg laterally against band without tilting pelvis, firing gluteus medius with controlled return.",
             imageSrc: "/exercises/standing_leg_abduction_band_pro.svg"
           },
           {
             id: "competitivo_ginasio_potencia_v4_b03_ex2",
-            namePt: "3.2 Copenhagen Plank (Adutores em Banco)",
-            nameEn: "3.2 Copenhagen Adductor Plank (Bench)",
+            namePt: "3.2 Copenhagen Plank (Adutores)",
+            nameEn: "3.2 Copenhagen Adductor Plank",
             seriesRepsPt: "2x 15-20s / lado",
             seriesRepsEn: "2x 15-20s / side",
             restPt: "45s entre s\u00e9ries",
             restEn: "45s between sets",
-            descriptionPt: "Em prancha lateral sobre o antebra\u00e7o com a perna superior apoiada no banco (joelho ou tornozelo consoante o n\u00edvel). Eleva a bacia mantendo corpo 100% alinhado e sustenta a perna inferior elevada em adu\u00e7\u00e3o ativa, fortalecendo adutores e estabilidade p\u00e9lvica.",
-            descriptionEn: "Side plank on forearm with top leg supported on bench (knee or ankle depending on level). Lift hips into a straight line and hold bottom leg elevated in active adduction, strengthening groin/adductors and pelvic stability.",
+            descriptionPt: "Prancha lateral sobre o antebra\u00e7o com a perna superior apoiada no banco. Eleva a bacia mantendo o corpo alinhado e sustenta a perna inferior em adu\u00e7\u00e3o ativa constante.",
+            descriptionEn: "Side plank on forearm with top leg supported on bench. Lift hips into a straight line and hold bottom leg elevated in active adduction for groin and pelvic stability.",
             imageSrc: "/exercises/copenhagen_plank_pro.svg"
           },
         ]
@@ -2407,24 +2407,24 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
             id: "competitivo_ginasio_potencia_v4_b04_ex1",
             namePt: "4.1 N\u00f3rdico (Nordic Hamstring Curl)",
             nameEn: "4.1 Nordic Hamstring Curl",
-            seriesRepsPt: "2x 5-6 reps (descida 3-4s)",
-            seriesRepsEn: "2x 5-6 reps (3-4s lower)",
+            seriesRepsPt: "2x 5-6 reps (3-4s)",
+            seriesRepsEn: "2x 5-6 reps (3-4s)",
             restPt: "75s entre s\u00e9ries",
             restEn: "75s between sets",
-            descriptionPt: "De joelhos sobre colch\u00e3o com os tornozelos firmemente fixos (por colega ou suporte; opcionalmente assistido por banda). Mant\u00e9m anca estendida e tronco r\u00edgido em bloco, travando a descida exc\u00eantrica para a frente o mais lentamente poss\u00edvel (3-4s) com m\u00e1xima ativa\u00e7\u00e3o dos isquiotibiais.",
-            descriptionEn: "Kneeling on pad with ankles firmly anchored (by partner or strap; optionally band-assisted). Keep hips extended and torso rigid as one unit, resisting gravity as slowly as possible on the forward eccentric descent (3-4s) with maximal hamstring tension.",
+            descriptionPt: "De joelhos sobre colch\u00e3o com tornozelos fixos (colega/suporte ou banda assistida). Mant\u00e9m anca estendida e trava a descida exc\u00eantrica para a frente em 3-4s lentos.",
+            descriptionEn: "Kneeling on pad with ankles firmly anchored (partner/strap or band-assisted). Keep hips extended and resist gravity slowly during the 3-4s forward eccentric descent.",
             imageSrc: "/exercises/assisted_nordic_curl_band_pro.svg"
           },
           {
             id: "competitivo_ginasio_potencia_v4_b04_ex2",
-            namePt: "4.2 Passe / Lan\u00e7amento de Peito no Solo com Medicine Ball",
-            nameEn: "4.2 Supine Medicine Ball Chest Pass",
-            seriesRepsPt: "2x 6-8 lan\u00e7amentos explosivos",
-            seriesRepsEn: "2x 6-8 explosive throws",
+            namePt: "4.2 Passe de Peito no Solo c/ Medball",
+            nameEn: "4.2 Supine Medball Chest Pass",
+            seriesRepsPt: "2x 6-8 lan\u00e7amentos",
+            seriesRepsEn: "2x 6-8 throws",
             restPt: "60s entre s\u00e9ries",
             restEn: "60s between sets",
-            descriptionPt: "Deitada de costas no solo com joelhos fletidos e p\u00e9s apoiados. Segura a medicine ball ao peito com as duas m\u00e3os. Projeta a bola verticalmente com m\u00e1xima acelera\u00e7\u00e3o e explos\u00e3o de bra\u00e7os e peitoral, controlando a rece\u00e7\u00e3o com o core ativo.",
-            descriptionEn: "Lying on back on mat with knees bent and feet flat. Hold medicine ball with both hands at chest level. Explosively launch ball vertically into air with maximum velocity from chest and arms, controlling catch with active core.",
+            descriptionPt: "Deitada de costas com joelhos fletidos e medicine ball ao peito. Projeta a bola verticalmente com m\u00e1xima velocidade de bra\u00e7os e peitoral, controlando a rece\u00e7\u00e3o com core ativo.",
+            descriptionEn: "Lying on back with knees bent holding medball at chest. Explosively launch ball vertically with maximum velocity from chest and arms, controlling catch with active core.",
             imageSrc: "/exercises/supine_medball_chest_pass_pro.svg"
           },
         ]
