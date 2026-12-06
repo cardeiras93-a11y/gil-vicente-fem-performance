@@ -556,18 +556,23 @@ export async function syncMobilityLibraryWithCloud(force: boolean = false): Prom
       localStorage.setItem(ATHLETE_PLAN_ASSIGNMENTS_KEY, JSON.stringify(mergedAssignments));
     } catch {}
 
-    // 4. If Cloud was lacking assignments or canonical plans, push back to Cloud
+    // 4. If Cloud was lacking assignments or canonical plans, push back to Cloud once cleanly
     const assignmentsDifferent = JSON.stringify(cloudAssignments) !== JSON.stringify(mergedAssignments);
     const cloudMissingPlans = cloudPlans.length < mergedPlans.length;
 
     if (assignmentsDifferent || cloudMissingPlans) {
+      const syncPayload: Record<string, any> = {};
+      if (assignmentsDifferent) {
+        syncPayload.athletePlanAssignments = mergedAssignments;
+      }
+      if (cloudMissingPlans) {
+        syncPayload.mobilityPlans = mergedPlans;
+      }
       await secureFetch('/api/credentials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          athletePlanAssignments: mergedAssignments,
-        }),
-      }).catch((e) => console.warn('Falha no auto-seed de atribuições para a nuvem:', e));
+        body: JSON.stringify(syncPayload),
+      }).catch((e) => console.warn('Falha no auto-seed de planos/atribuições para a nuvem:', e));
     }
 
     // 5. Broadcast update event so all UI components re-render immediately
