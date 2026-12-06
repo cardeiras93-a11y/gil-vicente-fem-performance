@@ -3,14 +3,14 @@
   "schedule": {},
   "weeklyPlan": {
     "2026-11-30": {
-      "title": "m",
+      "title": "MICR",
       "notes": "",
-      "updatedAt": 1796558274787
+      "updatedAt": 1796558275808
     },
     "__current__": {
-      "title": "m",
+      "title": "MICR",
       "notes": "",
-      "updatedAt": 1796558274787
+      "updatedAt": 1796558275808
     }
   }
 }
