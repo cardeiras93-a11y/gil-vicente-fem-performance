@@ -8006,6 +8006,33 @@
       "dayType": "training",
       "matchDayOffset": "MD+2",
       "updatedAt": 1796554938241
+    },
+    "2026-12-10": {
+      "date": "2026-12-10",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+2",
+      "updatedAt": 1796554939676
+    },
+    "2026-12-11": {
+      "date": "2026-12-11",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+2",
+      "updatedAt": 1796554941180
+    },
+    "2026-12-12": {
+      "date": "2026-12-12",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+2",
+      "updatedAt": 1796554941669
     }
   },
   "schedule": {
