@@ -19,9 +19,7 @@
         "upperBody": true,
         "lowerBody": false,
         "core": true,
-        "sauna": false,
-        "mobility": true,
-        "foamRoller": true
+        "sauna": false
       },
       "athleteStatuses": {
         "ath-1": {
@@ -157,7 +155,7 @@
           "notes": ""
         }
       },
-      "updatedAt": 1796558323691
+      "updatedAt": 1796558321679
     }
   },
   "schedule": {
