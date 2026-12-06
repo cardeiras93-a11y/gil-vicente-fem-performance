@@ -7825,177 +7825,25 @@
       },
       "updatedAt": 1794817867421
     },
-    "2026-12-09": {
-      "date": "2026-12-09",
+    "2026-12-12": {
+      "date": "2026-12-12",
       "durationMin": 90,
       "startTime": "09:00",
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD+2",
-      "updatedAt": 1796554938241
-    },
-    "2026-12-11": {
-      "date": "2026-12-11",
-      "dayType": "training",
-      "matchDayOffset": "MD-1",
-      "startTime": "09:00",
-      "endTime": "10:30",
-      "durationMin": 90,
-      "gymStartTime": "10:45",
-      "gymEndTime": "11:30",
-      "gymDurationMin": 45,
-      "tempStart": 20,
-      "tempEnd": 25,
-      "tempDelta": 5,
-      "locationTime": "Campo de São Martinho - Barcelos",
-      "focusNotes": "",
-      "complementaryWork": {},
-      "athleteStatuses": {
-        "ath-1": {
-          "athleteId": "ath-1",
-          "athleteName": "CARLOTA",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-2": {
-          "athleteId": "ath-2",
-          "athleteName": "CAROL",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-3": {
-          "athleteId": "ath-3",
-          "athleteName": "CARTAXO",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-27": {
-          "athleteId": "ath-27",
-          "athleteName": "CHELSEA",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-4": {
-          "athleteId": "ath-4",
-          "athleteName": "EVA",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-5": {
-          "athleteId": "ath-5",
-          "athleteName": "FAITH",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-28": {
-          "athleteId": "ath-28",
-          "athleteName": "IZZY",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-10": {
-          "athleteId": "ath-10",
-          "athleteName": "MAGUI",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-11": {
-          "athleteId": "ath-11",
-          "athleteName": "MALTA",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-12": {
-          "athleteId": "ath-12",
-          "athleteName": "MANU",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-13": {
-          "athleteId": "ath-13",
-          "athleteName": "MARTHE",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-14": {
-          "athleteId": "ath-14",
-          "athleteName": "MERIVA",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-15": {
-          "athleteId": "ath-15",
-          "athleteName": "NICOLE",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-26": {
-          "athleteId": "ath-26",
-          "athleteName": "PAYTON",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-17": {
-          "athleteId": "ath-17",
-          "athleteName": "RIBEIRO",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-19": {
-          "athleteId": "ath-19",
-          "athleteName": "SARA ALVES",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-20": {
-          "athleteId": "ath-20",
-          "athleteName": "SARA TEIXEIRA",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-21": {
-          "athleteId": "ath-21",
-          "athleteName": "SERENA",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-22": {
-          "athleteId": "ath-22",
-          "athleteName": "SIMÃES",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-23": {
-          "athleteId": "ath-23",
-          "athleteName": "TICHA",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-24": {
-          "athleteId": "ath-24",
-          "athleteName": "TITA",
-          "status": "normal",
-          "notes": ""
-        },
-        "ath-25": {
-          "athleteId": "ath-25",
-          "athleteName": "VERÓNICA",
-          "status": "normal",
-          "notes": ""
-        }
-      },
-      "updatedAt": 1796554965543
+      "updatedAt": 1796554941669
     }
   },
   "schedule": {
     "2026-10-25": "match",
-    "2026-11-23": "rest",
+    "2026-11-23": "training",
     "2026-11-24": "training",
     "2026-11-25": "training",
-    "2026-11-26": "training",
-    "2026-11-27": "training",
-    "2026-11-28": "training",
-    "2026-11-29": "match",
+    "2026-11-26": "match",
+    "2026-11-27": "rest",
+    "2026-11-28": "rest",
+    "2026-11-29": "rest",
     "2026-09-10": "match",
     "2026-09-06": "rest",
     "2026-09-12": "match",
@@ -8059,14 +7907,21 @@
     "2026-11-18": "training",
     "2026-11-19": "training",
     "2026-11-20": "training",
-    "2026-11-21": "training",
+    "2026-11-21": "match",
     "2026-11-16": "rest",
     "2026-11-01": "rest",
     "2026-11-08": "rest",
     "2026-11-22": "rest",
-    "2026-11-30": "rest",
+    "2026-11-30": "training",
+    "2026-12-12": "training",
+    "2026-12-01": "rest",
+    "2026-12-02": "training",
+    "2026-12-03": "training",
+    "2026-12-04": "match",
+    "2026-12-07": "training",
+    "2026-12-08": "training",
     "2026-12-09": "training",
-    "2026-12-11": "training"
+    "2026-12-10": "training"
   },
   "weeklyPlan": {}
 }
