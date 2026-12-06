@@ -18,7 +18,9 @@
       "complementaryWork": {
         "upperBody": true,
         "core": true,
-        "mobility": true
+        "mobility": true,
+        "foamRoller": true,
+        "injuryPrevention": true
       },
       "athleteStatuses": {
         "ath-1": {
@@ -154,7 +156,7 @@
           "notes": ""
         }
       },
-      "updatedAt": 1796558356248
+      "updatedAt": 1796558357692
     }
   },
   "schedule": {
