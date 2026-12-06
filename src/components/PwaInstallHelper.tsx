@@ -147,7 +147,7 @@ export const PwaInstallFooterControl: React.FC = () => {
                   </p>
                 </div>
                 <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
-                  💡 Se já tinhas um ícone antigo no ecrã, apaga o antigo e adiciona novamente para garantir a versão mais recente.
+                  💡 A app atualiza automaticamente sempre que a abres — não precisas de apagar nem reinstalar o ícone.
                 </p>
               </div>
             ) : (

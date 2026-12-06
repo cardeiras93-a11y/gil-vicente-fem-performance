@@ -137,7 +137,9 @@ function MainAppContent() {
       setGlobalFeedback({ type: 'success', message: 'Cache limpa com sucesso! A recarregar a aplicação...' });
       setTimeout(() => {
         try {
-          window.location.replace(`${window.location.pathname}?refresh=${Date.now()}`);
+          const u = new URL(window.location.href);
+          u.searchParams.set('refresh', String(Date.now()));
+          window.location.replace(u.pathname + u.search + u.hash);
         } catch {
           window.location.reload();
         }

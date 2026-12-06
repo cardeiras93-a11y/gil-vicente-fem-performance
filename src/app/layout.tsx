@@ -78,6 +78,17 @@ export default function RootLayout({
                   }
                 } catch (e) {}
 
+                // Helper: cache-busting reload that preserves existing query params (?admin=true, ?kiosk=true, etc.)
+                function buildCacheBustUrl(ts) {
+                  try {
+                    var u = new URL(window.location.href);
+                    u.searchParams.set('refresh', String(ts));
+                    return u.pathname + u.search + u.hash;
+                  } catch (e) {
+                    return window.location.pathname + '?refresh=' + ts;
+                  }
+                }
+
                 // Auto-recover from stale ChunkLoadError after a new deploy in pinned iOS/Android PWAs
                 function triggerSafeChunkRecovery() {
                   try {
@@ -89,7 +100,7 @@ export default function RootLayout({
                       ? caches.keys().then(function(names) { return Promise.all(names.map(function(n) { return caches.delete(n); })); })
                       : Promise.resolve();
                     cleanup.finally(function() {
-                      window.location.replace(window.location.pathname + '?refresh=' + now);
+                      window.location.replace(buildCacheBustUrl(now));
                     });
                   } catch (e) {
                     window.location.reload();
@@ -125,12 +136,28 @@ export default function RootLayout({
                     }
                     if (!refreshing) {
                       refreshing = true;
-                      window.location.replace(window.location.pathname + '?refresh=' + Date.now());
+                      window.location.replace(buildCacheBustUrl(Date.now()));
                     }
                   });
 
+                  var lastSwCheck = 0;
+                  function checkSwUpdateThrottled() {
+                    var now = Date.now();
+                    if (now - lastSwCheck < 60000) return;
+                    lastSwCheck = now;
+                    navigator.serviceWorker.getRegistration().then(function(reg) {
+                      if (reg) {
+                        reg.update().catch(function() {});
+                        if (reg.waiting && navigator.serviceWorker.controller) {
+                          reg.waiting.postMessage('SKIP_WAITING');
+                        }
+                      }
+                    }).catch(function() {});
+                  }
+
                   window.addEventListener('load', function() {
                     navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function(reg) {
+                      lastSwCheck = Date.now();
                       reg.update().catch(function() {});
 
                       if (reg.waiting && navigator.serviceWorker.controller) {
@@ -152,14 +179,14 @@ export default function RootLayout({
                     });
                   });
 
-                  // Check for SW updates whenever a pinned PWA resumes from background
+                  // Check for SW updates whenever an existing pinned PWA wakes up (iOS & Android)
                   document.addEventListener('visibilitychange', function() {
                     if (document.visibilityState === 'visible') {
-                      navigator.serviceWorker.getRegistration().then(function(reg) {
-                        if (reg) reg.update().catch(function() {});
-                      }).catch(function() {});
+                      checkSwUpdateThrottled();
                     }
                   });
+                  window.addEventListener('pageshow', checkSwUpdateThrottled);
+                  window.addEventListener('focus', checkSwUpdateThrottled);
                 }
               })();
             `,
