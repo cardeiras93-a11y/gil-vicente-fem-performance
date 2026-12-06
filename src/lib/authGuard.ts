@@ -38,100 +38,14 @@ export function verifyApiAuth(request: Request): NextResponse | null {
   }
 }
 
-const NETLIFY_BASE = 'https://gil-vicente-fem-performance.netlify.app';
-const RENDER_FALLBACK_BASE = 'https://gil-vicente-fem-performance.onrender.com';
-
 export async function secureFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const headers = new Headers(init?.headers || {});
   if (!headers.has(APP_AUTH_TOKEN_HEADER)) {
     headers.set(APP_AUTH_TOKEN_HEADER, DEFAULT_APP_SECURITY_TOKEN);
   }
 
-  let urlStr = '';
-  if (typeof input === 'string') {
-    urlStr = input;
-  } else if (input instanceof URL) {
-    urlStr = input.toString();
-  } else if (typeof Request !== 'undefined' && input instanceof Request) {
-    urlStr = input.url;
-  }
-
-  const isVercelHost = typeof window !== 'undefined' && window.location.hostname.includes('vercel.app');
-  const isApiRelative = urlStr.startsWith('/api/');
-
-  // If on Vercel and calling /api/, directly route to Netlify because Vercel deployment is disabled (402)
-  if (isVercelHost && isApiRelative) {
-    const targetUrl = `${NETLIFY_BASE}${urlStr}`;
-    try {
-      const netlifyRes = await fetch(targetUrl, {
-        ...init,
-        headers,
-      });
-      if (netlifyRes.ok) return netlifyRes;
-    } catch {}
-  }
-
-  try {
-    const res = await fetch(input, {
-      ...init,
-      headers,
-    });
-
-    if (res.ok) {
-      return res;
-    }
-
-    // If HTTP error (e.g. 402 Payment Required, 500, 502), fallback to Netlify / Render
-    if (isApiRelative || !urlStr.includes('netlify.app')) {
-      const netlifyFallback = urlStr.startsWith('http')
-        ? urlStr.replace(/https:\/\/[^/]+/, NETLIFY_BASE)
-        : `${NETLIFY_BASE}${urlStr.startsWith('/') ? '' : '/'}${urlStr}`;
-      
-      try {
-        const fallbackRes = await fetch(netlifyFallback, {
-          ...init,
-          headers,
-        });
-        if (fallbackRes.ok) return fallbackRes;
-      } catch {}
-
-      const renderFallback = urlStr.startsWith('http')
-        ? urlStr.replace(/https:\/\/[^/]+/, RENDER_FALLBACK_BASE)
-        : `${RENDER_FALLBACK_BASE}${urlStr.startsWith('/') ? '' : '/'}${urlStr}`;
-      try {
-        const renderRes = await fetch(renderFallback, {
-          ...init,
-          headers,
-        });
-        if (renderRes.ok) return renderRes;
-      } catch {}
-    }
-
-    return res;
-  } catch (networkErr) {
-    // If fetch failed completely, attempt Netlify then Render fallback
-    if (isApiRelative || !urlStr.includes('netlify.app')) {
-      const netlifyFallback = urlStr.startsWith('http')
-        ? urlStr.replace(/https:\/\/[^/]+/, NETLIFY_BASE)
-        : `${NETLIFY_BASE}${urlStr.startsWith('/') ? '' : '/'}${urlStr}`;
-      try {
-        const netlifyRes = await fetch(netlifyFallback, {
-          ...init,
-          headers,
-        });
-        if (netlifyRes.ok) return netlifyRes;
-      } catch {}
-
-      const renderFallback = urlStr.startsWith('http')
-        ? urlStr.replace(/https:\/\/[^/]+/, RENDER_FALLBACK_BASE)
-        : `${RENDER_FALLBACK_BASE}${urlStr.startsWith('/') ? '' : '/'}${urlStr}`;
-      try {
-        return await fetch(renderFallback, {
-          ...init,
-          headers,
-        });
-      } catch {}
-    }
-    throw networkErr;
-  }
+  return fetch(input, {
+    ...init,
+    headers,
+  });
 }
