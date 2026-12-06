@@ -17,7 +17,7 @@
       "focusNotes": "",
       "complementaryWork": {
         "upperBody": true,
-        "lowerBody": false,
+        "lowerBody": true,
         "core": true
       },
       "athleteStatuses": {
@@ -154,7 +154,7 @@
           "notes": ""
         }
       },
-      "updatedAt": 1796558319534
+      "updatedAt": 1796558319097
     }
   },
   "schedule": {
