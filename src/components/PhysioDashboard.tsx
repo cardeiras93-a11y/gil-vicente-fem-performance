@@ -468,12 +468,22 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
     e.preventDefault();
     setIsLoggingIn(true);
     setPinError('');
-    try {
-      await syncCredentialsFromCloud();
-    } catch {}
-    const storedPin = getPhysioPin();
+
     const cleanInput = physioPin.trim();
-    const activationCode = getClubActivationCode();
+    const localStoredPin = getPhysioPin();
+    const localActivationCode = getClubActivationCode();
+
+    if (!cleanInput || cleanInput !== localStoredPin.trim()) {
+      try {
+        await Promise.race([
+          syncCredentialsFromCloud(),
+          new Promise((resolve) => setTimeout(resolve, 3500)),
+        ]);
+      } catch {}
+    }
+
+    const storedPin = getPhysioPin();
+    const activationCode = getClubActivationCode() || localActivationCode;
     
     if (cleanInput.toUpperCase() === activationCode.toUpperCase() || cleanInput.toUpperCase() === 'GVFC2026@') {
       setPinError('O Código de Ativação do clube não é válido para aceder ao Gabinete Médico. Introduza o PIN da Fisioterapia.');
@@ -487,21 +497,24 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
       cleanInput === storedPin.trim();
 
     if (isMatch) {
-      try {
-        await syncAllDataFromCloud();
-      } catch {}
-      loadData();
-      setLastSyncTime(new Date());
-      setIsAuthenticated(true);
       if (typeof window !== 'undefined') {
         localStorage.setItem('femperf_physio_auth', 'true');
       }
       setPinError('');
+      setIsAuthenticated(true);
+      setIsLoggingIn(false);
+      loadData();
+      syncAllDataFromCloud()
+        .then(() => {
+          loadData();
+          setLastSyncTime(new Date());
+        })
+        .catch(() => {});
     } else {
       setPinError('PIN da Fisioterapia incorreto. Tente novamente.');
       setPhysioPin('');
+      setIsLoggingIn(false);
     }
-    setIsLoggingIn(false);
   };
 
   const handleLogout = () => {

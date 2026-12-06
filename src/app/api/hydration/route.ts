@@ -99,22 +99,15 @@ export async function GET(request: Request) {
       }
     });
 
-    const localEntries = getStoredEntries();
-    localEntries.forEach((e) => {
-      if (dateParam && e.date !== dateParam) return;
-      if (athleteId && e.athleteId !== athleteId) return;
-      const key = e.id || `${e.athleteId}-${e.date}`;
-      const existing = entryMap.get(key);
-      if (!existing) {
+    if (cloudEntries.length === 0) {
+      const localEntries = getStoredEntries();
+      localEntries.forEach((e) => {
+        if (dateParam && e.date !== dateParam) return;
+        if (athleteId && e.athleteId !== athleteId) return;
+        const key = e.id || `${e.athleteId}-${e.date}`;
         entryMap.set(key, e);
-      } else {
-        const existingTime = new Date(existing.updatedAt || existing.createdAt || 0).getTime();
-        const localTime = new Date(e.updatedAt || e.createdAt || 0).getTime();
-        if (localTime > existingTime) {
-          entryMap.set(key, { ...existing, ...e });
-        }
-      }
-    });
+      });
+    }
 
     if (isSupabaseConfigured && supabase) {
       // 2. Try primary hydration_entries table
@@ -171,7 +164,11 @@ export async function GET(request: Request) {
       result = result.filter((e) => e.date === dateParam);
     }
 
-    result.sort((a, b) => new Date(b.createdAt || b.date).getTime() - new Date(a.createdAt || a.date).getTime());
+    result.sort((a, b) => {
+      const ka = a.createdAt || a.date || '';
+      const kb = b.createdAt || b.date || '';
+      return kb > ka ? 1 : kb < ka ? -1 : 0;
+    });
 
     return NextResponse.json(
       { success: true, data: result },

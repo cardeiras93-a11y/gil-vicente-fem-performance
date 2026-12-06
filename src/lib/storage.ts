@@ -687,14 +687,12 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
 
   activeSyncPromise = (async () => {
     try {
-      // 1. Sync credentials / PINs first
-      await syncCredentialsFromCloud();
-
-      // 1b. Sync matches customizations (minutes, categories, custom matches across all devices)
-      await syncMatchDataFromCloud();
-
-      // 1c. Sync entire mobility & gym library with cloud
-      await syncMobilityLibraryWithCloud();
+      // 1. Sync credentials, matches, and mobility library in parallel (much faster than sequential awaits)
+      await Promise.allSettled([
+        syncCredentialsFromCloud(),
+        syncMatchDataFromCloud(),
+        syncMobilityLibraryWithCloud(),
+      ]);
 
       // 2. Sync training sessions & calendar schedule
       try {

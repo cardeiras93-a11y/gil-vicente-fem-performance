@@ -39,35 +39,32 @@ export async function GET(request: Request) {
     let schedule: Record<string, any> = {};
     let weeklyPlan: Record<string, any> = {};
 
-    // 0. Base layer: Bundled local file (authoritative base schedule)
-    try {
-      if (fs.existsSync(BUNDLED_PATH)) {
-        const raw = fs.readFileSync(BUNDLED_PATH, 'utf-8');
-        const bundledData = JSON.parse(raw);
-        if (bundledData.sessions) sessions = { ...bundledData.sessions };
-        if (bundledData.schedule) schedule = { ...bundledData.schedule };
-        if (bundledData.weeklyPlan) weeklyPlan = { ...bundledData.weeklyPlan };
-      }
-    } catch {}
-
-    // 0b. Persistent cloud store layer (cross-device sync even if Supabase is down)
+    // 0. Persistent cloud store layer FIRST (authoritative cross-device sync)
     try {
       const cloudObj = await getCloudObject('training_sessions.json');
       if (cloudObj?.sessions && typeof cloudObj.sessions === 'object') {
-        Object.keys(cloudObj.sessions).forEach((dateStr) => {
-          sessions[dateStr] = {
-            ...(sessions[dateStr] || {}),
-            ...cloudObj.sessions[dateStr],
-          };
-        });
+        sessions = { ...cloudObj.sessions };
       }
       if (cloudObj?.schedule && typeof cloudObj.schedule === 'object') {
-        schedule = { ...schedule, ...cloudObj.schedule };
+        schedule = { ...cloudObj.schedule };
       }
       if (cloudObj?.weeklyPlan && typeof cloudObj.weeklyPlan === 'object') {
-        weeklyPlan = { ...weeklyPlan, ...cloudObj.weeklyPlan };
+        weeklyPlan = { ...cloudObj.weeklyPlan };
       }
     } catch {}
+
+    // 0b. Local bundled fallback only if cloud returned empty
+    if (Object.keys(sessions).length === 0) {
+      try {
+        if (fs.existsSync(BUNDLED_PATH)) {
+          const raw = fs.readFileSync(BUNDLED_PATH, 'utf-8');
+          const bundledData = JSON.parse(raw);
+          if (bundledData.sessions) sessions = { ...bundledData.sessions };
+          if (bundledData.schedule) schedule = { ...bundledData.schedule, ...schedule };
+          if (bundledData.weeklyPlan) weeklyPlan = { ...bundledData.weeklyPlan, ...weeklyPlan };
+        }
+      } catch {}
+    }
 
     // 1. Fetch from Supabase if configured (global cross-device persistence)
     if (isSupabaseConfigured && supabase) {

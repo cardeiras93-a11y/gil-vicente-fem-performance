@@ -1091,12 +1091,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
     e.preventDefault();
     setIsLoggingIn(true);
     setPinError('');
-    try {
-      await syncCredentialsFromCloud();
-    } catch {}
-    const storedPin = getAdminPin();
+
     const cleanInput = adminLoginPin.trim();
-    const activationCode = getClubActivationCode();
+    const localStoredPin = getAdminPin();
+    const localActivationCode = getClubActivationCode();
+
+    // Only wait for cloud PIN check if local PIN doesn't already match (max 3.5s so login never hangs)
+    if (!cleanInput || cleanInput !== localStoredPin.trim()) {
+      try {
+        await Promise.race([
+          syncCredentialsFromCloud(),
+          new Promise((resolve) => setTimeout(resolve, 3500)),
+        ]);
+      } catch {}
+    }
+
+    const storedPin = getAdminPin();
+    const activationCode = getClubActivationCode() || localActivationCode;
 
     if (cleanInput.toUpperCase() === activationCode.toUpperCase() || cleanInput.toUpperCase() === 'GVFC2026@') {
       setPinError('O Código de Ativação do clube não é válido para a Administração. Introduza o PIN de Administrador.');
@@ -1110,22 +1121,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
       cleanInput === storedPin.trim();
 
     if (isMatch) {
-      try {
-        await syncAllDataFromCloud();
-      } catch {}
-      loadAllData(selectedDate);
-      loadAllPins();
-      setLastSyncTime(new Date());
-      setIsAuthenticated(true);
       if (typeof window !== 'undefined') {
         localStorage.setItem('femperf_admin_auth', 'true');
       }
       setPinError('');
+      setIsAuthenticated(true);
+      setIsLoggingIn(false);
+      loadAllData(selectedDate);
+      loadAllPins();
+      // Sync full cloud data in background so login opens immediately without freezing
+      syncAllDataFromCloud()
+        .then(() => {
+          loadAllData(selectedDate);
+          loadAllPins();
+          setLastSyncTime(new Date());
+        })
+        .catch(() => {});
     } else {
       setPinError('Palavra-passe / PIN de Administrador incorreto. Tente novamente.');
       setAdminLoginPin('');
+      setIsLoggingIn(false);
     }
-    setIsLoggingIn(false);
   };
 
   const handleLogout = () => {

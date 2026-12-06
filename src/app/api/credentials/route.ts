@@ -135,31 +135,26 @@ export async function GET(request: Request) {
   if (authError) return authError;
 
   try {
-    const localResult = getStoredCredentialsFile();
-    let result: any = { ...localResult };
+    let result: any = null;
 
-    // 1. Read authoritative persistent cloud store (GitHub data_store/credentials.json)
+    // 1. Read authoritative persistent cloud store FIRST (GitHub data_store/credentials.json)
     try {
       const cloudCreds = await getCloudObject('credentials.json');
       if (cloudCreds && typeof cloudCreds === 'object' && Object.keys(cloudCreds).length > 0) {
         result = {
-          ...localResult,
+          activationCode: 'GVFC2026@',
+          adminPin: '2627',
+          physioPin: '1924',
           ...cloudCreds,
-          athletePins: { ...(localResult.athletePins || {}), ...(cloudCreds.athletePins || {}) },
-          athleteAvatars: { ...(localResult.athleteAvatars || {}), ...(cloudCreds.athleteAvatars || {}) },
-          finesEnabledDays: { ...(localResult.finesEnabledDays || {}), ...(cloudCreds.finesEnabledDays || {}) },
-          individualFineExemptions: { ...(localResult.individualFineExemptions || {}), ...(cloudCreds.individualFineExemptions || {}) },
-          editedProfiles: { ...(localResult.editedProfiles || {}), ...(cloudCreds.editedProfiles || {}) },
-          mobilityPlans: Array.isArray(cloudCreds.mobilityPlans) && cloudCreds.mobilityPlans.length > 0
-            ? cloudCreds.mobilityPlans
-            : localResult.mobilityPlans,
-          athletePlanAssignments: cloudCreds.athletePlanAssignments && typeof cloudCreds.athletePlanAssignments === 'object'
-            ? cloudCreds.athletePlanAssignments
-            : localResult.athletePlanAssignments,
+          athletePins: { ...KNOWN_BASELINE_ATHLETE_PINS, ...(cloudCreds.athletePins || {}) },
         };
       }
     } catch (cloudErr) {
       console.warn('Erro ao ler credentials.json do CloudStore:', cloudErr);
+    }
+
+    if (!result) {
+      result = { ...getStoredCredentialsFile() };
     }
 
     if (isSupabaseConfigured && supabase) {
