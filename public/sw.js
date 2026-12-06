@@ -1,22 +1,47 @@
-const CACHE_NAME = 'femperf-render-v1-20261125';
+const CACHE_NAME = 'femperf-pwa-v2-20261206';
 const ASSETS_TO_CACHE = [
-  '/manifest.json',
   '/favicon.ico',
   '/gil-vicente-crest.png',
+  '/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png',
+  '/icon-maskable-192.png',
+  '/icon-maskable-512.png',
 ];
 
-// Install event: skip waiting immediately and cache static icons safely
+const OFFLINE_HTML = `<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Gil Vicente FC • Sem Ligação</title>
+  <style>
+    body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#090d16;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:24px;box-sizing:border-box}
+    .card{max-width:360px;width:100%;background:#111827;border:1px solid rgba(239,68,68,.35);border-radius:20px;padding:24px;text-align:center}
+    h1{font-size:16px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+    p{font-size:13px;color:#94a3b8;line-height:1.5;margin:0 0 18px}
+    button{width:100%;padding:12px 16px;border:0;border-radius:12px;background:#dc2626;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Gil Vicente FC • Sem Ligação</h1>
+    <p>Não foi possível ligar ao servidor neste momento. Verifica a tua ligação à internet (Wi-Fi ou dados móveis) e tenta novamente.</p>
+    <button onclick="window.location.replace('/?refresh=' + Date.now())">Tentar Novamente</button>
+  </div>
+</body>
+</html>`;
+
+// Install: activate immediately and pre-cache only essential static icons
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await Promise.allSettled(
         ASSETS_TO_CACHE.map((url) =>
-          fetch(url, { cache: 'no-cache' })
+          fetch(url)
             .then((res) => {
-              if (res && res.status === 200) {
+              if (res && res.status === 200 && res.type === 'basic') {
                 return cache.put(url, res);
               }
             })
@@ -27,85 +52,124 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate event: purge ALL old caches and claim clients immediately
+// Activate: delete ALL old caches and claim clients immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : undefined))))
+      .then(() => self.clients.claim())
   );
 });
 
-// Allow client app to trigger instant update takeover
+// Allow client app to trigger instant update or cache purge
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING' || (event.data && event.data.type === 'SKIP_WAITING')) {
     self.skipWaiting();
   }
+  if (event.data === 'CLEAR_CACHES' || (event.data && event.data.type === 'CLEAR_CACHES')) {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+    );
+  }
 });
 
-// Fetch event: Never cache API requests, Network-First for HTML navigation
+// Fetch: strictly same-origin, never intercept APIs/manifest/SW/cross-origin iframes
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
 
-  // 1. ALL API routes MUST bypass SW cache completely so data across devices is 100% real-time
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(event.request, { cache: 'no-store' }).catch(() => {
-        return new Response(JSON.stringify({ error: 'Offline', offline: true }), {
-          status: 503,
-          headers: { 'Content-Type': 'application/json' },
-        });
-      })
-    );
+  let url;
+  try {
+    url = new URL(event.request.url);
+  } catch {
     return;
   }
 
-  // 2. Network-First for HTML navigation pages and Next.js assets
-  if (event.request.mode === 'navigate' || url.pathname.startsWith('/_next')) {
+  // 1. NEVER intercept cross-origin requests (SofaScore widgets, external CDNs, etc.)
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // 2. NEVER intercept API routes, Service Worker, Manifest, or Next.js data/HMR endpoints
+  // Letting the browser handle these natively prevents iOS Standalone wake-up stalls
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname === '/sw.js' ||
+    url.pathname === '/manifest.json' ||
+    url.pathname.startsWith('/_next/data/') ||
+    url.pathname.startsWith('/_next/webpack-hmr')
+  ) {
+    return;
+  }
+
+  // 3. HTML Page Navigations: Network-First (pure fetch without Request mutation for iOS WebKit safety)
+  if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request, { cache: 'no-cache' })
+      fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && url.pathname.startsWith('/_next/static')) {
-            const cacheCopy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cacheCopy));
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              // Cache the root shell for emergency offline fallback only
+              if (url.pathname === '/') {
+                cache.put('/', copy).catch(() => {});
+              }
+            });
           }
           return networkResponse;
         })
-        .catch(() => {
-          return caches.match(event.request).then((cached) => {
-            if (cached) return cached;
-            if (event.request.mode === 'navigate') {
-              return caches.match('/');
-            }
+        .catch(async () => {
+          const cachedExact = await caches.match(event.request);
+          if (cachedExact) return cachedExact;
+          const cachedRoot = await caches.match('/');
+          if (cachedRoot) return cachedRoot;
+          return new Response(OFFLINE_HTML, {
+            status: 200,
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
           });
         })
     );
     return;
   }
 
-  // 3. Stale-While-Revalidate for static assets (images, icons)
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
+  // 4. Next.js static chunks (content-hashed): Network-First with cache fallback
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const cacheCopy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cacheCopy));
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy).catch(() => {}));
           }
           return networkResponse;
         })
-        .catch(() => cachedResponse);
+        .catch(async () => {
+          const cached = await caches.match(event.request);
+          if (cached) return cached;
+          return new Response('', { status: 503, statusText: 'Offline' });
+        })
+    );
+    return;
+  }
 
-      return cachedResponse || fetchPromise;
-    })
-  );
+  // 5. Same-origin static assets (icons, SVGs, images): Stale-While-Revalidate
+  if (/\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.match(event.request).then((cachedResponse) => {
+        const networkFetch = fetch(event.request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+              const copy = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy).catch(() => {}));
+            }
+            return networkResponse;
+          })
+          .catch(() => cachedResponse || new Response('', { status: 503 }));
+
+        return cachedResponse || networkFetch;
+      })
+    );
+  }
 });
 
 // Handle incoming Web Push notifications on mobile devices (App closed or running in background)

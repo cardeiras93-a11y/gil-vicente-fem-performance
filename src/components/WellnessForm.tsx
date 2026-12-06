@@ -5,6 +5,7 @@ import { MuscleFatigueSelector } from './MuscleFatigueSelector';
 import { saveWellnessLocally, getWellnessLocally, isSubmissionPastDeadline } from '@/lib/storage';
 import { secureFetch } from '@/lib/authGuard';
 import { normalizeMenstrualCycleToPortuguese, translateTextToPortuguese } from '@/lib/translationUtils';
+import { getTodayLocalDateStr } from '@/lib/reminderUtils';
 import { HeartPulse, Moon, Sun, Smile, ShieldAlert, Zap, Stethoscope, Check, AlertCircle, ChevronDown, ChevronUp, Info, Lock, Clock, AlertTriangle, CheckCircle2, Sparkles, RefreshCw } from 'lucide-react';
 
 interface WellnessFormProps {
@@ -36,7 +37,7 @@ export const WellnessForm: React.FC<WellnessFormProps> = ({
   // State to toggle full scale legend visibility per item
   const [expandedLegend, setExpandedLegend] = useState<{ [key: string]: boolean }>({});
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getTodayLocalDateStr();
   const [existingToday, setExistingToday] = useState<WellnessEntry | null>(() => {
     const localEntries = getWellnessLocally(activeAthlete.id);
     return localEntries.find((e) => e.date === todayStr) || null;
@@ -126,7 +127,7 @@ export const WellnessForm: React.FC<WellnessFormProps> = ({
 
     setIsSubmitting(true);
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = getTodayLocalDateStr();
     const normalizedCycle = normalizeMenstrualCycleToPortuguese(menstrualCycle);
     const translatedReason = needsPhysio && physioReason.trim() ? translateTextToPortuguese(physioReason.trim()) : undefined;
 

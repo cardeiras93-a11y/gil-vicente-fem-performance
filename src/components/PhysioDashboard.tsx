@@ -21,6 +21,7 @@ import {
 } from '@/lib/storage';
 import { secureFetch } from '@/lib/authGuard';
 import { translateTextToPortuguese, normalizeMenstrualCycleToPortuguese } from '@/lib/translationUtils';
+import { getTodayLocalDateStr } from '@/lib/reminderUtils';
 import {
   Stethoscope, Shield, CheckCircle2, Clock, AlertTriangle, Search,
   Calendar, User, Droplets, HeartPulse, Dumbbell, Pencil, Trash2, X, Lock,
@@ -88,7 +89,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
   };
 
   const [selectedDate, setSelectedDateState] = useState<string>(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getTodayLocalDateStr();
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('femperf_physio_selected_date');
       if (saved && saved === today) {

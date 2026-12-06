@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Athlete } from '@/lib/types';
 import { getStoredActiveAthlete, setStoredActiveAthleteId, setAthleteSession, getAthleteSessionId, clearAthleteSession, isClubAccessGranted, syncAllDataFromCloud } from '@/lib/storage';
+import { getTodayLocalDateStr } from '@/lib/reminderUtils';
 import { initRealtimeCloudSync } from '@/lib/supabase';
 import { Header } from '@/components/Header';
 import { AthleteSelector } from '@/components/AthleteSelector';
@@ -17,13 +18,14 @@ import { ReminderBanner } from '@/components/ReminderBanner';
 import { AthleteComplementaryWorkCard } from '@/components/AthleteComplementaryWorkCard';
 import { AthleteMobilityPlanCard } from '@/components/AthleteMobilityPlanCard';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { PwaInstallFooterControl } from '@/components/PwaInstallHelper';
 import { LanguageProvider, useLanguage } from '@/context/LanguageContext';
 import { MatchDashboard } from '@/components/MatchDashboard';
 import { MatchMinutesDashboard } from '@/components/MatchMinutesDashboard';
 import { AthleteNutritionCard } from '@/components/AthleteNutritionCard';
 import { CompetitionHub } from '@/components/CompetitionHub';
 import { isGoalkeeper } from '@/lib/data';
-import { HeartPulse, Dumbbell, Droplet, Scale, User, Smartphone, Shield, Stethoscope, AlertTriangle, Trash2, CheckCircle2, AlertCircle, Zap, Clock, Apple, Trophy } from 'lucide-react';
+import { HeartPulse, Dumbbell, Droplet, Scale, User, Shield, Stethoscope, AlertTriangle, Trash2, CheckCircle2, AlertCircle, Zap, Clock, Apple, Trophy } from 'lucide-react';
 
 const VIEW_MODE_KEY = 'femperf_active_view_mode';
 
@@ -134,8 +136,12 @@ function MainAppContent() {
 
       setGlobalFeedback({ type: 'success', message: 'Cache limpa com sucesso! A recarregar a aplicação...' });
       setTimeout(() => {
-        window.location.reload();
-      }, 1000);
+        try {
+          window.location.replace(`${window.location.pathname}?refresh=${Date.now()}`);
+        } catch {
+          window.location.reload();
+        }
+      }, 700);
     } catch (e: any) {
       setGlobalFeedback({ type: 'error', message: `Erro ao limpar cache: ${e?.message || 'Falha desconhecida.'}` });
       setTimeout(() => setGlobalFeedback(null), 5000);
@@ -144,12 +150,26 @@ function MainAppContent() {
 
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [currentDayKey, setCurrentDayKey] = useState<string>(() => getTodayLocalDateStr());
+  const currentDayRef = useRef<string>(currentDayKey);
 
   useEffect(() => {
     setIsLoaded(true);
 
+    // Helper: detect calendar day rollover when a pinned iOS/Android PWA resumes on a new morning
+    const checkDayRolloverAndSync = (forceOnResume = false) => {
+      const todayNow = getTodayLocalDateStr();
+      if (todayNow !== currentDayRef.current) {
+        currentDayRef.current = todayNow;
+        setCurrentDayKey(todayNow);
+        syncAllDataFromCloud(true);
+        return;
+      }
+      syncAllDataFromCloud(forceOnResume);
+    };
+
     // 1. Initial complete cloud sync
-    syncAllDataFromCloud();
+    checkDayRolloverAndSync(false);
 
     // 2. Real-time Supabase push updates across devices
     const cleanupRealtime = initRealtimeCloudSync(() => {
@@ -159,21 +179,24 @@ function MainAppContent() {
     // 3. Fallback heartbeat poll (every 5 min while active to preserve monthly bandwidth & credits)
     const intervalId = setInterval(() => {
       if (typeof document !== 'undefined' && !document.hidden) {
-        syncAllDataFromCloud();
+        checkDayRolloverAndSync(false);
       }
     }, 300000);
 
-    // 4. Instant sync on tab focus, visibility change, or device wake/resume (pageshow)
+    // 4. Instant day-check & sync on tab focus, visibility change, or iOS/Android PWA wake/resume (pageshow)
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        syncAllDataFromCloud();
+        setIsOnline(navigator.onLine);
+        checkDayRolloverAndSync(false);
       }
     };
     const handleFocus = () => {
-      syncAllDataFromCloud();
+      setIsOnline(navigator.onLine);
+      checkDayRolloverAndSync(false);
     };
-    const handlePageShow = () => {
-      syncAllDataFromCloud();
+    const handlePageShow = (event: PageTransitionEvent) => {
+      setIsOnline(navigator.onLine);
+      checkDayRolloverAndSync(Boolean(event?.persisted));
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('focus', handleFocus);
@@ -264,7 +287,7 @@ function MainAppContent() {
 
   if (!isLoaded) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-dark-bg text-slate-400">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-dark-bg text-slate-400">
         <div className="flex flex-col items-center space-y-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-800 border-t-brand-lime" />
           <span className="text-xs font-semibold uppercase tracking-wider">A carregar FemPerf...</span>
@@ -278,7 +301,7 @@ function MainAppContent() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-dark-bg text-slate-100 selection:bg-brand-lime selection:text-slate-950">
+    <div className="flex min-h-[100dvh] flex-col bg-dark-bg text-slate-100 selection:bg-brand-lime selection:text-slate-950">
       {/* App Header */}
       <Header
         activeAthlete={activeAthlete}
@@ -384,6 +407,7 @@ function MainAppContent() {
           <div className="space-y-4">
             {/* Daily Questionnaire Reminder Banner */}
             <ReminderBanner
+              key={`rem-${activeAthlete.id}-${currentDayKey}`}
               activeAthlete={activeAthlete}
               onSelectTab={(tab) => setActiveTab(tab)}
             />
@@ -511,6 +535,7 @@ function MainAppContent() {
             <div className="mt-2 animate-fade-in">
               {activeTab === 'wellness' && (
                 <WellnessForm
+                  key={`wel-${activeAthlete.id}-${currentDayKey}`}
                   activeAthlete={activeAthlete}
                   onSubmitSuccess={() => {}}
                 />
@@ -518,13 +543,17 @@ function MainAppContent() {
 
               {activeTab === 'rpe' && (
                 <RPEForm
+                  key={`rpe-${activeAthlete.id}-${currentDayKey}`}
                   activeAthlete={activeAthlete}
                   onSubmitSuccess={() => setActiveTab('hydration')}
                 />
               )}
 
               {activeTab === 'hydration' && (
-                <HydrationDashboard activeAthlete={activeAthlete} />
+                <HydrationDashboard
+                  key={`hyd-${activeAthlete.id}-${currentDayKey}`}
+                  activeAthlete={activeAthlete}
+                />
               )}
 
               {!isAthleteGoalkeeper && activeTab === 'matchday' && (
@@ -564,7 +593,7 @@ function MainAppContent() {
 
       {/* Admin Dashboard Modal */}
       {isAdminOpen && (
-        <ErrorBoundary key="admin-modal" fallbackTitle="Painel de Administração • Gil Vicente FC" onReset={handleCloseAdmin}>
+        <ErrorBoundary key={`admin-modal-${currentDayKey}`} fallbackTitle="Painel de Administração • Gil Vicente FC" onReset={handleCloseAdmin}>
           <AdminDashboard
             isOpen={isAdminOpen}
             onClose={handleCloseAdmin}
@@ -578,7 +607,7 @@ function MainAppContent() {
 
       {/* Physiotherapist Dashboard Modal */}
       {isPhysioOpen && (
-        <ErrorBoundary key="physio-modal" fallbackTitle="Departamento Médico • Gil Vicente FC" onReset={handleClosePhysio}>
+        <ErrorBoundary key={`physio-modal-${currentDayKey}`} fallbackTitle="Departamento Médico • Gil Vicente FC" onReset={handleClosePhysio}>
           <PhysioDashboard
             isOpen={isPhysioOpen}
             onClose={handleClosePhysio}
@@ -597,12 +626,9 @@ function MainAppContent() {
       />
 
       {/* Footer PWA Hint */}
-      <footer className="border-t border-slate-800/80 bg-dark-bg/80 px-4 py-3 text-center text-[10px] text-slate-500">
-        <div className="mx-auto flex max-w-lg items-center justify-between">
-          <div className="flex items-center space-x-1.5">
-            <Smartphone className="h-3.5 w-3.5 text-brand-lime" />
-            <span>Adiciona ao Ecrã Principal do smartphone.</span>
-          </div>
+      <footer className="border-t border-slate-800/80 bg-dark-bg/80 px-4 py-3 pb-safe text-center text-[10px] text-slate-500">
+        <div className="mx-auto flex flex-wrap gap-2 max-w-lg items-center justify-between">
+          <PwaInstallFooterControl />
 
           <div className="flex items-center space-x-3">
             <button

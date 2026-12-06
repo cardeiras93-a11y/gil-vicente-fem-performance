@@ -82,8 +82,8 @@ export const AppAccessGate: React.FC<AppAccessGateProps> = ({ onAccessGranted })
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4 animate-fade-in">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-red-500/30 bg-dark-card p-6 shadow-2xl shadow-red-950/50 text-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/95 backdrop-blur-md p-4 pt-safe pb-safe animate-fade-in">
+      <div className="w-full max-w-md my-auto space-y-6 rounded-2xl border border-red-500/30 bg-dark-card p-6 shadow-2xl shadow-red-950/50 text-center">
         {/* Gil Vicente Crest & Shield Header */}
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-b from-red-950 to-dark-surface p-3 border border-red-500/40 shadow-lg shadow-red-900/40">
           <img
@@ -119,8 +119,10 @@ export const AppAccessGate: React.FC<AppAccessGateProps> = ({ onAccessGranted })
                 if (error) setError('');
               }}
               disabled={isVerifying}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="characters"
               className="w-full rounded-xl border border-slate-700 bg-dark-bg py-3.5 pl-10 pr-4 text-center text-sm font-black uppercase tracking-widest text-amber-400 placeholder-slate-500 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 shadow-inner disabled:opacity-60"
-              autoFocus
             />
           </div>
 

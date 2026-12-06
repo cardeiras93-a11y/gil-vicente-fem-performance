@@ -5,6 +5,15 @@ export const metadata: Metadata = {
   title: 'GIL VICENTE FC (FUTEBOL FEMININO)',
   description: 'Aplicação Oficial de Wellness, RPE e Pesagem - Gil Vicente FC Futebol Feminino',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
   robots: {
     index: false,
     follow: false,
@@ -18,6 +27,9 @@ export const metadata: Metadata = {
   },
   formatDetection: {
     telephone: false,
+  },
+  other: {
+    'mobile-web-app-capable': 'yes',
   },
 };
 
@@ -37,72 +49,119 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt" className="dark scroll-smooth">
-      <head>
-        <link rel="icon" href="/icon-192.png" sizes="192x192" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-      </head>
-      <body className="min-h-screen bg-dark-bg text-slate-100 antialiased selection:bg-brand-lime selection:text-slate-950 pb-safe">
+      <body className="min-h-[100dvh] bg-dark-bg text-slate-100 antialiased selection:bg-brand-lime selection:text-slate-950 pb-safe">
         {children}
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              var CURRENT_BUILD = '20261125_render_v1_live';
-              try {
-                if (localStorage.getItem('femperf_build') !== CURRENT_BUILD) {
-                  localStorage.setItem('femperf_build', CURRENT_BUILD);
-                  if ('caches' in window) {
-                    caches.keys().then(function(names) {
-                      names.forEach(function(n) { caches.delete(n); });
-                    });
+              (function() {
+                var CURRENT_BUILD = '20261206_pwa_ios_android_v2';
+
+                // Clean up temporary ?refresh= cache-buster query param so URL stays clean
+                try {
+                  if (window.location.search && window.location.search.indexOf('refresh=') !== -1) {
+                    var cleanUrl = new URL(window.location.href);
+                    cleanUrl.searchParams.delete('refresh');
+                    window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
                   }
-                }
-              } catch (e) {}
+                } catch (e) {}
 
-              if ('serviceWorker' in navigator) {
-                var refreshing = false;
+                // Purge stale caches automatically when a new PWA build is deployed
+                try {
+                  if (localStorage.getItem('femperf_build') !== CURRENT_BUILD) {
+                    localStorage.setItem('femperf_build', CURRENT_BUILD);
+                    if ('caches' in window) {
+                      caches.keys().then(function(names) {
+                        names.forEach(function(n) { caches.delete(n); });
+                      });
+                    }
+                  }
+                } catch (e) {}
 
-                // Automatically reload page when new ServiceWorker activates
-                navigator.serviceWorker.addEventListener('controllerchange', function() {
-                  if (!refreshing) {
-                    refreshing = true;
+                // Auto-recover from stale ChunkLoadError after a new deploy in pinned iOS/Android PWAs
+                function triggerSafeChunkRecovery() {
+                  try {
+                    var lastReload = Number(sessionStorage.getItem('femperf_chunk_recovery_ts') || '0');
+                    var now = Date.now();
+                    if (now - lastReload < 30000) return; // Prevent reload loops
+                    sessionStorage.setItem('femperf_chunk_recovery_ts', String(now));
+                    var cleanup = ('caches' in window)
+                      ? caches.keys().then(function(names) { return Promise.all(names.map(function(n) { return caches.delete(n); })); })
+                      : Promise.resolve();
+                    cleanup.finally(function() {
+                      window.location.replace(window.location.pathname + '?refresh=' + now);
+                    });
+                  } catch (e) {
                     window.location.reload();
                   }
-                });
+                }
 
-                window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js').then(function(reg) {
-                    // Check for updates on initial load
-                    reg.update().catch(function() {});
+                window.addEventListener('error', function(ev) {
+                  var msg = (ev && ev.message) ? String(ev.message) : '';
+                  var target = ev && ev.target;
+                  var isScriptLoadErr = target && target.tagName === 'SCRIPT' && target.src && target.src.indexOf('/_next/static/') !== -1;
+                  if (isScriptLoadErr || msg.indexOf('ChunkLoadError') !== -1 || msg.indexOf('Loading chunk') !== -1) {
+                    triggerSafeChunkRecovery();
+                  }
+                }, true);
 
-                    reg.addEventListener('updatefound', function() {
-                      var newWorker = reg.installing;
-                      if (newWorker) {
-                        newWorker.addEventListener('statechange', function() {
-                          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            // Tell new worker to skip waiting and activate immediately
-                            newWorker.postMessage('SKIP_WAITING');
-                          }
-                        });
-                      }
-                    });
-                  }).catch(function(err) {
-                    console.warn('Erro no registo do ServiceWorker:', err);
-                  });
-                });
-
-                // Check for updates every time app gains focus / visibility
-                document.addEventListener('visibilitychange', function() {
-                  if (document.visibilityState === 'visible' && navigator.serviceWorker.controller) {
-                    navigator.serviceWorker.ready.then(function(reg) {
-                      reg.update().catch(function() {});
-                    });
+                window.addEventListener('unhandledrejection', function(ev) {
+                  var reason = ev && ev.reason;
+                  var msg = reason ? String(reason.message || reason) : '';
+                  if (msg.indexOf('ChunkLoadError') !== -1 || msg.indexOf('Loading chunk') !== -1) {
+                    triggerSafeChunkRecovery();
                   }
                 });
-              }
+
+                // Service Worker lifecycle: update silently, only reload when replacing an existing SW controller
+                if ('serviceWorker' in navigator) {
+                  var hadController = Boolean(navigator.serviceWorker.controller);
+                  var refreshing = false;
+
+                  navigator.serviceWorker.addEventListener('controllerchange', function() {
+                    if (!hadController) {
+                      hadController = true;
+                      return; // Do NOT force-reload on first-time SW install
+                    }
+                    if (!refreshing) {
+                      refreshing = true;
+                      window.location.replace(window.location.pathname + '?refresh=' + Date.now());
+                    }
+                  });
+
+                  window.addEventListener('load', function() {
+                    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function(reg) {
+                      reg.update().catch(function() {});
+
+                      if (reg.waiting && navigator.serviceWorker.controller) {
+                        reg.waiting.postMessage('SKIP_WAITING');
+                      }
+
+                      reg.addEventListener('updatefound', function() {
+                        var newWorker = reg.installing;
+                        if (newWorker) {
+                          newWorker.addEventListener('statechange', function() {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                              newWorker.postMessage('SKIP_WAITING');
+                            }
+                          });
+                        }
+                      });
+                    }).catch(function(err) {
+                      console.warn('Erro no registo do ServiceWorker:', err);
+                    });
+                  });
+
+                  // Check for SW updates whenever a pinned PWA resumes from background
+                  document.addEventListener('visibilitychange', function() {
+                    if (document.visibilityState === 'visible') {
+                      navigator.serviceWorker.getRegistration().then(function(reg) {
+                        if (reg) reg.update().catch(function() {});
+                      }).catch(function() {});
+                    }
+                  });
+                }
+              })();
             `,
           }}
         />
