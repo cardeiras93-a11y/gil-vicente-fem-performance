@@ -8625,7 +8625,7 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD-1",
-      "updatedAt": 1796558397575,
+      "updatedAt": 1796558397192,
       "gymStartTime": "10:45",
       "gymEndTime": "11:30",
       "gymDurationMin": 45,
@@ -8637,8 +8637,7 @@
       "complementaryWork": {
         "cardioSubmax": true,
         "core": true,
-        "mobility": true,
-        "foamRoller": true
+        "mobility": true
       },
       "athleteStatuses": {
         "ath-1": {
