@@ -3,14 +3,14 @@
   "schedule": {},
   "weeklyPlan": {
     "2026-11-30": {
-      "title": "MICROCI",
+      "title": "MIC",
       "notes": "",
-      "updatedAt": 1796558276711
+      "updatedAt": 1796558275776
     },
     "__current__": {
-      "title": "MICROCI",
+      "title": "MIC",
       "notes": "",
-      "updatedAt": 1796558276711
+      "updatedAt": 1796558275776
     }
   }
 }
