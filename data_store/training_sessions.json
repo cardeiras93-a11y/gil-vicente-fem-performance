@@ -8464,7 +8464,7 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD-2",
-      "updatedAt": 1796558388710,
+      "updatedAt": 1796558393324,
       "gymStartTime": "10:45",
       "gymEndTime": "11:30",
       "gymDurationMin": 45,
@@ -8476,7 +8476,12 @@
       "complementaryWork": {
         "upperBody": true,
         "core": true,
-        "mobility": true
+        "mobility": true,
+        "foamRoller": true,
+        "injuryPrevention": true,
+        "iceBath": true,
+        "sauna": true,
+        "cardioSubmax": true
       },
       "athleteStatuses": {
         "ath-1": {
@@ -8620,7 +8625,7 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD-1",
-      "updatedAt": 1796554966393,
+      "updatedAt": 1796558398729,
       "gymStartTime": "10:45",
       "gymEndTime": "11:30",
       "gymDurationMin": 45,
@@ -8629,7 +8634,13 @@
       "tempDelta": 5,
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
-      "complementaryWork": {},
+      "complementaryWork": {
+        "cardioSubmax": true,
+        "core": true,
+        "mobility": true,
+        "foamRoller": true,
+        "injuryPrevention": true
+      },
       "athleteStatuses": {
         "ath-1": {
           "athleteId": "ath-1",
