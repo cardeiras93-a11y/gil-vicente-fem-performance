@@ -1066,10 +1066,9 @@ export function normalizeDayFineConfig(
 
   const isActivity = dayType === 'training' || dayType === 'match';
 
-  // Opção B: Nos treinos até 24/11/2026 (inclusive), a rotina de balança diária não esteve em vigor na app,
-  // ficando isenta de multa de peso (hydration: false).
-  // A partir de 25/11/2026, a pesagem pré/pós treino é obrigatória e dá multa em dias de treino e jogo.
-  const isPastWithoutWeighIn = dateStr ? dateStr <= '2026-11-24' : false;
+  // Nos meses anteriores a novembro (até 31/10/2026), não havia rotina de pesagem na app (isento).
+  // A partir de 01/11/2026 (novembro, dezembro e seguintes), a pesagem é obrigatória e contabiliza multa em dias de treino e jogo.
+  const isPastWithoutWeighIn = dateStr ? dateStr <= '2026-10-31' : false;
   const defaultHydration = isPastWithoutWeighIn ? false : (typeof rawVal === 'boolean' ? rawVal : isActivity);
 
   if (typeof rawVal === 'boolean') {
