@@ -1055,20 +1055,20 @@ export function normalizeDayFineConfig(
   dayType?: CalendarDayType,
   dateStr?: string
 ): DayFineConfig {
+  // Até 30/11/2026 (Setembro, Outubro e todo o mês de Novembro): isento de multa de pesagem (hydration: false).
+  // A partir de 01/12/2026 (Dezembro e seguintes): a pesagem é obrigatória e contabiliza multa em dias de treino e jogo.
+  const isPastWithoutWeighIn = dateStr ? dateStr <= '2026-11-30' : false;
+
   if (rawVal && typeof rawVal === 'object') {
     return {
       wellness: rawVal.wellness ?? true,
       rpe: rawVal.rpe ?? true,
       rpeGym: rawVal.rpeGym ?? rawVal.rpe ?? true,
-      hydration: rawVal.hydration ?? true,
+      hydration: isPastWithoutWeighIn ? false : (rawVal.hydration ?? true),
     };
   }
 
   const isActivity = dayType === 'training' || dayType === 'match';
-
-  // Nos meses anteriores a novembro (até 31/10/2026), não havia rotina de pesagem na app (isento).
-  // A partir de 01/11/2026 (novembro, dezembro e seguintes), a pesagem é obrigatória e contabiliza multa em dias de treino e jogo.
-  const isPastWithoutWeighIn = dateStr ? dateStr <= '2026-10-31' : false;
   const defaultHydration = isPastWithoutWeighIn ? false : (typeof rawVal === 'boolean' ? rawVal : isActivity);
 
   if (typeof rawVal === 'boolean') {
