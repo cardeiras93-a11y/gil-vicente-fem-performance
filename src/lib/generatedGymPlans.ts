@@ -2270,6 +2270,168 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
     ]
   },
   {
+    id: "competitivo_ginasio_potencia_v4",
+    titlePt: "Plano de Treino \u2014 Competitivo (Vers\u00e3o 4)",
+    titleEn: "Competitive Training Plan \u2014 Version 4",
+    categoryPt: "Gin\u00e1sio \u2022 Competitivo & Pot\u00eancia (Vers\u00e3o 4)",
+    categoryEn: "Gym \u2022 Competitive & Power (Version 4)",
+    group: "inferiores",
+    groupBadgePt: "\u26a1 Competitivo V4 \u2022 Pot\u00eancia, Abdutores, Copenhagen & N\u00f3rdico",
+    groupBadgeEn: "\u26a1 Competitive V4 \u2022 Power, Abductors, Copenhagen & Nordic",
+    seasonLinePt: "GIL VICENTE FUTEBOL CLUBE \u2022 \u00c9POCA 2026/2027 \u2022 CAMPEONATO NACIONAL II DIVIS\u00c3O FEMININA",
+    seasonLineEn: "GIL VICENTE FOOTBALL CLUB \u2022 2026/2027 SEASON \u2022 WOMEN'S NATIONAL II DIVISION",
+    targetPosition: "all",
+    durationMinutes: 41,
+    durationTextPt: "41 MIN",
+    durationTextEn: "41 MIN",
+    warmupPt: "2 S\u00e9ries: 20\" Jumping Jacks + 20\" Lunge Alternado + 20\" Squat (Diferentes Profundidades)",
+    warmupEn: "2 Sets: 20\" Jumping Jacks + 20\" Alternating Lunges + 20\" Squats (Different Depths)",
+    finisherPt: "10 Flex\u00f5es de Bra\u00e7os no t\u00e9rmino do treino (Push-Ups)",
+    finisherEn: "10 Push-Ups upon completing workout",
+    blocks: [
+      {
+        id: "competitivo_ginasio_potencia_v4_block_01",
+        number: "01",
+        titlePt: "Agachamento & Pot\u00eancia Rotacional",
+        titleEn: "Squat & Rotational Power",
+        durationMinutes: 10,
+        durationTextPt: "10 MIN",
+        durationTextEn: "10 MIN",
+        exercises: [
+          {
+            id: "competitivo_ginasio_potencia_v4_b01_ex1",
+            namePt: "1.1 Squat c/ Passo em Frente & Rota\u00e7\u00e3o (Banda)",
+            nameEn: "1.1 Squat to Forward Step & Rotation (Band)",
+            seriesRepsPt: "2x 6-8 reps / lado",
+            seriesRepsEn: "2x 6-8 reps / side",
+            restPt: "60s entre s\u00e9ries",
+            restEn: "60s between sets",
+            descriptionPt: "P\u00e9s \u00e0 largura dos ombros com banda el\u00e1stica ancorada. Flete em agachamento profundo, d\u00e1 um passo firme em frente mantendo a tens\u00e3o el\u00e1stica e rota\u00e7\u00e3o controlada do tronco, e regressa de forma est\u00e1vel com o core ativado.",
+            descriptionEn: "Shoulder-width stance with anchored elastic band. Squat deep, step firmly forward maintaining elastic tension and controlled trunk rotation, returning under control with active core.",
+            imageSrc: "/exercises/squat_band_trunk_rotation_pro.svg"
+          },
+          {
+            id: "competitivo_ginasio_potencia_v4_b01_ex2",
+            namePt: "1.2 Landmine Squat c/ Press de Ombros",
+            nameEn: "1.2 Landmine Squat to Overhead Press",
+            seriesRepsPt: "2x 8-10 reps",
+            seriesRepsEn: "2x 8-10 reps",
+            restPt: "60s entre s\u00e9ries",
+            restEn: "60s between sets",
+            descriptionPt: "P\u00e9s \u00e0 largura dos ombros segurando a ponta da barra ao peito com ambas as m\u00e3os. Agacha com controlo e sobe de forma explosiva transferindo a for\u00e7a das pernas para um press diagonal de ombros no topo com bloqueio terminal.",
+            descriptionEn: "Shoulder-width stance holding barbell sleeve at chest with both hands. Squat under control and drive up explosively, transferring leg drive into a diagonal overhead press at lockout.",
+            imageSrc: "/exercises/landmine_squat_to_press_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "competitivo_ginasio_potencia_v4_block_02",
+        number: "02",
+        titlePt: "Domin\u00e2ncia de Anca & Subida Unipodal",
+        titleEn: "Hip Dominance & Single-Leg Step Up",
+        durationMinutes: 11,
+        durationTextPt: "11 MIN",
+        durationTextEn: "11 MIN",
+        exercises: [
+          {
+            id: "competitivo_ginasio_potencia_v4_b02_ex1",
+            namePt: "2.1 Eleva\u00e7\u00e3o P\u00e9lvica com Barra (Hip Thrust)",
+            nameEn: "2.1 Barbell Hip Thrust",
+            seriesRepsPt: "2x 8-10 reps",
+            seriesRepsEn: "2x 8-10 reps",
+            restPt: "75s entre s\u00e9ries",
+            restEn: "75s between sets",
+            descriptionPt: "Omoplatas apoiadas no banco, barra na anca com prote\u00e7\u00e3o. Eleva a bacia pela for\u00e7a dos calcanhares at\u00e9 \u00e0 extens\u00e3o neutra completa, pausa 2s de contra\u00e7\u00e3o m\u00e1xima no topo e descida lenta e controlada.",
+            descriptionEn: "Upper back on bench, padded barbell on hips. Drive through heels to full neutral hip extension, hold 2s peak contraction at the top, controlled eccentric lower.",
+            imageSrc: "/exercises/gym_hip_thrust_barbell_pro.svg"
+          },
+          {
+            id: "competitivo_ginasio_potencia_v4_b02_ex2",
+            namePt: "2.2 Step Up c/ Rota\u00e7\u00e3o de Medball",
+            nameEn: "2.2 Step Up w/ Medball Rotation",
+            seriesRepsPt: "2x 6-8 reps / lado",
+            seriesRepsEn: "2x 6-8 reps / side",
+            restPt: "60s cada perna",
+            restEn: "60s each leg",
+            descriptionPt: "P\u00e9 de ataque firme na caixa com a medicine ball segura ao peito. Sobe em extens\u00e3o potente e explosiva de anca e joelho, rodando suavemente o tronco para o lado do apoio com total estabilidade p\u00e9lvica.",
+            descriptionEn: "Plant lead foot on box holding medball at chest. Drive up to explosive hip extension rotating torso smoothly toward the lead leg with complete pelvic stability.",
+            imageSrc: "/exercises/step_up_medball_rotation_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "competitivo_ginasio_potencia_v4_block_03",
+        number: "03",
+        titlePt: "For\u00e7a Abdutora & Adutora (Banda & Copenhagen)",
+        titleEn: "Abductor & Adductor Strength (Band & Copenhagen)",
+        durationMinutes: 10,
+        durationTextPt: "10 MIN",
+        durationTextEn: "10 MIN",
+        exercises: [
+          {
+            id: "competitivo_ginasio_potencia_v4_b03_ex1",
+            namePt: "3.1 Abdutores com Banda (Abdu\u00e7\u00e3o de Anca Unipodal)",
+            nameEn: "3.1 Standing Banded Hip Abduction",
+            seriesRepsPt: "2x 10-12 reps / lado",
+            seriesRepsEn: "2x 10-12 reps / side",
+            restPt: "45s entre s\u00e9ries",
+            restEn: "45s between sets",
+            descriptionPt: "De p\u00e9 em apoio unipodal firme com banda el\u00e1stica/mini-band nos tornozelos e tronco ereto. Afasta a perna ativa lateralmente contra a tens\u00e3o da banda sem inclinar a bacia nem rodar o p\u00e9, ativando o gl\u00fateo m\u00e9dio e estabilizadores laterais com retorno controlado.",
+            descriptionEn: "Standing tall in stable single-leg stance with elastic band/miniband around ankles. Abduct working leg laterally against band resistance without tilting pelvis or rotating foot, firing gluteus medius and lateral hip stabilizers with controlled return.",
+            imageSrc: "/exercises/standing_leg_abduction_band_pro.svg"
+          },
+          {
+            id: "competitivo_ginasio_potencia_v4_b03_ex2",
+            namePt: "3.2 Copenhagen Plank (Adutores em Banco)",
+            nameEn: "3.2 Copenhagen Adductor Plank (Bench)",
+            seriesRepsPt: "2x 15-20s / lado",
+            seriesRepsEn: "2x 15-20s / side",
+            restPt: "45s entre s\u00e9ries",
+            restEn: "45s between sets",
+            descriptionPt: "Em prancha lateral sobre o antebra\u00e7o com a perna superior apoiada no banco (joelho ou tornozelo consoante o n\u00edvel). Eleva a bacia mantendo corpo 100% alinhado e sustenta a perna inferior elevada em adu\u00e7\u00e3o ativa, fortalecendo adutores e estabilidade p\u00e9lvica.",
+            descriptionEn: "Side plank on forearm with top leg supported on bench (knee or ankle depending on level). Lift hips into a straight line and hold bottom leg elevated in active adduction, strengthening groin/adductors and pelvic stability.",
+            imageSrc: "/exercises/copenhagen_plank_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "competitivo_ginasio_potencia_v4_block_04",
+        number: "04",
+        titlePt: "Cadeia Posterior Exc\u00eantrica & Pot\u00eancia de Tronco",
+        titleEn: "Eccentric Posterior Chain & Torso Power",
+        durationMinutes: 10,
+        durationTextPt: "10 MIN",
+        durationTextEn: "10 MIN",
+        exercises: [
+          {
+            id: "competitivo_ginasio_potencia_v4_b04_ex1",
+            namePt: "4.1 N\u00f3rdico (Nordic Hamstring Curl)",
+            nameEn: "4.1 Nordic Hamstring Curl",
+            seriesRepsPt: "2x 5-6 reps (descida 3-4s)",
+            seriesRepsEn: "2x 5-6 reps (3-4s lower)",
+            restPt: "75s entre s\u00e9ries",
+            restEn: "75s between sets",
+            descriptionPt: "De joelhos sobre colch\u00e3o com os tornozelos firmemente fixos (por colega ou suporte; opcionalmente assistido por banda). Mant\u00e9m anca estendida e tronco r\u00edgido em bloco, travando a descida exc\u00eantrica para a frente o mais lentamente poss\u00edvel (3-4s) com m\u00e1xima ativa\u00e7\u00e3o dos isquiotibiais.",
+            descriptionEn: "Kneeling on pad with ankles firmly anchored (by partner or strap; optionally band-assisted). Keep hips extended and torso rigid as one unit, resisting gravity as slowly as possible on the forward eccentric descent (3-4s) with maximal hamstring tension.",
+            imageSrc: "/exercises/assisted_nordic_curl_band_pro.svg"
+          },
+          {
+            id: "competitivo_ginasio_potencia_v4_b04_ex2",
+            namePt: "4.2 Passe / Lan\u00e7amento de Peito no Solo com Medicine Ball",
+            nameEn: "4.2 Supine Medicine Ball Chest Pass",
+            seriesRepsPt: "2x 6-8 lan\u00e7amentos explosivos",
+            seriesRepsEn: "2x 6-8 explosive throws",
+            restPt: "60s entre s\u00e9ries",
+            restEn: "60s between sets",
+            descriptionPt: "Deitada de costas no solo com joelhos fletidos e p\u00e9s apoiados. Segura a medicine ball ao peito com as duas m\u00e3os. Projeta a bola verticalmente com m\u00e1xima acelera\u00e7\u00e3o e explos\u00e3o de bra\u00e7os e peitoral, controlando a rece\u00e7\u00e3o com o core ativo.",
+            descriptionEn: "Lying on back on mat with knees bent and feet flat. Hold medicine ball with both hands at chest level. Explosively launch ball vertically into air with maximum velocity from chest and arms, controlling catch with active core.",
+            imageSrc: "/exercises/supine_medball_chest_pass_pro.svg"
+          },
+        ]
+      },
+    ]
+  },
+  {
     id: "competitivo_ginasio_maquinas",
     titlePt: "Plano de Treino \u2014 Competitivo (M\u00e1quinas de Gin\u00e1sio)",
     titleEn: "Competitive Training Plan \u2014 Gym Machines",

@@ -563,7 +563,7 @@ export async function syncCredentialsFromCloud(): Promise<boolean> {
 
       // 12. Mobility Plans: Cloud sync (single active key only, prevents Safari quota bloat)
       if (data.data.mobilityPlans && Array.isArray(data.data.mobilityPlans) && data.data.mobilityPlans.length > 0) {
-        safeSetLocalStorage('femperf_mobility_plans_v10', JSON.stringify(data.data.mobilityPlans));
+        safeSetLocalStorage('femperf_mobility_plans_v11', JSON.stringify(data.data.mobilityPlans));
       }
 
       // 13. Athlete Plan Assignments: Timestamp-aware merge so recent local assignments are NEVER overwritten by stale cloud reads

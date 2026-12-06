@@ -2,7 +2,7 @@ import { MobilityPlan, AthletePlanAssignment, Athlete } from './types';
 import { secureFetch } from './authGuard';
 import { isGoalkeeper } from './data';
 
-export const MOBILITY_PLANS_KEY = 'femperf_mobility_plans_v10';
+export const MOBILITY_PLANS_KEY = 'femperf_mobility_plans_v11';
 export const ATHLETE_PLAN_ASSIGNMENTS_KEY = 'femperf_athlete_plan_assignments_v10';
 export const MOBILITY_DAILY_COMPLETIONS_KEY = 'femperf_mobility_daily_completions_v3';
 
@@ -234,6 +234,7 @@ export const PLAN_HTML_MAP: Record<string, string> = {
   'competitivo_ginasio_potencia': '/planos/plano_competitivo_forca_ginasio.html',
   'competitivo_ginasio_potencia_v2': '/planos/plano_competitivo_forca_ginasio_v2.html',
   'competitivo_ginasio_potencia_v3': '/planos/plano_competitivo_forca_ginasio_v3.html',
+  'competitivo_ginasio_potencia_v4': '/planos/plano_competitivo_forca_ginasio_v4.html',
   'competitivo_ginasio_maquinas': '/planos/plano_competitivo_forca_ginasio_maquinas.html',
   'membros_superiores_pre_competitivo': '/planos/plano_superiores_forca_pre_competitivo.html',
   'forca_posterior_ginasio_controlo': '/planos/plano_forca_posterior_ginasio_sobrecarga.html',
@@ -302,6 +303,7 @@ export function cleanupLegacyMobilityStorage(): void {
       'femperf_mobility_plans_v7',
       'femperf_mobility_plans_v8',
       'femperf_mobility_plans_v9',
+      'femperf_mobility_plans_v10',
       'femperf_athlete_plan_assignments_v1',
       'femperf_athlete_plan_assignments_v3',
       'femperf_athlete_plan_assignments_v4',
