@@ -7825,15 +7825,32 @@
       },
       "updatedAt": 1794817867421
     },
-    "2026-12-12": {
-      "date": "2026-12-12",
+    "2026-12-07": {
+      "date": "2026-12-07",
       "durationMin": 90,
       "startTime": "09:00",
       "endTime": "10:30",
-      "dayType": "match",
-      "matchDayOffset": "MD",
-      "updatedAt": 1796554941846,
-      "matchCategory": "championship"
+      "dayType": "training",
+      "matchDayOffset": "MD+2",
+      "updatedAt": 1796554935354
+    },
+    "2026-12-09": {
+      "date": "2026-12-09",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+2",
+      "updatedAt": 1796554938241
+    },
+    "2026-12-11": {
+      "date": "2026-12-11",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+2",
+      "updatedAt": 1796554941180
     }
   },
   "schedule": {
@@ -7914,7 +7931,9 @@
     "2026-11-08": "rest",
     "2026-11-22": "rest",
     "2026-11-30": "rest",
-    "2026-12-12": "match"
+    "2026-12-07": "training",
+    "2026-12-09": "training",
+    "2026-12-11": "training"
   },
   "weeklyPlan": {}
 }
