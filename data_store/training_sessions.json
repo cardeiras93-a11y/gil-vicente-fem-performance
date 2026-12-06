@@ -7882,8 +7882,7 @@
       "focusNotes": "",
       "complementaryWork": {
         "upperBody": true,
-        "core": true,
-        "mobility": true
+        "core": true
       },
       "athleteStatuses": {
         "ath-1": {
@@ -8019,7 +8018,7 @@
           "notes": ""
         }
       },
-      "updatedAt": 1796558356248
+      "updatedAt": 1796558351745
     },
     "2026-11-30": {
       "date": "2026-11-30",
