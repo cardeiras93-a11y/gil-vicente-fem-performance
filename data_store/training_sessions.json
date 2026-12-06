@@ -7979,6 +7979,15 @@
       "complementaryWork": {},
       "athleteStatuses": {},
       "updatedAt": 1796059268922
+    },
+    "2026-12-08": {
+      "date": "2026-12-08",
+      "durationMin": 90,
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "dayType": "training",
+      "matchDayOffset": "MD+2",
+      "updatedAt": 1796554936927
     }
   },
   "schedule": {
@@ -8063,7 +8072,6 @@
     "2026-12-02": "training",
     "2026-12-03": "training",
     "2026-12-04": "match",
-    "2026-12-07": "training",
     "2026-12-08": "training"
   },
   "weeklyPlan": {}
