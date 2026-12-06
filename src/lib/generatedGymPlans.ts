@@ -3889,4 +3889,328 @@ export const ALL_NINE_PLANS: MobilityPlan[] = [
       },
     ]
   },
+  {
+    id: "ativacao_terca_acc_dec",
+    titlePt: "Ativa\u00e7\u00e3o Pr\u00e9-Treino: TER\u00c7A \u2014 Alto Volume ACC & DEC (14 MIN)",
+    titleEn: "Pre-Training Activation: TUESDAY \u2014 High Volume ACC & DEC (14 MIN)",
+    categoryPt: "Pr\u00e9-Treino Coletivo (Campo \u2022 08:15\u201308:45) \u2022 Travagem, Cortes & For\u00e7a Horizontal",
+    categoryEn: "Team Pre-Training (Outfield \u2022 08:15\u201308:45) \u2022 Braking, COD & Horizontal Force",
+    group: "inferiores",
+    groupBadgePt: "\ud83d\udd34 Ter\u00e7a-Feira \u2022 Ativa\u00e7\u00e3o Pr\u00e9-Treino ACC & DEC",
+    groupBadgeEn: "\ud83d\udd34 Tuesday \u2022 Pre-Training Activation ACC & DEC",
+    seasonLinePt: "GIL VICENTE FUTEBOL CLUBE \u2022 \u00c9POCA 2026/2027 \u2022 DEPARTAMENTO DE PERFORMANCE & SA\u00daDE",
+    seasonLineEn: "GIL VICENTE FOOTBALL CLUB \u2022 2026/2027 SEASON \u2022 PERFORMANCE & HEALTH DEPARTMENT",
+    targetPosition: "all",
+    durationMinutes: 14,
+    durationTextPt: "14 MIN",
+    durationTextEn: "14 MIN",
+    warmupPt: "ROTA\u00c7\u00c3O 2 GRUPOS: Grupo B 08:15\u201308:27 | Grupo A 08:27\u201308:39 (4 esta\u00e7\u00f5es x 2 rondas: 50s ON / 25s troca) | TODAS JUNTAS 08:39\u201308:41 (Fecho Explosivo). REGRA: Ativar sem fadigar (PSE \u2264 4/10). GRs (Carol & Payton) fazem rotina GR.",
+    warmupEn: "2-GROUP ROTATION: Group B 08:15\u201308:27 | Group A 08:27\u201308:39 (4 stations x 2 rounds: 50s ON / 25s switch) | ALL TOGETHER 08:39\u201308:41 (Explosive Finisher). RULE: Prime without fatigue (RPE \u2264 4/10). GKs follow GK routine.",
+    finisherPt: "TRANSFER\u00caNCIA RELVADO (08:45\u201308:50): 3\u20134 sa\u00eddas inclinadas curtas de 5\u20138m (70% \u2192 90%) + travagens progressivas (2 apoios \u2192 1 apoio) + 2 cortes controlados a 45\u00b0 antes do exerc\u00edcio principal.",
+    finisherEn: "PITCH TRANSFER (08:45\u201308:50): 3\u20134 short 5\u20138m falling starts (70% \u2192 90%) + progressive braking (bilateral \u2192 unilateral) + 2 controlled 45\u00b0 cuts before main drill.",
+    blocks: [
+      {
+        id: "ativacao_terca_acc_dec_block_01",
+        number: "01",
+        titlePt: "Esta\u00e7\u00e3o 1: Travagem Exc\u00eantrica & Quadric\u00edpete (Joelho)",
+        titleEn: "Station 1: Eccentric Braking & Quads (Knee Protection)",
+        durationMinutes: 3,
+        durationTextPt: "3 MIN",
+        durationTextEn: "3 MIN",
+        exercises: [
+          {
+            id: "ativacao_terca_acc_dec_b01_ex1",
+            namePt: "1.1 Spanish Squat Isom\u00e9trico c/ Banda R\u00edgida (45\u00b0\u201350\u00b0)",
+            nameEn: "1.1 Isometric Spanish Squat w/ Rigid Strap (45\u00b0\u201350\u00b0)",
+            seriesRepsPt: "2x 25-30s isometria",
+            seriesRepsEn: "2x 25-30s isometric",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Banda r\u00edgida ancorada atr\u00e1s das t\u00edbias superiores. Agacha a 45\u00b0\u201350\u00b0 com tronco perfeitamente vertical e joelhos alinhados com o 2\u00ba dedo do p\u00e9. Gera analgesia rotuliana imediata e recruta o quadric\u00edpete para suportar elevado volume de desacelera\u00e7\u00f5es.",
+            descriptionEn: "Rigid band anchored behind upper shins. Squat to 45\u00b0\u201350\u00b0 with upright torso and knees tracking over 2nd toes. Delivers immediate patellar tendon analgesia and primes quads for high deceleration volume.",
+            imageSrc: "/exercises/spanish_squat_isometric_pro.svg"
+          },
+          {
+            id: "ativacao_terca_acc_dec_b01_ex2",
+            namePt: "1.2 Wall-Sit Isom\u00e9trico c/ Aperto de Bola (Alternativa Parede)",
+            nameEn: "1.2 Isometric Wall-Sit w/ Ball Squeeze (Wall Option)",
+            seriesRepsPt: "2x 25-30s isometria",
+            seriesRepsEn: "2x 25-30s isometric",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Op\u00e7\u00e3o simult\u00e2nea na parede para metade do grupo: costas apoiadas, joelhos a 50\u00b0\u201360\u00b0 e bola macia entre os joelhos. Pressiona ativamente a bola recrutando VMO e adutores em simult\u00e2neo sem fadigar antes do campo.",
+            descriptionEn: "Simultaneous wall station for half the group: spine flush to wall, knees at 50\u00b0\u201360\u00b0 squeezing a soft ball between knees. Co-activates VMO and adductors cleanly without pre-training fatigue.",
+            imageSrc: "/exercises/wall_sit_isometric_ball_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "ativacao_terca_acc_dec_block_02",
+        number: "02",
+        titlePt: "Esta\u00e7\u00e3o 2: Adutores & Blindagem da Virilha nos Cortes (COD)",
+        titleEn: "Station 2: Adductors & Groin Shielding for Cuts (COD)",
+        durationMinutes: 3,
+        durationTextPt: "3 MIN",
+        durationTextEn: "3 MIN",
+        exercises: [
+          {
+            id: "ativacao_terca_acc_dec_b02_ex1",
+            namePt: "2.1 Ponte Gl\u00fatea Isom\u00e9trica c/ Aperto Adutor (Bola a 45\u00b0)",
+            nameEn: "2.1 Isometric Glute Bridge w/ Adductor Squeeze (45\u00b0)",
+            seriesRepsPt: "2x 20-25s isometria",
+            seriesRepsEn: "2x 20-25s isometric",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Deitada de costas com joelhos a 45\u00b0 e bola/almofada entre os joelhos. Aperta de forma firme (~70% esfor\u00e7o) mantendo a bacia elevada e neutra. Protege a inser\u00e7\u00e3o adutora e a s\u00ednfise p\u00fabica nos trav\u00f5es laterais.",
+            descriptionEn: "Supine with knees at 45\u00b0 and ball/pad between knees. Squeeze firmly (~70% effort) holding neutral hip bridge. Shields adductor tendon and pubic symphysis for sharp lateral braking.",
+            imageSrc: "/exercises/adductor_bridge_pro.svg"
+          },
+          {
+            id: "ativacao_terca_acc_dec_b02_ex2",
+            namePt: "2.2 Prancha Copenhagen Isom\u00e9trica (Alavanca Curta no Joelho)",
+            nameEn: "2.2 Short-Lever Isometric Copenhagen Plank (Knee)",
+            seriesRepsPt: "2x 15s / lado",
+            seriesRepsEn: "2x 15s / side",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Prancha lateral apoiada no antebra\u00e7o com o joelho superior num banco baixo. Eleva a bacia mantendo tronco e coxa perfeitamente alinhados em sustenta\u00e7\u00e3o limpa. Blindagem r\u00e1pida de adutores para mudan\u00e7as de dire\u00e7\u00e3o.",
+            descriptionEn: "Side plank on forearm with top knee supported on a low bench. Hold hips aligned with torso and thigh in crisp isometric contraction. Rapid adductor priming for change-of-direction cuts.",
+            imageSrc: "/exercises/copenhagen_plank_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "ativacao_terca_acc_dec_block_03",
+        number: "03",
+        titlePt: "Esta\u00e7\u00f5es 3 & 4: Anti-Valgo (Gl\u00fateo M\u00e9dio) & Core Anti-Rota\u00e7\u00e3o",
+        titleEn: "Stations 3 & 4: Anti-Valgus (Glute Med) & Anti-Rotation Core",
+        durationMinutes: 6,
+        durationTextPt: "6 MIN",
+        durationTextEn: "6 MIN",
+        exercises: [
+          {
+            id: "ativacao_terca_acc_dec_b03_ex1",
+            namePt: "3.1 Monster Walk Lateral em Semi-Agachamento c/ Mini-Banda",
+            nameEn: "3.1 Lateral Monster Walk in Athletic Stance w/ Mini-Band",
+            seriesRepsPt: "2x 10 passos / lado",
+            seriesRepsEn: "2x 10 steps / side",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Esta\u00e7\u00e3o 3: Mini-banda acima dos joelhos em postura atl\u00e9tica baixa. Passos laterais curtos com p\u00e9s paralelos e joelhos empurrados para fora (sem oscilar o tronco). Ativa o gl\u00fateo m\u00e9dio contra o colapso em valgo nas travagens.",
+            descriptionEn: "Station 3: Mini-band above knees in low athletic stance. Short lateral steps keeping feet parallel and knees driving out without trunk sway. Fires gluteus medius to prevent dynamic valgus during braking.",
+            imageSrc: "/exercises/monster_walk_band_pro.svg"
+          },
+          {
+            id: "ativacao_terca_acc_dec_b03_ex2",
+            namePt: "3.2 Pallof Press R\u00e1pido/Isom\u00e9trico c/ Banda El\u00e1stica",
+            nameEn: "3.2 Banded Pallof Press (Anti-Rotation Brace)",
+            seriesRepsPt: "2x 8 reps (2s pausa) / lado",
+            seriesRepsEn: "2x 8 reps (2s hold) / side",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Esta\u00e7\u00e3o 4: Em base atl\u00e9tica perpendicular \u00e0 \u00e2ncora da banda ao n\u00edvel do peito. Empurra as m\u00e3os \u00e0 frente do esterno e bloqueia 2s contra a rota\u00e7\u00e3o. Garante rigidez lombo-p\u00e9lvica nas desacelera\u00e7\u00f5es e duelos f\u00edsicos.",
+            descriptionEn: "Station 4: Athletic stance perpendicular to chest-height band anchor. Press hands forward from sternum holding 2s against rotational pull. Locks torso stiffness for sharp decelerations and physical duels.",
+            imageSrc: "/exercises/pallof_press_band_rotation_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "ativacao_terca_acc_dec_block_04",
+        number: "04",
+        titlePt: "Fecho Explosivo (08:39\u201308:41 \u2022 TODAS JUNTAS): Travagem & ACC",
+        titleEn: "Explosive Finisher (08:39\u201308:41 \u2022 ALL TOGETHER): Braking & ACC",
+        durationMinutes: 2,
+        durationTextPt: "2 MIN",
+        durationTextEn: "2 MIN",
+        exercises: [
+          {
+            id: "ativacao_terca_acc_dec_b04_ex1",
+            namePt: "4.1 Snap-Downs / Drop Squats (Travagem R\u00e1pida c/ Mini-Banda)",
+            nameEn: "4.1 Snap-Downs / Rapid Athletic Braking w/ Mini-Band",
+            seriesRepsPt: "2x 5 reps explosivas",
+            seriesRepsEn: "2x 5 explosive reps",
+            restPt: "20s",
+            restEn: "20s",
+            descriptionPt: "Parte alta em bicos dos p\u00e9s com bra\u00e7os acima da cabe\u00e7a e \"cai\" travando duro instantaneamente em posi\u00e7\u00e3o atl\u00e9tica firme (joelhos alinhados, peito alto, sem colapsar). Liga o sistema nervoso ao reflexo de desacelera\u00e7\u00e3o.",
+            descriptionEn: "Start tall on toes with arms overhead and rapidly snap down into a rock-solid athletic braking stance (knees aligned, chest tall, zero wobble). Primes neural braking reflex immediately before pitch work.",
+            imageSrc: "/exercises/box_squat_miniband_pro.svg"
+          },
+          {
+            id: "ativacao_terca_acc_dec_b04_ex2",
+            namePt: "4.2 Wall Drive Switch (Impulso Inclinado de Acelera\u00e7\u00e3o)",
+            nameEn: "4.2 Wall Drive Switch (Acceleration Lean Mechanics)",
+            seriesRepsPt: "2x 6 switches / lado",
+            seriesRepsEn: "2x 6 switches / side",
+            restPt: "20s",
+            restEn: "20s",
+            descriptionPt: "M\u00e3os apoiadas na parede com corpo inclinado a 45\u00b0 em linha reta (tornozelo-anca-ombro). Troca explosiva de joelhos com dorsiflex\u00e3o ativa do p\u00e9 e empurr\u00e3o agressivo contra o ch\u00e3o. Prepara o vetor horizontal de arranque.",
+            descriptionEn: "Hands on wall with body leaning at 45\u00b0 straight line (ankle-hip-shoulder). Explosive knee switches with active dorsiflexion and crisp punch down into floor. Primes horizontal acceleration force vector.",
+            imageSrc: "/exercises/cable_knee_drive_sprint_pro.svg"
+          },
+        ]
+      },
+    ]
+  },
+  {
+    id: "ativacao_quarta_hsr_vmax",
+    titlePt: "Ativa\u00e7\u00e3o Pr\u00e9-Treino: QUARTA \u2014 Dist\u00e2ncias, HSR & Vm\u00e1x (14 MIN)",
+    titleEn: "Pre-Training Activation: WEDNESDAY \u2014 Distance, HSR & Vmax (14 MIN)",
+    categoryPt: "Pr\u00e9-Treino Coletivo (Campo \u2022 08:15\u201308:45) \u2022 Isquiotibiais, Psoas & Sprint \u226590%",
+    categoryEn: "Team Pre-Training (Outfield \u2022 08:15\u201308:45) \u2022 Hamstrings, Psoas & Sprint \u226590%",
+    group: "inferiores",
+    groupBadgePt: "\ud83d\udd35 Quarta-Feira \u2022 Ativa\u00e7\u00e3o Pr\u00e9-Treino HSR & Vm\u00e1x",
+    groupBadgeEn: "\ud83d\udd35 Wednesday \u2022 Pre-Training Activation HSR & Vmax",
+    seasonLinePt: "GIL VICENTE FUTEBOL CLUBE \u2022 \u00c9POCA 2026/2027 \u2022 DEPARTAMENTO DE PERFORMANCE & SA\u00daDE",
+    seasonLineEn: "GIL VICENTE FOOTBALL CLUB \u2022 2026/2027 SEASON \u2022 PERFORMANCE & HEALTH DEPARTMENT",
+    targetPosition: "all",
+    durationMinutes: 14,
+    durationTextPt: "14 MIN",
+    durationTextEn: "14 MIN",
+    warmupPt: "ROTA\u00c7\u00c3O 2 GRUPOS: Grupo B 08:15\u201308:27 | Grupo A 08:27\u201308:39 (4 esta\u00e7\u00f5es x 2 rondas: 50s ON / 25s troca) | TODAS JUNTAS 08:39\u201308:41 (Fecho Reativo). Saltar Core repetido no Plano Individual. PSE \u2264 4/10. GRs fazem rotina GR.",
+    warmupEn: "2-GROUP ROTATION: Group B 08:15\u201308:27 | Group A 08:27\u201308:39 (4 stations x 2 rounds: 50s ON / 25s switch) | ALL TOGETHER 08:39\u201308:41 (Reactive Finisher). Skip duplicate Core in Individual Plan. RPE \u2264 4/10. GKs follow GK routine.",
+    finisherPt: "TRANSFER\u00caNCIA RELVADO (08:45\u201308:52): Ankle Dribbles + A-Skips (15m) + 3 lan\u00e7amentos progressivos de 25\u201330m (75% \u2192 85% \u2192 90\u201392% Vm\u00e1x, 60s pausa completa) antes de exposi\u00e7\u00e3o m\u00e1xima em jogo.",
+    finisherEn: "PITCH TRANSFER (08:45\u201308:52): Ankle Dribbles + A-Skips (15m) + 3 progressive 25\u201330m build-up runs (75% \u2192 85% \u2192 90\u201392% Vmax, full 60s rest) before maximal sprint exposure.",
+    blocks: [
+      {
+        id: "ativacao_quarta_hsr_vmax_block_01",
+        number: "01",
+        titlePt: "Esta\u00e7\u00e3o 1: Blindagem de Isquiotibiais (Alavanca Longa / Sprint)",
+        titleEn: "Station 1: Long-Lever Hamstring Shielding (Late Swing)",
+        durationMinutes: 3,
+        durationTextPt: "3 MIN",
+        durationTextEn: "3 MIN",
+        exercises: [
+          {
+            id: "ativacao_quarta_hsr_vmax_b01_ex1",
+            namePt: "1.1 Ponte Isom\u00e9trica de Isquiotibiais no Banco (Joelho ~30\u00b0)",
+            nameEn: "1.1 Long-Lever Bench Isometric Hamstring Bridge (~30\u00b0)",
+            seriesRepsPt: "2x 20s (ou 12s / perna)",
+            seriesRepsEn: "2x 20s (or 12s / leg)",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Calcanhares apoiados num banco/caixa com joelhos quase estendidos (~25\u00b0\u201330\u00b0 flex\u00e3o) e pontas dos p\u00e9s para cima. Eleva a bacia puxando os calcanhares na dire\u00e7\u00e3o dos gl\u00fateos em isometria forte. Seguro de vida pr\u00e9-sprint para o bic\u00edpite femoral.",
+            descriptionEn: "Heels on bench/box with knees nearly straight (~25\u00b0\u201330\u00b0 flexion) and toes pulled up. Lift hips driving heels down and back in firm isometric hold. Essential pre-sprint biceps femoris protection without soreness.",
+            imageSrc: "/exercises/bench_hamstring_bridge_iso_pro.svg"
+          },
+          {
+            id: "ativacao_quarta_hsr_vmax_b01_ex2",
+            namePt: "1.2 Ponte Gl\u00fatea Explosiva c/ Mini-Banda (Extens\u00e3o de Anca)",
+            nameEn: "1.2 Explosive Glute Bridge w/ Mini-Band (Hip Extension)",
+            seriesRepsPt: "2x 10 reps r\u00e1pidas",
+            seriesRepsEn: "2x 10 crisp reps",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Mini-banda acima dos joelhos. Extens\u00e3o r\u00e1pida e intencional da bacia at\u00e9 alinhamento neutro (sem hiperextens\u00e3o lombar) com descida controlada. Ativa o gl\u00fateo m\u00e1ximo como motor horizontal de propuls\u00e3o em HSR.",
+            descriptionEn: "Mini-band above knees. Crisp, fast hip extension to neutral alignment (no lumbar arch) with controlled lower. Fires gluteus maximus as the primary horizontal propulsion engine for high-speed running.",
+            imageSrc: "/exercises/glute_bridge_band_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "ativacao_quarta_hsr_vmax_block_02",
+        number: "02",
+        titlePt: "Esta\u00e7\u00e3o 2: Controlo P\u00e9lvico Anti-Extens\u00e3o (Prote\u00e7\u00e3o Posterior)",
+        titleEn: "Station 2: Anti-Extension Pelvic Control (Hamstring Safety)",
+        durationMinutes: 3,
+        durationTextPt: "3 MIN",
+        durationTextEn: "3 MIN",
+        exercises: [
+          {
+            id: "ativacao_quarta_hsr_vmax_b02_ex1",
+            namePt: "2.1 Dead-Bug c/ Mini-Banda nos P\u00e9s (Bloqueio de Antevers\u00e3o)",
+            nameEn: "2.1 Mini-Band Dead-Bug (Pelvic Tilt Control)",
+            seriesRepsPt: "2x 6 reps lentas / lado",
+            seriesRepsEn: "2x 6 slow reps / side",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Mini-banda nos p\u00e9s, lombar firmemente colada ao solo. Estende uma perna contra a banda enquanto o joelho oposto trava a 90\u00b0. Impede a antevers\u00e3o excessiva da bacia durante o sprint, evitando estiramento lesivo dos isquiotibiais.",
+            descriptionEn: "Mini-band around feet with lower back pressed flat into floor. Extend one leg against band while opposite knee locks at 90\u00b0. Prevents excessive anterior pelvic tilt at top speed, protecting hamstrings from over-lengthening.",
+            imageSrc: "/exercises/deadbug_miniband_pro.svg"
+          },
+          {
+            id: "ativacao_quarta_hsr_vmax_b02_ex2",
+            namePt: "2.2 Prancha Alta c/ Toque nos Ombros (Rigidez de Tronco)",
+            nameEn: "2.2 High Plank Shoulder Taps (Sprint Trunk Stiffness)",
+            seriesRepsPt: "2x 6 toques / lado",
+            seriesRepsEn: "2x 6 taps / side",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Prancha alta firme com gl\u00fateos contra\u00eddos e bacia totalmente im\u00f3vel. Toca no ombro oposto com controlo absoluto. Garante transfer\u00eancia limpa de for\u00e7a entre membros superiores e inferiores durante sprints longos.",
+            descriptionEn: "Solid high plank with glutes engaged and zero hip sway. Tap opposite shoulder with deliberate control. Ensures efficient cross-body force transfer between arms and legs during high-velocity running.",
+            imageSrc: "/exercises/plank_shoulder_tap_band_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "ativacao_quarta_hsr_vmax_block_03",
+        number: "03",
+        titlePt: "Esta\u00e7\u00f5es 3 & 4: Mec\u00e2nica Front-Side (Psoas) & Mobilidade Ativa",
+        titleEn: "Stations 3 & 4: Front-Side Mechanics (Psoas) & Active Mobility",
+        durationMinutes: 6,
+        durationTextPt: "6 MIN",
+        durationTextEn: "6 MIN",
+        exercises: [
+          {
+            id: "ativacao_quarta_hsr_vmax_b03_ex1",
+            namePt: "3.1 Oscila\u00e7\u00f5es R\u00e1pidas de Flexores da Anca c/ Banda (Psoas)",
+            nameEn: "3.1 Banded Hip Flexor Oscillations (Sprint Knee Drive)",
+            seriesRepsPt: "2x 15s / perna",
+            seriesRepsEn: "2x 15s / leg",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Esta\u00e7\u00e3o 3: Em p\u00e9 com banda el\u00e1stica ancorada atr\u00e1s do tornozelo (ou mini-banda nos p\u00e9s). Sobe o joelho a 90\u00b0 em postura alta e realiza micro-oscila\u00e7\u00f5es r\u00e1pidas e reativas contra a banda. Potencia a velocidade de recupera\u00e7\u00e3o da perna em sprint.",
+            descriptionEn: "Station 3: Tall single-leg stance with band anchored behind ankle (or mini-band around feet). Drive knee to 90\u00b0 and pulse crisp reactive micro-oscillations against tension. Boosts front-side knee recovery speed in sprinting.",
+            imageSrc: "/exercises/banded_hip_flexor_oscillations_pro.svg"
+          },
+          {
+            id: "ativacao_quarta_hsr_vmax_b03_ex2",
+            namePt: "3.2 Mobilidade Din\u00e2mica de Anca & Leg Swings Ativos",
+            nameEn: "3.2 Dynamic Hip Mobility & Active Leg Swings",
+            seriesRepsPt: "2x 8 oscila\u00e7\u00f5es / lado",
+            seriesRepsEn: "2x 8 swings / side",
+            restPt: "20s",
+            restEn: "20s",
+            descriptionPt: "Esta\u00e7\u00e3o 4: Balan\u00e7os din\u00e2micos controlados frontais e laterais + abertura din\u00e2mica da anca em amplitude progressiva. Prepara a extens\u00e3o e flex\u00e3o ampla da passada SEM usar alongamentos est\u00e1ticos prolongados antes de velocidade m\u00e1xima.",
+            descriptionEn: "Station 4: Controlled forward and lateral dynamic leg swings plus active hip openers through progressive range. Unlocks full stride amplitude WITHOUT prolonged static stretching prior to top-speed running.",
+            imageSrc: "/exercises/dynamic_hip_warmup_pro.svg"
+          },
+        ]
+      },
+      {
+        id: "ativacao_quarta_hsr_vmax_block_04",
+        number: "04",
+        titlePt: "Fecho Reativo (08:39\u201308:41 \u2022 TODAS JUNTAS): Stiffness & S\u00f3leo",
+        titleEn: "Reactive Finisher (08:39\u201308:41 \u2022 ALL TOGETHER): Stiffness & Soleus",
+        durationMinutes: 2,
+        durationTextPt: "2 MIN",
+        durationTextEn: "2 MIN",
+        exercises: [
+          {
+            id: "ativacao_quarta_hsr_vmax_b04_ex1",
+            namePt: "4.1 Pogo Hops / Saltos Reativos Curtos de Tornozelo",
+            nameEn: "4.1 Reactive Ankle Pogo Hops (Tendon Stiffness)",
+            seriesRepsPt: "2x 12 contactos r\u00e1pidos",
+            seriesRepsEn: "2x 12 crisp contacts",
+            restPt: "20s",
+            restEn: "20s",
+            descriptionPt: "Saltos verticais curtos e secos mantendo os joelhos quase r\u00edgidos, tornozelo em dorsiflex\u00e3o ativa no ar e contacto ultrarr\u00e1pido no solo (\"ch\u00e3o quente\"). Ativa a mola el\u00e1stica do tend\u00e3o de Aquiles e g\u00e9meo-s\u00f3leo para alta velocidade.",
+            descriptionEn: "Short, stiff vertical hops keeping knees nearly straight, ankles actively dorsiflexed mid-air and ultra-short ground contact (\"hot floor\"). Primes Achilles and calf elastic stiffness for high-speed running.",
+            imageSrc: "/exercises/pogo_hops_pro.svg"
+          },
+          {
+            id: "ativacao_quarta_hsr_vmax_b04_ex2",
+            namePt: "4.2 Adapta\u00e7\u00e3o Cl\u00ednica (Aquiles/Haglund): Isometria S\u00f3leo 0\u00b0",
+            nameEn: "4.2 Clinical Swap (Achilles/Haglund): Flat Soleus Iso 0\u00b0",
+            seriesRepsPt: "2x 30s solo plano",
+            seriesRepsEn: "2x 30s flat ground",
+            restPt: "25s",
+            restEn: "25s",
+            descriptionPt: "Substitui\u00e7\u00e3o obrigat\u00f3ria para atletas com sensibilidade no Aquiles ou deformidade de Haglund (ex.: Izzy): sentada com joelhos a 90\u00b0 em SOLO PLANO (0\u00b0, proibido degrau), sustenta eleva\u00e7\u00e3o isom\u00e9trica de calcanhar para analgesia e prontid\u00e3o segura.",
+            descriptionEn: "Mandatory swap for athletes with Achilles sensitivity or Haglund deformity (e.g., Izzy): seated bent-knee (90\u00b0) on FLAT GROUND (0\u00b0, no deficit step), holding isometric calf raise for safe analgesia and tendon priming.",
+            imageSrc: "/exercises/soleus_bent_knee_isometric_pro.svg"
+          },
+        ]
+      },
+    ]
+  },
 ];
