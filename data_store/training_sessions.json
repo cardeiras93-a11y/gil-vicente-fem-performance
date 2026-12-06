@@ -16,7 +16,10 @@
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
       "complementaryWork": {
-        "upperBody": true
+        "upperBody": true,
+        "core": true,
+        "mobility": true,
+        "foamRoller": true
       },
       "athleteStatuses": {
         "ath-1": {
@@ -152,7 +155,7 @@
           "notes": ""
         }
       },
-      "updatedAt": 1796558350596
+      "updatedAt": 1796558356760
     }
   },
   "schedule": {
