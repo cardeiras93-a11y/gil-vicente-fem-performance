@@ -8030,9 +8030,10 @@
       "durationMin": 90,
       "startTime": "09:00",
       "endTime": "10:30",
-      "dayType": "training",
-      "matchDayOffset": "MD+2",
-      "updatedAt": 1796554941669
+      "dayType": "match",
+      "matchDayOffset": "MD",
+      "updatedAt": 1796554941846,
+      "matchCategory": "championship"
     }
   },
   "schedule": {
