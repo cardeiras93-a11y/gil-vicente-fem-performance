@@ -7880,9 +7880,7 @@
       "tempDelta": 5,
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
-      "complementaryWork": {
-        "upperBody": true
-      },
+      "complementaryWork": {},
       "athleteStatuses": {
         "ath-1": {
           "athleteId": "ath-1",
@@ -8017,7 +8015,7 @@
           "notes": ""
         }
       },
-      "updatedAt": 1796558350596
+      "updatedAt": 1796554958416
     },
     "2026-11-30": {
       "date": "2026-11-30",
@@ -8301,7 +8299,7 @@
       "endTime": "10:30",
       "dayType": "training",
       "matchDayOffset": "MD-4",
-      "updatedAt": 1796558335430,
+      "updatedAt": 1796554954461,
       "gymStartTime": "10:45",
       "gymEndTime": "11:30",
       "gymDurationMin": 45,
@@ -8310,14 +8308,7 @@
       "tempDelta": 5,
       "locationTime": "Campo de São Martinho - Barcelos",
       "focusNotes": "",
-      "complementaryWork": {
-        "mobility": true,
-        "foamRoller": true,
-        "injuryPrevention": true,
-        "upperBody": false,
-        "lowerBody": true,
-        "core": true
-      },
+      "complementaryWork": {},
       "athleteStatuses": {
         "ath-1": {
           "athleteId": "ath-1",
