@@ -1,35 +1,16 @@
 {
-  "sessions": {
-    "2026-12-01": {
-      "date": "2026-12-01",
-      "dayType": "rest",
-      "matchCategory": "championship",
-      "matchDayOffset": "MD",
-      "startTime": "10:30",
-      "endTime": "12:30",
-      "durationMin": 120,
-      "gymStartTime": "10:45",
-      "gymEndTime": "11:30",
-      "gymDurationMin": 45,
-      "tempStart": 20,
-      "tempEnd": 25,
-      "tempDelta": 5,
-      "locationTime": "Campo de São Martinho - Barcelos",
-      "focusNotes": "",
-      "complementaryWork": {
-        "lowerBody": true,
-        "upperBody": false,
-        "core": true,
-        "mobility": true,
-        "foamRoller": true,
-        "injuryPrevention": true
-      },
-      "athleteStatuses": {},
-      "updatedAt": 1796558291794
+  "sessions": {},
+  "schedule": {},
+  "weeklyPlan": {
+    "2026-11-30": {
+      "title": "MI",
+      "notes": "",
+      "updatedAt": 1796558275654
+    },
+    "__current__": {
+      "title": "MI",
+      "notes": "",
+      "updatedAt": 1796558275654
     }
-  },
-  "schedule": {
-    "2026-12-01": "rest"
-  },
-  "weeklyPlan": {}
+  }
 }
