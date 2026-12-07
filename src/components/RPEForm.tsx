@@ -99,7 +99,7 @@ export const RPEForm: React.FC<RPEFormProps> = ({
         const items = resData?.entries || resData?.data;
         if (Array.isArray(items) && items.length > 0) {
           items.forEach((item: RPEEntry) => {
-            saveRPELocally(item);
+            saveRPELocally(item, true);
           });
           refreshData();
         }
@@ -215,44 +215,42 @@ export const RPEForm: React.FC<RPEFormProps> = ({
     saveRPELocally(newEntry, true);
 
     let serverConfirmed = false;
-    try {
-      const res = await secureFetch('/api/rpe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newEntry),
-      });
-      if (res.ok) {
-        serverConfirmed = true;
+    const retryDelays = [0, 600, 1200];
+    for (let attempt = 0; attempt < retryDelays.length && !serverConfirmed; attempt++) {
+      if (retryDelays[attempt] > 0) {
+        await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
       }
-    } catch (err) {
-      console.warn('1ª tentativa de envio falhou. A tentar 2ª vez...');
-    }
-
-    if (!serverConfirmed) {
       try {
-        await new Promise((resolve) => setTimeout(resolve, 800));
-        const retryRes = await secureFetch('/api/rpe', {
+        const res = await secureFetch('/api/rpe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newEntry),
+          keepalive: true,
         });
-        if (retryRes.ok) {
+        if (res.ok) {
           serverConfirmed = true;
         }
-      } catch (retryErr) {
-        console.warn('2ª tentativa de envio falhou. O registo será sincronizado pelo auto-sync.');
+      } catch (err) {
+        console.warn(`Falha na tentativa ${attempt + 1} de envio API RPE:`, err);
       }
+    }
+
+    if (!serverConfirmed) {
+      setIsSubmitting(false);
+      setError('⚠️ Não foi possível confirmar a gravação no servidor do clube. Verifica a ligação e clica novamente em Submeter antes de sair.');
+      return;
     }
 
     secureFetch('/api/sync-sheets', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'rpe', entry: newEntry }),
+      keepalive: true,
     }).catch(() => {});
 
     setIsSubmitting(false);
     setIsSuccess(true);
-    setSyncConfirmed(serverConfirmed);
+    setSyncConfirmed(true);
 
     setTimeout(() => {
       setIsSuccess(false);

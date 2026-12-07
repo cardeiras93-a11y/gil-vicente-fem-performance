@@ -112,7 +112,7 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
           if (!isMounted) return;
           if (resData.success && Array.isArray(resData.data) && resData.data.length > 0) {
             resData.data.forEach((item: HydrationEntry) => {
-              saveHydrationLocally(item);
+              saveHydrationLocally(item, true);
             });
             const updatedList = getHydrationLocally(activeAthlete.id);
             syncAndApplyData(updatedList, false);
@@ -205,30 +205,33 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
     saveHydrationLocally(partialEntry, true);
 
     let sent = false;
-    try {
-      const res = await secureFetch('/api/hydration', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(partialEntry),
-      });
-      if (res.ok) sent = true;
-    } catch {}
-
-    if (!sent) {
+    const preRetryDelays = [0, 600, 1200];
+    for (let attempt = 0; attempt < preRetryDelays.length && !sent; attempt++) {
+      if (preRetryDelays[attempt] > 0) {
+        await new Promise((r) => setTimeout(r, preRetryDelays[attempt]));
+      }
       try {
-        await new Promise((r) => setTimeout(r, 900));
-        await secureFetch('/api/hydration', {
+        const res = await secureFetch('/api/hydration', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(partialEntry),
+          keepalive: true,
         });
+        if (res.ok) sent = true;
       } catch {}
+    }
+
+    if (!sent) {
+      setIsSubmitting(false);
+      setFeedbackMsg('⚠️ Não foi possível confirmar a gravação no servidor do clube. Verifica a ligação e clica novamente em Guardar antes de sair.');
+      return;
     }
 
     secureFetch('/api/sync-sheets', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'hydration_pre', entry: partialEntry }),
+      keepalive: true,
     }).catch(() => {});
 
     setSavedPreWeight(pre);
@@ -307,26 +310,28 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
     saveHydrationLocally(fullEntry, true);
 
     let sentPost = false;
-    try {
-      const res = await secureFetch('/api/hydration', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(fullEntry),
-      });
-      if (res.ok) sentPost = true;
-    } catch (err) {
-      console.error('Erro no envio API pós-treino:', err);
-    }
-
-    if (!sentPost) {
+    const postRetryDelays = [0, 600, 1200];
+    for (let attempt = 0; attempt < postRetryDelays.length && !sentPost; attempt++) {
+      if (postRetryDelays[attempt] > 0) {
+        await new Promise((r) => setTimeout(r, postRetryDelays[attempt]));
+      }
       try {
-        await new Promise((r) => setTimeout(r, 900));
-        await secureFetch('/api/hydration', {
+        const res = await secureFetch('/api/hydration', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(fullEntry),
+          keepalive: true,
         });
-      } catch {}
+        if (res.ok) sentPost = true;
+      } catch (err) {
+        console.error(`Erro tentativa ${attempt + 1} envio API pós-treino:`, err);
+      }
+    }
+
+    if (!sentPost) {
+      setIsSubmitting(false);
+      setFeedbackMsg('⚠️ Não foi possível confirmar a gravação no servidor do clube. Verifica a ligação e clica novamente em Guardar antes de sair.');
+      return;
     }
 
     try {
@@ -334,6 +339,7 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'hydration', entry: fullEntry }),
+        keepalive: true,
       }).catch(() => {});
     } catch {}
 
@@ -416,8 +422,18 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
       </div>
 
       {feedbackMsg && (
-        <div className="flex items-center space-x-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-xs font-extrabold text-emerald-300 animate-fade-in">
-          <Sparkles className="h-5 w-5 text-emerald-400 shrink-0" />
+        <div
+          className={`flex items-center space-x-2 rounded-2xl border p-4 text-xs font-extrabold animate-fade-in ${
+            feedbackMsg.startsWith('⚠️')
+              ? 'border-rose-500/50 bg-rose-500/15 text-rose-200'
+              : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+          }`}
+        >
+          {feedbackMsg.startsWith('⚠️') ? (
+            <AlertTriangle className="h-5 w-5 text-rose-400 shrink-0" />
+          ) : (
+            <Sparkles className="h-5 w-5 text-emerald-400 shrink-0" />
+          )}
           <span>{feedbackMsg}</span>
         </div>
       )}

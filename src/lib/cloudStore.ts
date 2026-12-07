@@ -23,7 +23,7 @@ interface MemoryCacheItem {
 }
 
 const memoryCache = new Map<string, MemoryCacheItem>();
-const CACHE_TTL_MS = 60000; // 60s isolate cache (invalidated immediately on write)
+const CACHE_TTL_MS = 8000; // 8s isolate cache (fast cross-isolate visibility + invalidated immediately on write)
 
 function getLocalFilePath(filename: string): string {
   if (!fs.existsSync(DATA_DIR)) {

@@ -259,7 +259,9 @@ export async function POST(request: Request) {
       createdAt: body.createdAt || new Date().toISOString(),
     };
 
-    saveEntryToFile(entryToSave);
+    if (process.env.NODE_ENV === 'development') {
+      saveEntryToFile(entryToSave);
+    }
     const savedToCloud = await saveCloudEntry('hydration.json', entryToSave);
     if (!savedToCloud) {
       return NextResponse.json(

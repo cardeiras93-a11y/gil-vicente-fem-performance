@@ -278,8 +278,10 @@ export async function POST(request: Request) {
       } catch {}
     }
 
-    // 1. Save to local JSON file backup and persistent cloud store
-    saveEntryToFile(entryToSave);
+    // 1. Save to local JSON file backup (dev only) and persistent cloud store
+    if (process.env.NODE_ENV === 'development') {
+      saveEntryToFile(entryToSave);
+    }
     const savedToCloud = await saveCloudEntry('wellness.json', entryToSave);
     if (!savedToCloud) {
       return NextResponse.json(

@@ -64,7 +64,7 @@ export const WellnessForm: React.FC<WellnessFormProps> = ({
         const items = resData?.entries || resData?.data;
         if (Array.isArray(items) && items.length > 0) {
           items.forEach((item: WellnessEntry) => {
-            saveWellnessLocally(item);
+            saveWellnessLocally(item, true);
           });
           refreshData();
         }
@@ -174,35 +174,35 @@ export const WellnessForm: React.FC<WellnessFormProps> = ({
     saveWellnessLocally(newEntry, true);
 
     let sent = false;
-    try {
-      const res = await secureFetch('/api/wellness', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newEntry),
-      });
-      if (res.ok) sent = true;
-    } catch (err) {
-      console.warn('Falha na 1ª tentativa de envio API:', err);
-    }
-
-    if (!sent) {
+    const retryDelays = [0, 600, 1200];
+    for (let attempt = 0; attempt < retryDelays.length && !sent; attempt++) {
+      if (retryDelays[attempt] > 0) {
+        await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+      }
       try {
-        await new Promise((resolve) => setTimeout(resolve, 900));
-        const retryRes = await secureFetch('/api/wellness', {
+        const res = await secureFetch('/api/wellness', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newEntry),
+          keepalive: true,
         });
-        if (retryRes.ok) sent = true;
-      } catch (retryErr) {
-        console.warn('Falha na 2ª tentativa de envio API:', retryErr);
+        if (res.ok) sent = true;
+      } catch (err) {
+        console.warn(`Falha na tentativa ${attempt + 1} de envio API wellness:`, err);
       }
+    }
+
+    if (!sent) {
+      setIsSubmitting(false);
+      setError('⚠️ Não foi possível confirmar a gravação no servidor do clube. Verifica a ligação e clica novamente em Submeter antes de sair.');
+      return;
     }
 
     secureFetch('/api/sync-sheets', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'wellness', entry: newEntry }),
+      keepalive: true,
     }).catch(() => {});
 
     setIsSubmitting(false);

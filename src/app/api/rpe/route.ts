@@ -228,7 +228,9 @@ export async function POST(request: Request) {
     };
 
     // 1. Save to local file backup and persistent cloud store
-    saveEntryToFile(entryToSave);
+    if (process.env.NODE_ENV === 'development') {
+      saveEntryToFile(entryToSave);
+    }
     const savedToCloud = await saveCloudEntry('rpe.json', entryToSave);
     if (!savedToCloud) {
       return NextResponse.json(

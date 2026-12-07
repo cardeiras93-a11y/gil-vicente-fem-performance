@@ -779,11 +779,16 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
     // 3. Sync Wellness Entries: Cloud is authoritative
     try {
       let items: any[] = [];
+      let cloudFetchOk = false;
       try {
         const res = await secureFetch(`/api/wellness?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          items = data?.entries || data?.data || [];
+          const parsed = data?.entries || data?.data;
+          if (Array.isArray(parsed)) {
+            items = parsed;
+            cloudFetchOk = true;
+          }
         }
       } catch (getErr) {
         console.warn('Erro ao ler wellness da cloud:', getErr);
@@ -808,7 +813,7 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
         const key = getKey(localItem);
         if (!map.has(key)) {
           map.set(key, localItem);
-          if (localItem.date) {
+          if (cloudFetchOk && localItem.date) {
             const diffMs = Math.abs(Date.now() - new Date(localItem.date).getTime());
             if (diffMs <= 7 * 24 * 60 * 60 * 1000) {
               unsyncedWellness.push(localItem);
@@ -821,13 +826,14 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
       safeSetLocalStorage(WELLNESS_LOCAL_KEY, JSON.stringify(merged));
       dispatchDataUpdatedEvent();
 
-      if (unsyncedWellness.length > 0) {
+      if (cloudFetchOk && unsyncedWellness.length > 0) {
         for (const entry of unsyncedWellness) {
           try {
             await secureFetch('/api/wellness', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(entry),
+              keepalive: true,
             });
           } catch {}
         }
@@ -839,11 +845,16 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
     // 4. Sync RPE Entries: Cloud is authoritative
     try {
       let items: any[] = [];
+      let cloudFetchOk = false;
       try {
         const res = await secureFetch(`/api/rpe?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          items = data?.entries || data?.data || [];
+          const parsed = data?.entries || data?.data;
+          if (Array.isArray(parsed)) {
+            items = parsed;
+            cloudFetchOk = true;
+          }
         }
       } catch (getErr) {
         console.warn('Erro ao ler rpe da cloud:', getErr);
@@ -876,7 +887,7 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
         const key = getKey(localItem);
         if (!map.has(key)) {
           map.set(key, localItem);
-          if (localItem.date) {
+          if (cloudFetchOk && localItem.date) {
             const diffMs = Math.abs(Date.now() - new Date(localItem.date).getTime());
             if (diffMs <= 7 * 24 * 60 * 60 * 1000) {
               unsyncedRpe.push(localItem);
@@ -889,13 +900,14 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
       safeSetLocalStorage(RPE_LOCAL_KEY, JSON.stringify(merged));
       dispatchDataUpdatedEvent();
 
-      if (unsyncedRpe.length > 0) {
+      if (cloudFetchOk && unsyncedRpe.length > 0) {
         for (const entry of unsyncedRpe) {
           try {
             await secureFetch('/api/rpe', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(entry),
+              keepalive: true,
             });
           } catch {}
         }
@@ -907,9 +919,9 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
     // 5. Sync Hydration Entries: Cloud is authoritative
     try {
       const res = await secureFetch(`/api/hydration?t=${Date.now()}`, { cache: 'no-store' });
-      const data = await res.json();
+      const data = res.ok ? await res.json() : null;
       const items = data?.entries || data?.data;
-      if (Array.isArray(items)) {
+      if (res.ok && Array.isArray(items)) {
         const local: HydrationEntry[] = JSON.parse(localStorage.getItem(HYDRATION_LOCAL_KEY) || '[]');
         const map = new Map<string, HydrationEntry>();
         const getKey = (item: HydrationEntry) => {
@@ -944,6 +956,7 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(entry),
+                keepalive: true,
               });
             } catch {}
           }
