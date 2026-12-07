@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { calculateHydrationStatus } from '@/lib/data';
 import { verifyApiAuth } from '@/lib/authGuard';
-import { getCloudEntries, saveCloudEntry } from '@/lib/cloudStore';
+import { getCloudEntries, saveCloudEntry, deleteCloudEntry } from '@/lib/cloudStore';
 import fs from 'fs';
 import path from 'path';
 
@@ -89,7 +89,7 @@ export async function GET(request: Request) {
     const entryMap = new Map<string, any>();
 
     // 1. Fetch from persistent cloud store first, then merge with local
-    const cloudEntries = await getCloudEntries('hydration.json');
+    const cloudEntries = await getCloudEntries('hydration.json', { athleteId, date: dateParam });
     cloudEntries.forEach((e) => {
       if (e) {
         if (dateParam && e.date !== dateParam) return;
@@ -343,13 +343,16 @@ export async function DELETE(request: Request) {
       } catch {}
     }
 
-    try {
-      ensureFileExists();
-      const entries = getStoredEntries();
-      const filtered = entries.filter((e: any) => e.id !== id);
-      fs.writeFileSync(FILE_PATH, JSON.stringify(filtered, null, 2), 'utf-8');
-    } catch (e) {
-      console.error('Erro ao apagar entrada no ficheiro:', e);
+    await deleteCloudEntry('hydration.json', id);
+    if (process.env.NODE_ENV === 'development') {
+      try {
+        ensureFileExists();
+        const entries = getStoredEntries();
+        const filtered = entries.filter((e: any) => e.id !== id);
+        fs.writeFileSync(FILE_PATH, JSON.stringify(filtered, null, 2), 'utf-8');
+      } catch (e) {
+        console.error('Erro ao apagar entrada no ficheiro:', e);
+      }
     }
 
     return NextResponse.json({ success: true, message: 'Registo de hidratação apagado' });

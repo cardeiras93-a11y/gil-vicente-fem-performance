@@ -17,7 +17,18 @@
       "service": "gil-vicente-fem-performance"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gvfc-fem-performance-db",
+      "database_id": "57f1be5f-4743-4651-8d0c-9ef56b413eab",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
   }
 }

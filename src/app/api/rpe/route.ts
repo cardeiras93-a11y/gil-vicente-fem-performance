@@ -77,8 +77,8 @@ export async function GET(request: Request) {
 
     const entryMap = new Map<string, any>();
 
-    // 1. Fetch from persistent cloud store first, then merge with local
-    const cloudEntries = await getCloudEntries('rpe.json');
+    // 1. Fetch from persistent Cloudflare D1 store (indexed filter by athleteId/date)
+    const cloudEntries = await getCloudEntries('rpe.json', { athleteId, date: dateParam });
     cloudEntries.forEach((e) => {
       if (e) {
         if (dateParam && e.date !== dateParam) return;
