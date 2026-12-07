@@ -44,23 +44,43 @@ export async function secureFetch(input: RequestInfo | URL, init?: RequestInit):
     headers.set(APP_AUTH_TOKEN_HEADER, DEFAULT_APP_SECURITY_TOKEN);
   }
 
-  // Enforce a safe 12s timeout if the caller did not supply an AbortSignal (prevents UI hangs on mobile/edge)
-  if (!init?.signal && typeof AbortController !== 'undefined') {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+  const doStandardFetch = async (overrideInit?: RequestInit): Promise<Response> => {
+    const reqInit: RequestInit = {
+      ...init,
+      ...overrideInit,
+      headers,
+    };
+
+    // Never combine keepalive:true with AbortController.signal (causes TypeError: Load failed on iOS Safari/WebKit)
+    if (reqInit.keepalive) {
+      delete (reqInit as any).signal;
+      return fetch(input, reqInit);
+    }
+
+    if (!reqInit.signal && typeof AbortController !== 'undefined') {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        return await fetch(input, {
+          ...reqInit,
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    return fetch(input, reqInit);
+  };
+
+  if (init?.keepalive) {
     try {
-      return await fetch(input, {
-        ...init,
-        headers,
-        signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timer);
+      return await doStandardFetch({ keepalive: true });
+    } catch {
+      // Fallback without keepalive for older iOS Safari / WebKit in-app browsers
+      return doStandardFetch({ keepalive: false });
     }
   }
 
-  return fetch(input, {
-    ...init,
-    headers,
-  });
+  return doStandardFetch();
 }

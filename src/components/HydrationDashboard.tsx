@@ -87,15 +87,18 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
       } else if (isInitial || !initialSyncDone) {
         if (list.length > 0) {
           const last = list[0];
-          setPreWeight(last.preWeight.toString());
-          setPostWeight((Number(last.preWeight) - 0.8).toFixed(2));
+          const lastPre = Number(last?.preWeight);
+          if (lastPre > 0) {
+            setPreWeight(lastPre.toString());
+            setPostWeight((lastPre - 0.8).toFixed(2));
+          }
         }
         setSavedPreWeight(null);
         setStep('pre');
         setActiveSubTab('pre');
       }
 
-      if (isInitial) {
+      if (list.length > 0) {
         initialSyncDone = true;
       }
     };
@@ -168,8 +171,12 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
   const handlePreWeightSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const pre = parseNum(preWeight);
-    if (pre <= 0) return;
+    if (pre <= 0) {
+      setFeedbackMsg('⚠️ Introduz um peso pré-treino válido em kg (ex.: 61.5).');
+      return;
+    }
 
+    setFeedbackMsg(null);
     setIsSubmitting(true);
     const nowIso = new Date().toISOString();
     const list = getHydrationLocally(activeAthlete.id);
@@ -261,9 +268,13 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
     e.preventDefault();
     const post = parseNum(postWeight);
     const fluids = parseNum(fluidsIntake || '0.5');
-    const dur = parseInt(durationMin || '90', 10);
+    const dur = parseInt(durationMin || '90', 10) || 90;
 
-    if (post <= 0) return;
+    if (post <= 0) {
+      setFeedbackMsg('⚠️ Introduz um peso pós-treino válido em kg (ex.: 60.8).');
+      return;
+    }
+    setFeedbackMsg(null);
 
     // 1. Get today's pre-weight for this athlete from state or local storage
     const list = getHydrationLocally(activeAthlete.id);
@@ -492,7 +503,7 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
 
       {/* STAGE 1: Pre-Training / Morning Weight */}
       {(step !== 'completed' || isEditing) && activeSubTab === 'pre' && (
-        <form onSubmit={handlePreWeightSubmit} className="space-y-5 rounded-2xl border border-cyan-500/50 bg-dark-card p-5 shadow-2xl animate-fade-in">
+        <form onSubmit={handlePreWeightSubmit} noValidate className="space-y-5 rounded-2xl border border-cyan-500/50 bg-dark-card p-5 shadow-2xl animate-fade-in">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div className="flex items-center space-x-2 text-cyan-400">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cyan-500 text-slate-950 text-xs font-black">1</span>
@@ -557,6 +568,13 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
             </div>
           </div>
 
+          {feedbackMsg && feedbackMsg.startsWith('⚠️') && (
+            <div className="flex items-center space-x-2 rounded-xl border border-rose-500/50 bg-rose-500/15 p-3 text-xs font-extrabold text-rose-200">
+              <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
+              <span>{feedbackMsg}</span>
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={isSubmitting}
@@ -576,7 +594,7 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
 
       {/* STAGE 2: Post-Training Weight (À Saída) */}
       {(step !== 'completed' || isEditing) && activeSubTab === 'post' && (
-        <form onSubmit={handlePostWeightSubmit} className="space-y-5 rounded-2xl border border-amber-500/50 bg-dark-card p-5 shadow-2xl animate-fade-in">
+        <form onSubmit={handlePostWeightSubmit} noValidate className="space-y-5 rounded-2xl border border-amber-500/50 bg-dark-card p-5 shadow-2xl animate-fade-in">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div className="flex items-center space-x-2 text-amber-400">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 text-slate-950 text-xs font-black">2</span>
@@ -709,8 +727,8 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
                 Líquidos Ingeridos no Treino (L)
               </label>
               <input
-                type="number"
-                step="0.1"
+                type="text"
+                inputMode="decimal"
                 value={fluidsIntake}
                 onChange={(e) => setFluidsIntake(e.target.value)}
                 className="w-full rounded-xl border border-slate-700 bg-dark-bg p-3 text-sm font-bold text-slate-100 focus:border-amber-400 focus:outline-none text-center"
@@ -721,13 +739,21 @@ export const HydrationDashboard: React.FC<HydrationDashboardProps> = ({ activeAt
                 Duração do Treino (min)
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
                 value={durationMin}
                 onChange={(e) => setDurationMin(e.target.value)}
                 className="w-full rounded-xl border border-slate-700 bg-dark-bg p-3 text-sm font-bold text-slate-100 focus:border-amber-400 focus:outline-none text-center"
               />
             </div>
           </div>
+
+          {feedbackMsg && feedbackMsg.startsWith('⚠️') && (
+            <div className="flex items-center space-x-2 rounded-xl border border-rose-500/50 bg-rose-500/15 p-3 text-xs font-extrabold text-rose-200">
+              <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
+              <span>{feedbackMsg}</span>
+            </div>
+          )}
 
           <button
             type="submit"
