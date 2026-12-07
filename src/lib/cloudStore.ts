@@ -84,7 +84,7 @@ function matchesEntry(e: any, target: any, filename: string): boolean {
  * Fast raw JSON fetch from GitHub Contents API (zero base64 decode CPU overhead!).
  */
 async function fetchRawGitHubJson(filename: string): Promise<any | null> {
-  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/data_store/${filename}?ref=main`;
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/data_store/${filename}?ref=main&t=${Date.now()}`;
   const res = await fetch(url, {
     headers: {
       'Authorization': `token ${GITHUB_TOKEN}`,
@@ -157,17 +157,19 @@ async function fetchGitHubFileForWrite(filename: string): Promise<{ sha?: string
   const metaJson = await metaRes.json();
   const sha: string | undefined = metaJson.sha;
 
-  // Prefer raw download_url when available to avoid base64 decoding CPU overhead
-  if (metaJson.download_url) {
-    const rawRes = await fetch(`${metaJson.download_url}?t=${Date.now()}`, {
+  // Fetch exact blob by immutable SHA (NEVER uses raw.githubusercontent.com CDN cache,
+  // zero base64 CPU overhead, and supports files >1MB up to 100MB).
+  if (sha) {
+    const blobRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/git/blobs/${sha}`, {
       headers: {
         'Authorization': `token ${GITHUB_TOKEN}`,
+        'Accept': 'application/vnd.github.v3.raw',
         'User-Agent': 'GVFC-Sync',
       },
       cache: 'no-store',
     });
-    if (rawRes.ok) {
-      return { sha, data: await rawRes.json() };
+    if (blobRes.ok) {
+      return { sha, data: await blobRes.json() };
     }
   }
 
@@ -220,7 +222,21 @@ async function executeSaveCloudEntry(filename: string, entry: any): Promise<bool
 
       const idx = currentEntries.findIndex((e: any) => matchesEntry(e, entry, filename));
       if (idx !== -1) {
-        currentEntries[idx] = { ...currentEntries[idx], ...entry };
+        // Fast single-entry idempotency check: skip redundant GitHub commit if nothing changed
+        const existing = currentEntries[idx];
+        const isIdentical = Object.keys(entry).every((k) => {
+          if (k === 'createdAt' || k === 'submittedAt' || k === 'updatedAt') return true;
+          return JSON.stringify(entry[k]) === JSON.stringify(existing[k]);
+        });
+        if (isIdentical) {
+          memoryCache.set(filename, {
+            data: currentEntries,
+            sha: remote.sha || '',
+            timestamp: Date.now(),
+          });
+          return true;
+        }
+        currentEntries[idx] = { ...existing, ...entry };
       } else {
         currentEntries.unshift(entry);
       }
