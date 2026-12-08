@@ -66,9 +66,42 @@ function saveEntryToFile(entry: any) {
   }
 }
 
+const ALLOWED_REPORT_ORIGINS = new Set([
+  'https://cardeiras93-a11y.github.io',
+]);
+
+function getCorsHeaders(request: Request): Record<string, string> {
+  const origin = request.headers.get('origin') || '';
+  if (
+    ALLOWED_REPORT_ORIGINS.has(origin) ||
+    origin.startsWith('http://localhost:') ||
+    origin.startsWith('http://127.0.0.1:')
+  ) {
+    return {
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'x-app-auth-token, Content-Type',
+      'Access-Control-Max-Age': '86400',
+      'Vary': 'Origin',
+    };
+  }
+  return {};
+}
+
+export async function OPTIONS(request: Request) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(request),
+  });
+}
+
 export async function GET(request: Request) {
+  const corsHeaders = getCorsHeaders(request);
   const authError = verifyApiAuth(request);
-  if (authError) return authError;
+  if (authError) {
+    Object.entries(corsHeaders).forEach(([k, v]) => authError.headers.set(k, v));
+    return authError;
+  }
 
   try {
     const { searchParams } = new URL(request.url);
@@ -170,11 +203,15 @@ export async function GET(request: Request) {
           'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
           'Pragma': 'no-cache',
           'Expires': '0',
+          ...corsHeaders,
         },
       }
     );
   } catch (err: any) {
-    return NextResponse.json({ error: err?.message || 'Erro no servidor' }, { status: 500 });
+    return NextResponse.json(
+      { error: err?.message || 'Erro no servidor' },
+      { status: 500, headers: corsHeaders }
+    );
   }
 }
 
