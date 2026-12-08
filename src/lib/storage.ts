@@ -28,11 +28,17 @@ export function safeSetLocalStorage(key: string, value: string): void {
     try {
       const legacyKeys = [
         'femperf_mobility_plans_v1',
+        'femperf_mobility_plans_v2',
         'femperf_mobility_plans_v3',
         'femperf_mobility_plans_v4',
         'femperf_mobility_plans_v5',
         'femperf_mobility_plans_v6',
+        'femperf_mobility_plans_v7',
+        'femperf_mobility_plans_v8',
+        'femperf_mobility_plans_v9',
+        'femperf_mobility_plans_v10',
         'femperf_athlete_plan_assignments_v1',
+        'femperf_athlete_plan_assignments_v2',
         'femperf_athlete_plan_assignments_v3',
         'femperf_athlete_plan_assignments_v4',
         'femperf_athlete_plan_assignments_v5',
@@ -40,11 +46,30 @@ export function safeSetLocalStorage(key: string, value: string): void {
         'femperf_athlete_plan_assignments_v7',
         'femperf_athlete_plan_assignments_v8',
         'femperf_athlete_plan_assignments_v9',
+        'femperf_reminder_settings_v1',
       ];
       legacyKeys.forEach((k) => localStorage.removeItem(k));
       localStorage.setItem(key, value);
-    } catch (retryErr) {
-      console.error(`[Storage] Failed to set ${key} even after cleanup:`, retryErr);
+    } catch {
+      // Second fallback for Safari/iOS 5MB UTF-16 quota: trim historical arrays to last 60 days instead of dropping everything
+      try {
+        if (value.startsWith('[')) {
+          const parsed = JSON.parse(value);
+          if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.date) {
+            const cutoff = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            const recent = parsed.filter((item: any) => !item?.date || item.date >= cutoff);
+            localStorage.setItem(key, JSON.stringify(recent));
+            return;
+          }
+        }
+        // If mobility plans cache is huge and blocks clinical entries, drop plans cache so wellness/rpe/hydration always persist
+        if (key !== 'femperf_mobility_plans_v11') {
+          localStorage.removeItem('femperf_mobility_plans_v11');
+          localStorage.setItem(key, value);
+        }
+      } catch (retryErr) {
+        console.error(`[Storage] Failed to set ${key} even after cleanup:`, retryErr);
+      }
     }
   }
 }
@@ -522,43 +547,42 @@ export async function syncCredentialsFromCloud(): Promise<boolean> {
 
       // 4b. Individual Fine Exemptions: Cloud is authoritative across all devices
       if (cloudIndividualFineExemptions && typeof cloudIndividualFineExemptions === 'object') {
-        localStorage.setItem(FINE_EXEMPTIONS_KEY, JSON.stringify(cloudIndividualFineExemptions));
+        safeSetLocalStorage(FINE_EXEMPTIONS_KEY, JSON.stringify(cloudIndividualFineExemptions));
       }
 
       // 5. Edited Profiles: Cloud is authoritative
       if (cloudEditedProfiles && typeof cloudEditedProfiles === 'object') {
-        localStorage.setItem(EDITED_PROFILES_KEY, JSON.stringify(cloudEditedProfiles));
+        safeSetLocalStorage(EDITED_PROFILES_KEY, JSON.stringify(cloudEditedProfiles));
       }
 
       // 6. Custom Athletes: Cloud list is authoritative
       if (cloudCustomAthletes && Array.isArray(cloudCustomAthletes)) {
-        localStorage.setItem(CUSTOM_ATHLETES_KEY, JSON.stringify(cloudCustomAthletes));
+        safeSetLocalStorage(CUSTOM_ATHLETES_KEY, JSON.stringify(cloudCustomAthletes));
       }
 
       // 7. Deleted Athletes: Cloud list is authoritative
       if (cloudDeletedAthletes && Array.isArray(cloudDeletedAthletes)) {
-        localStorage.setItem(DELETED_ATHLETES_KEY, JSON.stringify(cloudDeletedAthletes));
+        safeSetLocalStorage(DELETED_ATHLETES_KEY, JSON.stringify(cloudDeletedAthletes));
       }
 
       // 8. Inactive Athletes: Cloud list is authoritative (no stale merge!)
       if (cloudInactiveAthletes && Array.isArray(cloudInactiveAthletes)) {
-        localStorage.setItem(INACTIVE_ATHLETES_KEY, JSON.stringify(cloudInactiveAthletes));
+        safeSetLocalStorage(INACTIVE_ATHLETES_KEY, JSON.stringify(cloudInactiveAthletes));
       }
 
-      // 9. Reminder Config: Save to both v2 and v1 keys for 100% compatibility
+      // 9. Reminder Config: Save to active key
       if (cloudReminderConfig && typeof cloudReminderConfig === 'object') {
-        localStorage.setItem('femperf_reminder_settings_v2', JSON.stringify(cloudReminderConfig));
-        localStorage.setItem('femperf_reminder_settings_v1', JSON.stringify(cloudReminderConfig));
+        safeSetLocalStorage('femperf_reminder_settings_v2', JSON.stringify(cloudReminderConfig));
       }
 
       // 10. Deadline Config: Cloud is authoritative
       if (cloudDeadlineConfig && typeof cloudDeadlineConfig === 'object') {
-        localStorage.setItem(DEADLINE_SETTINGS_KEY, JSON.stringify(cloudDeadlineConfig));
+        safeSetLocalStorage(DEADLINE_SETTINGS_KEY, JSON.stringify(cloudDeadlineConfig));
       }
 
       // 11. Physio Attendance: Cloud is authoritative
       if (data.data.physioAttendance && typeof data.data.physioAttendance === 'object') {
-        localStorage.setItem('femperf_physio_attendance_status', JSON.stringify(data.data.physioAttendance));
+        safeSetLocalStorage('femperf_physio_attendance_status', JSON.stringify(data.data.physioAttendance));
       }
 
       // 12. Mobility Plans: Cloud sync (single active key only, prevents Safari quota bloat)
@@ -671,7 +695,7 @@ export async function saveMatchCustomizationsToCloud(updates: {
 
 let lastSyncTimestamp = 0;
 let activeSyncPromise: Promise<boolean> | null = null;
-const SYNC_THROTTLE_MS = 60000; // 60s throttle to protect monthly Netlify bandwidth & function credits
+const SYNC_THROTTLE_MS = 5000; // 5s debounce (Cloudflare D1 supports 5M reads/day free)
 
 export async function syncAllDataFromCloud(force = false): Promise<boolean> {
   if (typeof window === 'undefined') return false;
@@ -687,283 +711,283 @@ export async function syncAllDataFromCloud(force = false): Promise<boolean> {
 
   activeSyncPromise = (async () => {
     try {
-      // 1. Sync credentials, matches, and mobility library in parallel (much faster than sequential awaits)
-      await Promise.allSettled([
-        syncCredentialsFromCloud(),
-        syncMatchDataFromCloud(),
-        syncMobilityLibraryWithCloud(),
-      ]);
-
-      // 2. Sync training sessions & calendar schedule
-      try {
-        const res = await secureFetch(`/api/training-sessions?t=${Date.now()}`, { cache: 'no-store' });
-      const data = await res.json();
-      const remoteSessions = data?.sessions || data?.data?.sessions;
-      const remoteSchedule = data?.schedule || data?.data?.schedule;
-      if (remoteSessions || remoteSchedule) {
-        const localSessions = getStoredTrainingSessions();
-        const localSched = getStoredCalendarSchedule();
-        const mergedSessions: Record<string, TrainingSessionInfo> = { ...localSessions };
-        if (remoteSessions) {
-          Object.keys(remoteSessions).forEach((d) => {
-            const loc = localSessions[d];
-            const rem = remoteSessions[d];
-            if (!loc) {
-              mergedSessions[d] = rem;
-              return;
-            }
-            if (!rem) {
-              mergedSessions[d] = loc;
-              return;
-            }
-
-            const locTime = loc.updatedAt || 0;
-            const remTime = rem.updatedAt || 0;
-
-            const chosenOffset = (locTime > remTime ? loc.matchDayOffset : rem.matchDayOffset) || rem.matchDayOffset || loc.matchDayOffset;
-
-            // If remote is newer, equal, or local has no timestamp: remote is authoritative
-            if (remTime >= locTime || (!locTime && remTime)) {
-              mergedSessions[d] = {
-                ...loc,
-                ...rem,
-                matchDayOffset: chosenOffset,
-                gymStartTime: rem.gymStartTime || loc.gymStartTime || undefined,
-                gymEndTime: rem.gymEndTime || loc.gymEndTime || undefined,
-                gymDurationMin: rem.gymDurationMin || loc.gymDurationMin || undefined,
-              };
-            } else {
-              // Local is genuinely newer: preserve local customizations
-              mergedSessions[d] = {
-                ...rem,
-                ...loc,
-                matchDayOffset: chosenOffset,
-                gymStartTime: loc.gymStartTime || rem.gymStartTime || undefined,
-                gymEndTime: loc.gymEndTime || rem.gymEndTime || undefined,
-                gymDurationMin: loc.gymDurationMin || rem.gymDurationMin || undefined,
-              };
-            }
-          });
-        }
-        const mergedSched = { ...localSched, ...(remoteSchedule || {}) };
-        localStorage.setItem(TRAINING_SESSIONS_INFO_KEY, JSON.stringify(mergedSessions));
-        localStorage.setItem(TRAINING_CALENDAR_KEY, JSON.stringify(mergedSched));
-
-        const remoteWeeklyPlan = data?.weeklyPlan || data?.data?.weeklyPlan;
-        if (remoteWeeklyPlan && typeof remoteWeeklyPlan === 'object') {
-          const localPlanRaw = localStorage.getItem(WEEKLY_PLAN_METADATA_KEY);
-          const localPlan = localPlanRaw ? JSON.parse(localPlanRaw) : {};
-          const mergedPlan = { ...remoteWeeklyPlan, ...localPlan };
-          localStorage.setItem(WEEKLY_PLAN_METADATA_KEY, JSON.stringify(mergedPlan));
-        }
-
-        let hasLocalChangesToPush = false;
-        if (localSessions) {
-          Object.keys(localSessions).forEach((d) => {
-            const loc = localSessions[d];
-            const rem = remoteSessions?.[d];
-            if (loc?.updatedAt && rem?.updatedAt && loc.updatedAt > rem.updatedAt) {
-              hasLocalChangesToPush = true;
-            }
-          });
-        }
-
-        if (hasLocalChangesToPush) {
-          syncTrainingSessionsToCloud(mergedSessions).catch(() => {});
-        }
-
-        dispatchDataUpdatedEvent();
-      }
-    } catch {}
-
-    // 3. Sync Wellness Entries: Cloud is authoritative
-    try {
-      let items: any[] = [];
-      let cloudFetchOk = false;
-      try {
-        const res = await secureFetch(`/api/wellness?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
+      // Run all independent cloud fetches in PARALLEL so fresh devices (Physio/Admin/Athlete) load in <1s
+      const syncTrainingSessions = async () => {
+        try {
+          const res = await secureFetch(`/api/training-sessions?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return;
           const data = await res.json();
-          const parsed = data?.entries || data?.data;
-          if (Array.isArray(parsed)) {
-            items = parsed;
-            cloudFetchOk = true;
-          }
-        }
-      } catch (getErr) {
-        console.warn('Erro ao ler wellness da cloud:', getErr);
-      }
+          const remoteSessions = data?.sessions || data?.data?.sessions;
+          const remoteSchedule = data?.schedule || data?.data?.schedule;
+          if (remoteSessions || remoteSchedule) {
+            const localSessions = getStoredTrainingSessions();
+            const localSched = getStoredCalendarSchedule();
+            const mergedSessions: Record<string, TrainingSessionInfo> = { ...localSessions };
+            if (remoteSessions) {
+              Object.keys(remoteSessions).forEach((d) => {
+                const loc = localSessions[d];
+                const rem = remoteSessions[d];
+                if (!loc) {
+                  mergedSessions[d] = rem;
+                  return;
+                }
+                if (!rem) {
+                  mergedSessions[d] = loc;
+                  return;
+                }
+                const locTime = loc.updatedAt || 0;
+                const remTime = rem.updatedAt || 0;
+                const chosenOffset = (locTime > remTime ? loc.matchDayOffset : rem.matchDayOffset) || rem.matchDayOffset || loc.matchDayOffset;
+                if (remTime >= locTime || (!locTime && remTime)) {
+                  mergedSessions[d] = {
+                    ...loc,
+                    ...rem,
+                    matchDayOffset: chosenOffset,
+                    gymStartTime: rem.gymStartTime || loc.gymStartTime || undefined,
+                    gymEndTime: rem.gymEndTime || loc.gymEndTime || undefined,
+                    gymDurationMin: rem.gymDurationMin || loc.gymDurationMin || undefined,
+                  };
+                } else {
+                  mergedSessions[d] = {
+                    ...rem,
+                    ...loc,
+                    matchDayOffset: chosenOffset,
+                    gymStartTime: loc.gymStartTime || rem.gymStartTime || undefined,
+                    gymEndTime: loc.gymEndTime || rem.gymEndTime || undefined,
+                    gymDurationMin: loc.gymDurationMin || rem.gymDurationMin || undefined,
+                  };
+                }
+              });
+            }
+            const mergedSched = { ...localSched, ...(remoteSchedule || {}) };
+            safeSetLocalStorage(TRAINING_SESSIONS_INFO_KEY, JSON.stringify(mergedSessions));
+            safeSetLocalStorage(TRAINING_CALENDAR_KEY, JSON.stringify(mergedSched));
 
-      const local: WellnessEntry[] = JSON.parse(localStorage.getItem(WELLNESS_LOCAL_KEY) || '[]');
-      const map = new Map<string, WellnessEntry>();
-      const getKey = (item: WellnessEntry) => {
-        if (item.athleteId && item.date) return `${item.athleteId}_${item.date}`;
-        if (item.athleteName && item.date) return `${item.athleteName.toLowerCase().trim()}_${item.date}`;
-        return item.id || `wel_${Math.random()}`;
+            const remoteWeeklyPlan = data?.weeklyPlan || data?.data?.weeklyPlan;
+            if (remoteWeeklyPlan && typeof remoteWeeklyPlan === 'object') {
+              const localPlanRaw = localStorage.getItem(WEEKLY_PLAN_METADATA_KEY);
+              const localPlan = localPlanRaw ? JSON.parse(localPlanRaw) : {};
+              const mergedPlan = { ...remoteWeeklyPlan, ...localPlan };
+              safeSetLocalStorage(WEEKLY_PLAN_METADATA_KEY, JSON.stringify(mergedPlan));
+            }
+
+            let hasLocalChangesToPush = false;
+            if (localSessions) {
+              Object.keys(localSessions).forEach((d) => {
+                const loc = localSessions[d];
+                const rem = remoteSessions?.[d];
+                if (loc?.updatedAt && rem?.updatedAt && loc.updatedAt > rem.updatedAt) {
+                  hasLocalChangesToPush = true;
+                }
+              });
+            }
+
+            if (hasLocalChangesToPush) {
+              syncTrainingSessionsToCloud(mergedSessions).catch(() => {});
+            }
+          }
+        } catch {}
       };
 
-      if (Array.isArray(items) && items.length > 0) {
-        items.forEach((item) => {
-          map.set(getKey(item), item);
-        });
-      }
+      const syncWellness = async () => {
+        try {
+          let items: any[] = [];
+          let cloudFetchOk = false;
+          try {
+            const res = await secureFetch(`/api/wellness?t=${Date.now()}`, { cache: 'no-store' });
+            if (res.ok) {
+              const data = await res.json();
+              const parsed = data?.entries || data?.data;
+              if (Array.isArray(parsed)) {
+                items = parsed;
+                cloudFetchOk = true;
+              }
+            }
+          } catch (getErr) {
+            console.warn('Erro ao ler wellness da cloud:', getErr);
+          }
 
-      const unsyncedWellness: WellnessEntry[] = [];
-      local.forEach((localItem) => {
-        const key = getKey(localItem);
-        if (!map.has(key)) {
-          map.set(key, localItem);
-          if (cloudFetchOk && localItem.date) {
-            const diffMs = Math.abs(Date.now() - new Date(localItem.date).getTime());
-            if (diffMs <= 7 * 24 * 60 * 60 * 1000) {
-              unsyncedWellness.push(localItem);
+          const local: WellnessEntry[] = JSON.parse(localStorage.getItem(WELLNESS_LOCAL_KEY) || '[]');
+          const map = new Map<string, WellnessEntry>();
+          const getKey = (item: WellnessEntry) => {
+            if (item.athleteId && item.date) return `${item.athleteId}_${item.date}`;
+            if (item.athleteName && item.date) return `${item.athleteName.toLowerCase().trim()}_${item.date}`;
+            return item.id || `wel_${Math.random()}`;
+          };
+
+          if (Array.isArray(items) && items.length > 0) {
+            items.forEach((item) => {
+              map.set(getKey(item), item);
+            });
+          }
+
+          const unsyncedWellness: WellnessEntry[] = [];
+          local.forEach((localItem) => {
+            const key = getKey(localItem);
+            if (!map.has(key)) {
+              map.set(key, localItem);
+              if (cloudFetchOk && localItem.date) {
+                const diffMs = Math.abs(Date.now() - new Date(localItem.date).getTime());
+                if (diffMs <= 7 * 24 * 60 * 60 * 1000) {
+                  unsyncedWellness.push(localItem);
+                }
+              }
+            }
+          });
+
+          const merged = Array.from(map.values());
+          safeSetLocalStorage(WELLNESS_LOCAL_KEY, JSON.stringify(merged));
+
+          if (cloudFetchOk && unsyncedWellness.length > 0) {
+            for (const entry of unsyncedWellness) {
+              try {
+                await secureFetch('/api/wellness', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(entry),
+                  keepalive: true,
+                });
+              } catch {}
             }
           }
+        } catch (e) {
+          console.warn('Erro geral no sync de wellness:', e);
         }
-      });
-
-      const merged = Array.from(map.values());
-      safeSetLocalStorage(WELLNESS_LOCAL_KEY, JSON.stringify(merged));
-      dispatchDataUpdatedEvent();
-
-      if (cloudFetchOk && unsyncedWellness.length > 0) {
-        for (const entry of unsyncedWellness) {
-          try {
-            await secureFetch('/api/wellness', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(entry),
-              keepalive: true,
-            });
-          } catch {}
-        }
-      }
-    } catch (e) {
-      console.warn('Erro geral no sync de wellness:', e);
-    }
-
-    // 4. Sync RPE Entries: Cloud is authoritative
-    try {
-      let items: any[] = [];
-      let cloudFetchOk = false;
-      try {
-        const res = await secureFetch(`/api/rpe?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          const parsed = data?.entries || data?.data;
-          if (Array.isArray(parsed)) {
-            items = parsed;
-            cloudFetchOk = true;
-          }
-        }
-      } catch (getErr) {
-        console.warn('Erro ao ler rpe da cloud:', getErr);
-      }
-
-      const local: RPEEntry[] = JSON.parse(localStorage.getItem(RPE_LOCAL_KEY) || '[]');
-      const map = new Map<string, RPEEntry>();
-      const getKey = (item: RPEEntry) => {
-        const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
-        if (item.id) return item.id;
-        if (item.athleteId && item.date) return `${item.athleteId}_${item.date}_${sType}`;
-        if (item.athleteName && item.date) return `${item.athleteName.toLowerCase().trim()}_${item.date}_${sType}`;
-        return `rpe_${Math.random()}`;
       };
 
-      if (Array.isArray(items) && items.length > 0) {
-        items.forEach((item) => {
-          if (!item.sessionType && item.id?.includes('gym_lower')) {
-            item.sessionType = 'gym_lower';
+      const syncRpe = async () => {
+        try {
+          let items: any[] = [];
+          let cloudFetchOk = false;
+          try {
+            const res = await secureFetch(`/api/rpe?t=${Date.now()}`, { cache: 'no-store' });
+            if (res.ok) {
+              const data = await res.json();
+              const parsed = data?.entries || data?.data;
+              if (Array.isArray(parsed)) {
+                items = parsed;
+                cloudFetchOk = true;
+              }
+            }
+          } catch (getErr) {
+            console.warn('Erro ao ler rpe da cloud:', getErr);
           }
-          map.set(getKey(item), item);
-        });
-      }
 
-      const unsyncedRpe: RPEEntry[] = [];
-      local.forEach((localItem) => {
-        if (!localItem.sessionType && localItem.id?.includes('gym_lower')) {
-          localItem.sessionType = 'gym_lower';
-        }
-        const key = getKey(localItem);
-        if (!map.has(key)) {
-          map.set(key, localItem);
-          if (cloudFetchOk && localItem.date) {
-            const diffMs = Math.abs(Date.now() - new Date(localItem.date).getTime());
-            if (diffMs <= 7 * 24 * 60 * 60 * 1000) {
-              unsyncedRpe.push(localItem);
+          const local: RPEEntry[] = JSON.parse(localStorage.getItem(RPE_LOCAL_KEY) || '[]');
+          const map = new Map<string, RPEEntry>();
+          const getKey = (item: RPEEntry) => {
+            const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
+            if (item.id) return item.id;
+            if (item.athleteId && item.date) return `${item.athleteId}_${item.date}_${sType}`;
+            if (item.athleteName && item.date) return `${item.athleteName.toLowerCase().trim()}_${item.date}_${sType}`;
+            return `rpe_${Math.random()}`;
+          };
+
+          if (Array.isArray(items) && items.length > 0) {
+            items.forEach((item) => {
+              if (!item.sessionType && item.id?.includes('gym_lower')) {
+                item.sessionType = 'gym_lower';
+              }
+              map.set(getKey(item), item);
+            });
+          }
+
+          const unsyncedRpe: RPEEntry[] = [];
+          local.forEach((localItem) => {
+            if (!localItem.sessionType && localItem.id?.includes('gym_lower')) {
+              localItem.sessionType = 'gym_lower';
+            }
+            const key = getKey(localItem);
+            if (!map.has(key)) {
+              map.set(key, localItem);
+              if (cloudFetchOk && localItem.date) {
+                const diffMs = Math.abs(Date.now() - new Date(localItem.date).getTime());
+                if (diffMs <= 7 * 24 * 60 * 60 * 1000) {
+                  unsyncedRpe.push(localItem);
+                }
+              }
+            }
+          });
+
+          const merged = Array.from(map.values());
+          safeSetLocalStorage(RPE_LOCAL_KEY, JSON.stringify(merged));
+
+          if (cloudFetchOk && unsyncedRpe.length > 0) {
+            for (const entry of unsyncedRpe) {
+              try {
+                await secureFetch('/api/rpe', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(entry),
+                  keepalive: true,
+                });
+              } catch {}
             }
           }
+        } catch (e) {
+          console.warn('Erro geral no sync de rpe:', e);
         }
-      });
+      };
 
-      const merged = Array.from(map.values());
-      safeSetLocalStorage(RPE_LOCAL_KEY, JSON.stringify(merged));
-      dispatchDataUpdatedEvent();
-
-      if (cloudFetchOk && unsyncedRpe.length > 0) {
-        for (const entry of unsyncedRpe) {
-          try {
-            await secureFetch('/api/rpe', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(entry),
-              keepalive: true,
+      const syncHydration = async () => {
+        try {
+          const res = await secureFetch(`/api/hydration?t=${Date.now()}`, { cache: 'no-store' });
+          const data = res.ok ? await res.json() : null;
+          const items = data?.entries || data?.data;
+          if (res.ok && Array.isArray(items)) {
+            const local: HydrationEntry[] = JSON.parse(localStorage.getItem(HYDRATION_LOCAL_KEY) || '[]');
+            const map = new Map<string, HydrationEntry>();
+            const getKey = (item: HydrationEntry) => {
+              if (item.athleteId && item.date) return `${item.athleteId}_${item.date}`;
+              if (item.athleteName && item.date) return `${item.athleteName.toLowerCase().trim()}_${item.date}`;
+              return item.id || `hyd_${Math.random()}`;
+            };
+            items.forEach((item) => {
+              map.set(getKey(item), item);
             });
-          } catch {}
-        }
-      }
-    } catch (e) {
-      console.warn('Erro geral no sync de rpe:', e);
-    }
+            const unsyncedHyd: HydrationEntry[] = [];
+            local.forEach((localItem) => {
+              const key = getKey(localItem);
+              if (!map.has(key)) {
+                map.set(key, localItem);
+                if (localItem.date) {
+                  const diffMs = Math.abs(Date.now() - new Date(localItem.date).getTime());
+                  if (diffMs <= 3 * 24 * 60 * 60 * 1000) {
+                    unsyncedHyd.push(localItem);
+                  }
+                }
+              }
+            });
+            const merged = Array.from(map.values());
+            safeSetLocalStorage(HYDRATION_LOCAL_KEY, JSON.stringify(merged));
 
-    // 5. Sync Hydration Entries: Cloud is authoritative
-    try {
-      const res = await secureFetch(`/api/hydration?t=${Date.now()}`, { cache: 'no-store' });
-      const data = res.ok ? await res.json() : null;
-      const items = data?.entries || data?.data;
-      if (res.ok && Array.isArray(items)) {
-        const local: HydrationEntry[] = JSON.parse(localStorage.getItem(HYDRATION_LOCAL_KEY) || '[]');
-        const map = new Map<string, HydrationEntry>();
-        const getKey = (item: HydrationEntry) => {
-          if (item.athleteId && item.date) return `${item.athleteId}_${item.date}`;
-          if (item.athleteName && item.date) return `${item.athleteName.toLowerCase().trim()}_${item.date}`;
-          return item.id || `hyd_${Math.random()}`;
-        };
-        items.forEach((item) => {
-          map.set(getKey(item), item);
-        });
-        const unsyncedHyd: HydrationEntry[] = [];
-        local.forEach((localItem) => {
-          const key = getKey(localItem);
-          if (!map.has(key)) {
-            map.set(key, localItem);
-            if (localItem.date) {
-              const diffMs = Math.abs(Date.now() - new Date(localItem.date).getTime());
-              if (diffMs <= 3 * 24 * 60 * 60 * 1000) {
-                unsyncedHyd.push(localItem);
+            if (unsyncedHyd.length > 0) {
+              for (const entry of unsyncedHyd) {
+                try {
+                  await secureFetch('/api/hydration', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(entry),
+                    keepalive: true,
+                  });
+                } catch {}
               }
             }
           }
-        });
-        const merged = Array.from(map.values());
-        safeSetLocalStorage(HYDRATION_LOCAL_KEY, JSON.stringify(merged));
-        dispatchDataUpdatedEvent();
+        } catch {}
+      };
 
-        if (unsyncedHyd.length > 0) {
-          for (const entry of unsyncedHyd) {
-            try {
-              await secureFetch('/api/hydration', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(entry),
-                keepalive: true,
-              });
-            } catch {}
-          }
-        }
-      }
-    } catch {}
+      // Priority 1: clinical records + sessions + credentials ALL in parallel (sub-second sync on any device)
+      await Promise.allSettled([
+        syncWellness(),
+        syncRpe(),
+        syncHydration(),
+        syncTrainingSessions(),
+        syncCredentialsFromCloud(),
+        syncMatchDataFromCloud(),
+      ]);
 
+      dispatchDataUpdatedEvent();
       lastSyncTimestamp = Date.now();
       return true;
     } catch (e) {

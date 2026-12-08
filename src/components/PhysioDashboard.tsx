@@ -280,8 +280,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
     setSelectedAthleteIdForWeighing('');
   };
 
-  const loadData = async (targetDate: string = selectedDate) => {
-    // 1. Merge local storage cache into state (never wipe already-loaded cloud data)
+  const refreshFromLocalOnly = () => {
     const w = getWellnessLocally();
     const r = getRPELocally();
     const h = getHydrationLocally();
@@ -317,19 +316,25 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
     } catch {
       setAttendanceMap({});
     }
+  };
 
-    // 2. Fetch directly from cloud API for the targeted date with cache-busting
+  const loadData = async (targetDate: string = selectedDate) => {
+    // 1. Merge local storage cache into state (never wipe already-loaded cloud data)
+    refreshFromLocalOnly();
+
+    // 2. Fetch directly from cloud D1 API independently (Promise.allSettled so 1 error never blocks the others)
     try {
       const ts = Date.now();
-      const [wRes, rRes, hRes] = await Promise.all([
+      const [wSettled, rSettled, hSettled] = await Promise.allSettled([
         secureFetch(`/api/wellness?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
         secureFetch(`/api/rpe?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
         secureFetch(`/api/hydration?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
       ]);
 
-      if (rRes.ok) {
-        const rJson = await rRes.json();
-        if (Array.isArray(rJson.data) && rJson.data.length > 0) {
+      if (rSettled.status === 'fulfilled' && rSettled.value.ok) {
+        const rJson = await rSettled.value.json();
+        const rItems = Array.isArray(rJson?.data) ? rJson.data : (Array.isArray(rJson?.entries) ? rJson.entries : []);
+        if (rItems.length > 0) {
           setRpeList((prev) => {
             const map = new Map<string, RPEEntry>();
             prev.forEach((item) => {
@@ -337,7 +342,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
               const key = item.id || `${item.athleteId}-${item.date}-${sType}`;
               map.set(key, item);
             });
-            rJson.data.forEach((item: any) => {
+            rItems.forEach((item: any) => {
               const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
               const key = item.id || `${item.athleteId}-${item.date}-${sType}`;
               map.set(key, item);
@@ -347,16 +352,17 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
         }
       }
 
-      if (wRes.ok) {
-        const wJson = await wRes.json();
-        if (Array.isArray(wJson.data) && wJson.data.length > 0) {
+      if (wSettled.status === 'fulfilled' && wSettled.value.ok) {
+        const wJson = await wSettled.value.json();
+        const wItems = Array.isArray(wJson?.data) ? wJson.data : (Array.isArray(wJson?.entries) ? wJson.entries : []);
+        if (wItems.length > 0) {
           setWellnessList((prev) => {
             const map = new Map<string, WellnessEntry>();
             prev.forEach((item) => {
               const key = item.id || `${item.athleteId}-${item.date}`;
               map.set(key, item);
             });
-            wJson.data.forEach((item: any) => {
+            wItems.forEach((item: any) => {
               const key = item.id || `${item.athleteId}-${item.date}`;
               map.set(key, item);
             });
@@ -365,16 +371,17 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
         }
       }
 
-      if (hRes.ok) {
-        const hJson = await hRes.json();
-        if (Array.isArray(hJson.data) && hJson.data.length > 0) {
+      if (hSettled.status === 'fulfilled' && hSettled.value.ok) {
+        const hJson = await hSettled.value.json();
+        const hItems = Array.isArray(hJson?.data) ? hJson.data : (Array.isArray(hJson?.entries) ? hJson.entries : []);
+        if (hItems.length > 0) {
           setHydrationList((prev) => {
             const map = new Map<string, HydrationEntry>();
             prev.forEach((item) => {
               const key = item.id || `${item.athleteId}-${item.date}`;
               map.set(key, item);
             });
-            hJson.data.forEach((item: any) => {
+            hItems.forEach((item: any) => {
               const key = item.id || `${item.athleteId}-${item.date}`;
               map.set(key, item);
             });
@@ -382,6 +389,7 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
           });
         }
       }
+      setLastSyncTime(new Date());
     } catch (e) {
       console.warn('Erro ao carregar dados remotos do dia:', e);
     }
@@ -389,34 +397,34 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
 
   useEffect(() => {
     if (isOpen && isAuthenticated) {
+      let cancelled = false;
       setIsSyncingCloud(true);
-      loadData(selectedDate);
-      syncAllDataFromCloud(false)
+      Promise.allSettled([
+        loadData(selectedDate),
+        syncAllDataFromCloud(true),
+      ])
         .then(() => {
-          loadData(selectedDate);
-          setLastSyncTime(new Date());
+          if (!cancelled) {
+            refreshFromLocalOnly();
+            setLastSyncTime(new Date());
+          }
         })
         .finally(() => {
-          setIsSyncingCloud(false);
+          if (!cancelled) setIsSyncingCloud(false);
         });
 
-      // Auto-poll cloud every 3 minutes while dashboard is open (preserves monthly Netlify credits)
+      // Auto-poll cloud every 60 seconds while dashboard is open (Cloudflare D1 is free & instant)
       const intervalId = setInterval(() => {
         if (typeof document !== 'undefined' && !document.hidden) {
           loadData(selectedDate);
-          syncAllDataFromCloud().then(() => {
-            loadData(selectedDate);
-            setLastSyncTime(new Date());
-          });
         }
-      }, 180000);
+      }, 60000);
 
       const onFocusOrResume = () => {
         setIsSyncingCloud(true);
-        loadData(selectedDate);
-        syncAllDataFromCloud(false)
+        Promise.allSettled([loadData(selectedDate), syncAllDataFromCloud(false)])
           .then(() => {
-            loadData(selectedDate);
+            refreshFromLocalOnly();
             setLastSyncTime(new Date());
           })
           .finally(() => {
@@ -427,16 +435,18 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
       window.addEventListener('pageshow', onFocusOrResume);
 
       const handleDataUpdate = () => {
-        loadData(selectedDate);
+        refreshFromLocalOnly();
       };
 
       const handleCredsUpdate = () => {
-        loadData(selectedDate);
+        setAthletes(getDynamicAthletes());
+        refreshFromLocalOnly();
       };
 
       window.addEventListener('femperf_data_updated', handleDataUpdate);
       window.addEventListener('femperf_credentials_updated', handleCredsUpdate);
       return () => {
+        cancelled = true;
         clearInterval(intervalId);
         window.removeEventListener('focus', onFocusOrResume);
         window.removeEventListener('pageshow', onFocusOrResume);
@@ -503,13 +513,6 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
       setPinError('');
       setIsAuthenticated(true);
       setIsLoggingIn(false);
-      loadData();
-      syncAllDataFromCloud()
-        .then(() => {
-          loadData();
-          setLastSyncTime(new Date());
-        })
-        .catch(() => {});
     } else {
       setPinError('PIN da Fisioterapia incorreto. Tente novamente.');
       setPhysioPin('');
@@ -813,6 +816,13 @@ export const PhysioDashboard: React.FC<PhysioDashboardProps> = ({ isOpen, onClos
           <div className="flex items-center space-x-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs font-black text-emerald-400 animate-fade-in">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{pinSuccessMessage}</span>
+          </div>
+        )}
+
+        {isSyncingCloud && todaysWellness.length === 0 && todaysRpe.length === 0 && filteredHydration.length === 0 && (
+          <div className="flex items-center justify-center space-x-2 rounded-xl bg-teal-500/10 border border-teal-500/30 p-3 text-xs font-bold text-teal-300 animate-pulse">
+            <RefreshCw className="h-4 w-4 animate-spin text-teal-400 shrink-0" />
+            <span>A carregar registos clínicos da nuvem ({selectedDate})...</span>
           </div>
         )}
 

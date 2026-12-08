@@ -117,42 +117,66 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
     return today;
   });
 
-  const loadAllData = async (targetDate: string = selectedDate) => {
+  const mergeLocalIntoAdminState = (targetDate: string = selectedDate) => {
     const wLoc = getWellnessLocally();
     const rLoc = getRPELocally();
     const hLoc = getHydrationLocally();
 
-    setAllWellnessList([...wLoc]);
-    setAllRpeList([...rLoc]);
-    setAllHydrationList([...hLoc]);
+    setAllWellnessList((prev) => {
+      const map = new Map<string, WellnessEntry>();
+      prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+      wLoc.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+      const all = Array.from(map.values());
+      setWellnessList(all.filter((e) => e.date === targetDate));
+      return all;
+    });
+    setAllRpeList((prev) => {
+      const map = new Map<string, RPEEntry>();
+      prev.forEach((item) => {
+        const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
+        map.set(item.id || `${item.athleteId}-${item.date}-${sType}`, item);
+      });
+      rLoc.forEach((item) => {
+        const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
+        map.set(item.id || `${item.athleteId}-${item.date}-${sType}`, item);
+      });
+      const all = Array.from(map.values());
+      setRpeList(all.filter((e) => e.date === targetDate));
+      return all;
+    });
+    setAllHydrationList((prev) => {
+      const map = new Map<string, HydrationEntry>();
+      prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+      hLoc.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+      const all = Array.from(map.values());
+      setHydrationList(all.filter((e) => e.date === targetDate));
+      return all;
+    });
+  };
 
-    const wSel = wLoc.filter((e) => e.date === targetDate);
-    const rSel = rLoc.filter((e) => e.date === targetDate);
-    const hSel = hLoc.filter((e) => e.date === targetDate);
+  const loadAllData = async (targetDate: string = selectedDate) => {
+    mergeLocalIntoAdminState(targetDate);
 
-    setWellnessList(wSel);
-    setRpeList(rSel);
-    setHydrationList(hSel);
-
-    // Direct cloud query for targeted date to safeguard against any local storage quota lag
+    // Direct cloud D1 query for targeted date (Promise.allSettled so 1 error never blocks others, works even with empty/full localStorage)
     try {
       const ts = Date.now();
-      const [rRes, wRes, hRes] = await Promise.all([
+      const [rSettled, wSettled, hSettled] = await Promise.allSettled([
         secureFetch(`/api/rpe?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
         secureFetch(`/api/wellness?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
         secureFetch(`/api/hydration?date=${targetDate}&t=${ts}`, { cache: 'no-store' }),
       ]);
 
-      if (rRes.ok) {
-        const rJson = await rRes.json();
-        if (Array.isArray(rJson.data) && rJson.data.length > 0) {
+      if (rSettled.status === 'fulfilled' && rSettled.value.ok) {
+        const rJson = await rSettled.value.json();
+        const rItems = Array.isArray(rJson?.data) ? rJson.data : (Array.isArray(rJson?.entries) ? rJson.entries : []);
+        if (rItems.length > 0) {
           const mergeRpe = (prev: RPEEntry[]) => {
             const map = new Map<string, RPEEntry>();
             prev.forEach((item) => {
               const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
               map.set(item.id || `${item.athleteId}-${item.date}-${sType}`, item);
             });
-            rJson.data.forEach((item: any) => {
+            rItems.forEach((item: any) => {
               const sType = item.sessionType || (item.id && item.id.includes('gym_lower') ? 'gym_lower' : 'field');
               map.set(item.id || `${item.athleteId}-${item.date}-${sType}`, item);
             });
@@ -163,13 +187,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
         }
       }
 
-      if (wRes.ok) {
-        const wJson = await wRes.json();
-        if (Array.isArray(wJson.data) && wJson.data.length > 0) {
+      if (wSettled.status === 'fulfilled' && wSettled.value.ok) {
+        const wJson = await wSettled.value.json();
+        const wItems = Array.isArray(wJson?.data) ? wJson.data : (Array.isArray(wJson?.entries) ? wJson.entries : []);
+        if (wItems.length > 0) {
           const mergeWel = (prev: WellnessEntry[]) => {
             const map = new Map<string, WellnessEntry>();
             prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
-            wJson.data.forEach((item: any) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+            wItems.forEach((item: any) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
             return Array.from(map.values());
           };
           setWellnessList((prev) => mergeWel(prev.filter((e) => e.date === targetDate)));
@@ -177,19 +202,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
         }
       }
 
-      if (hRes.ok) {
-        const hJson = await hRes.json();
-        if (Array.isArray(hJson.data) && hJson.data.length > 0) {
+      if (hSettled.status === 'fulfilled' && hSettled.value.ok) {
+        const hJson = await hSettled.value.json();
+        const hItems = Array.isArray(hJson?.data) ? hJson.data : (Array.isArray(hJson?.entries) ? hJson.entries : []);
+        if (hItems.length > 0) {
           const mergeHyd = (prev: HydrationEntry[]) => {
             const map = new Map<string, HydrationEntry>();
             prev.forEach((item) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
-            hJson.data.forEach((item: any) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
+            hItems.forEach((item: any) => map.set(item.id || `${item.athleteId}-${item.date}`, item));
             return Array.from(map.values());
           };
           setHydrationList((prev) => mergeHyd(prev.filter((e) => e.date === targetDate)));
           setAllHydrationList((prev) => mergeHyd(prev));
         }
       }
+      setLastSyncTime(new Date());
     } catch {}
   };
 
@@ -735,36 +762,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
 
   useEffect(() => {
     if (isOpen && isAuthenticated) {
+      let cancelled = false;
       setIsSyncingCloud(true);
-      loadAllData(selectedDate);
-      syncAllDataFromCloud(false)
+      Promise.allSettled([
+        loadAllData(selectedDate),
+        syncAllDataFromCloud(true),
+      ])
         .then(() => {
-          loadAllData(selectedDate);
-          loadAllPins();
-          setLastSyncTime(new Date());
+          if (!cancelled) {
+            mergeLocalIntoAdminState(selectedDate);
+            loadAllPins();
+            setLastSyncTime(new Date());
+          }
         })
         .finally(() => {
-          setIsSyncingCloud(false);
+          if (!cancelled) setIsSyncingCloud(false);
         });
 
-      // Auto-poll cloud every 3 minutes while dashboard is open (preserves monthly Netlify credits)
+      // Auto-poll cloud every 60 seconds while dashboard is open
       const intervalId = setInterval(() => {
         if (typeof document !== 'undefined' && !document.hidden) {
           loadAllData(selectedDate);
-          syncAllDataFromCloud().then(() => {
-            loadAllData(selectedDate);
-            loadAllPins();
-            setLastSyncTime(new Date());
-          });
         }
-      }, 180000);
+      }, 60000);
 
       const onFocusOrResume = () => {
         setIsSyncingCloud(true);
-        loadAllData(selectedDate);
-        syncAllDataFromCloud(false)
+        Promise.allSettled([loadAllData(selectedDate), syncAllDataFromCloud(false)])
           .then(() => {
-            loadAllData(selectedDate);
+            mergeLocalIntoAdminState(selectedDate);
             loadAllPins();
             setLastSyncTime(new Date());
           })
@@ -776,18 +802,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
       window.addEventListener('pageshow', onFocusOrResume);
 
       const handleDataUpdate = () => {
-        loadAllData(selectedDate);
+        mergeLocalIntoAdminState(selectedDate);
       };
 
       const handleCredsUpdate = () => {
         loadAllPins();
         setAthletesList(getDynamicAthletes(true));
-        loadAllData(selectedDate);
+        mergeLocalIntoAdminState(selectedDate);
       };
 
       window.addEventListener('femperf_data_updated', handleDataUpdate);
       window.addEventListener('femperf_credentials_updated', handleCredsUpdate);
       return () => {
+        cancelled = true;
         clearInterval(intervalId);
         window.removeEventListener('focus', onFocusOrResume);
         window.removeEventListener('pageshow', onFocusOrResume);
@@ -819,8 +846,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
   const handleManualSyncCloudData = async () => {
     setIsSyncingCloud(true);
     try {
-      await syncAllDataFromCloud();
-      loadAllData(selectedDate);
+      await Promise.allSettled([
+        syncAllDataFromCloud(true),
+        loadAllData(selectedDate),
+      ]);
+      mergeLocalIntoAdminState(selectedDate);
       loadAllPins();
     } finally {
       setIsSyncingCloud(false);
@@ -1127,16 +1157,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
       setPinError('');
       setIsAuthenticated(true);
       setIsLoggingIn(false);
-      loadAllData(selectedDate);
-      loadAllPins();
-      // Sync full cloud data in background so login opens immediately without freezing
-      syncAllDataFromCloud()
-        .then(() => {
-          loadAllData(selectedDate);
-          loadAllPins();
-          setLastSyncTime(new Date());
-        })
-        .catch(() => {});
     } else {
       setPinError('Palavra-passe / PIN de Administrador incorreto. Tente novamente.');
       setAdminLoginPin('');
