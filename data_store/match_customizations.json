@@ -65,13 +65,36 @@
     "match_20261204_gvfc_fcp__sara alves": 28,
     "match_20261204_gvfc_fcp__faith": 0,
     "match_20261204_gvfc_fcp__izzy": 0,
-    "match_20261204_gvfc_fcp__carol": 0
+    "match_20261204_gvfc_fcp__carol": 0,
+    "match_20261211_gvfc_rio_ave__payton": 92,
+    "match_20261211_gvfc_rio_ave__sara t.": 88,
+    "match_20261211_gvfc_rio_ave__malta": 80,
+    "match_20261211_gvfc_rio_ave__chelsea": 78,
+    "match_20261211_gvfc_rio_ave__manu": 78,
+    "match_20261211_gvfc_rio_ave__nicole": 72,
+    "match_20261211_gvfc_rio_ave__meriva": 72,
+    "match_20261211_gvfc_rio_ave__ribeiro": 70,
+    "match_20261211_gvfc_rio_ave__ticha": 68,
+    "match_20261211_gvfc_rio_ave__serena": 65,
+    "match_20261211_gvfc_rio_ave__carlota": 65,
+    "match_20261211_gvfc_rio_ave__simães": 65,
+    "match_20261211_gvfc_rio_ave__marthe": 65,
+    "match_20261211_gvfc_rio_ave__magui": 60,
+    "match_20261211_gvfc_rio_ave__cartaxo": 46,
+    "match_20261211_gvfc_rio_ave__verónica": 46,
+    "match_20261211_gvfc_rio_ave__tita": 46,
+    "match_20261211_gvfc_rio_ave__sara alves": 30,
+    "match_20261211_gvfc_rio_ave__eva": 0,
+    "match_20261211_gvfc_rio_ave__faith": 0,
+    "match_20261211_gvfc_rio_ave__izzy": 0,
+    "match_20261211_gvfc_rio_ave__carol": 0
   },
   "categoryOverrides": {
     "match_20261121_gvfc_juveforce": "championship",
     "match_20261126_gvfc_vsc": "friendly",
-    "match_20261204_gvfc_fcp": "friendly"
+    "match_20261204_gvfc_fcp": "friendly",
+    "match_20261211_gvfc_rio_ave": "friendly"
   },
   "customMatches": [],
-  "updatedAt": 1796340000000
+  "updatedAt": 1797150000000
 }
