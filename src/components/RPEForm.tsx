@@ -64,6 +64,7 @@ export const RPEForm: React.FC<RPEFormProps> = ({
   );
 
   useEffect(() => {
+    const activeDeadlineType = sessionType === 'gym_lower' ? 'rpe_gym' : 'rpe';
     const refreshData = () => {
       const allSessions = getStoredTrainingSessions();
       setSessionsMap(allSessions);
@@ -73,7 +74,7 @@ export const RPEForm: React.FC<RPEFormProps> = ({
       const foundGym = localEntries.find((e) => e.date === todayStr && e.sessionType === 'gym_lower') || null;
       setFieldEntry(foundField);
       setGymEntry(foundGym);
-      setDeadlineCheck(isSubmissionPastDeadline(todayStr, 'rpe', activeAthlete.id));
+      setDeadlineCheck(isSubmissionPastDeadline(todayStr, activeDeadlineType, activeAthlete.id));
     };
 
     refreshData();
@@ -116,7 +117,7 @@ export const RPEForm: React.FC<RPEFormProps> = ({
       window.removeEventListener('femperf_data_updated', refreshData);
       window.removeEventListener('storage', refreshData);
     };
-  }, [todayStr, activeAthlete.id]);
+  }, [todayStr, activeAthlete.id, sessionType]);
 
   // Auto-revert to field session if lower body gym is not active
   useEffect(() => {
@@ -178,7 +179,11 @@ export const RPEForm: React.FC<RPEFormProps> = ({
     const matchDayOffset = currSession?.matchDayOffset || 'MD-3';
     const translatedComments = comments.trim() ? translateTextToPortuguese(comments.trim()) : undefined;
 
-    const currentDeadlineCheck = isSubmissionPastDeadline(today, 'rpe', activeAthlete.id);
+    const currentDeadlineCheck = isSubmissionPastDeadline(
+      today,
+      targetSessionType === 'gym_lower' ? 'rpe_gym' : 'rpe',
+      activeAthlete.id
+    );
     const isSubmissionLate = Boolean(
       currentDeadlineCheck.hasDeadline &&
       currentDeadlineCheck.isPast &&

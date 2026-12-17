@@ -2087,7 +2087,7 @@ export interface EffectiveDeadlineResult {
 
 export function getEffectiveDeadlineForDate(
   dateStr: string,
-  questionnaireType: 'wellness' | 'rpe' | 'hydration' = 'wellness'
+  questionnaireType: 'wellness' | 'rpe' | 'rpe_gym' | 'hydration' = 'wellness'
 ): EffectiveDeadlineResult {
   // Pesagem (Pré e Pós-Treino) NUNCA tem restrições de horários
   if (questionnaireType === 'hydration') {
@@ -2131,7 +2131,7 @@ export function getEffectiveDeadlineForDate(
       sourceDescription: 'Sem limite ativo para Wellness',
     };
   }
-  if (questionnaireType === 'rpe' && !config.applyToRpe) {
+  if ((questionnaireType === 'rpe' || questionnaireType === 'rpe_gym') && !config.applyToRpe) {
     return {
       hasDeadline: false,
       deadlineTime: '23:59',
@@ -2172,6 +2172,53 @@ export function getEffectiveDeadlineForDate(
 
   const isTrainingDay = !isMatchDay && dayType === 'training';
   const isRestDay = !isMatchDay && dayType === 'rest';
+
+  // 0. PSE Ginásio (Membros Inferiores): o prazo nunca pode ser anterior a gymEndTime + 2h (mínimo 18:00 se sem hora de fim)
+  if (questionnaireType === 'rpe_gym') {
+    const parseTimeToMin = (t?: string): number | null => {
+      if (!t || !t.includes(':')) return null;
+      const [h, m] = t.split(':').map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    };
+    const formatMinToTime = (total: number): string => {
+      const clamped = Math.max(0, Math.min(1439, total));
+      return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+    };
+
+    const rpeBaseStr =
+      (config.customDateDeadlinesRpe && config.customDateDeadlinesRpe[dateStr]) ||
+      session?.customDeadlineRpe ||
+      (isMatchDay ? (config.rpeMatchTime || '18:30') : (config.rpeRegularTime || '14:00'));
+    const rpeBaseMin = parseTimeToMin(rpeBaseStr) ?? 840;
+
+    let gymEndMin = parseTimeToMin(session?.gymEndTime);
+    if (gymEndMin === null) {
+      const gymStartMin = parseTimeToMin(session?.gymStartTime);
+      if (gymStartMin !== null) {
+        gymEndMin = gymStartMin + (Number(session?.gymDurationMin) || 60);
+      }
+    }
+    const relAfter = Math.max(120, Number(config.rpeRelativeMinutesAfter) || 120);
+    const gymDeadlineMin = gymEndMin !== null ? gymEndMin + relAfter : 18 * 60;
+    const finalMin = Math.max(rpeBaseMin, gymDeadlineMin);
+    const finalTime = formatMinToTime(finalMin);
+
+    return {
+      hasDeadline: true,
+      deadlineTime: finalTime,
+      isMatchDay,
+      isTrainingDay,
+      isRestDay,
+      isCustom: false,
+      isRelativeToSession: gymEndMin !== null,
+      sessionStartTime: session?.gymStartTime || session?.startTime,
+      sourceDescription:
+        gymEndMin !== null
+          ? `PSE Ginásio MMII (Fim ${formatMinToTime(gymEndMin)} +${Math.round(relAfter / 60)}h: ${finalTime})`
+          : `PSE Ginásio MMII (${finalTime})`,
+    };
+  }
 
   // 1. Specific custom deadline for this date and questionnaireType
   let customDeadline: string | undefined = undefined;
@@ -2316,30 +2363,31 @@ export interface DeadlineCheckResult {
 export function isAthleteAuthorizedForLateSubmission(
   athleteId: string,
   dateStr?: string,
-  questionnaireType: 'wellness' | 'rpe' | 'hydration' = 'wellness'
+  questionnaireType: 'wellness' | 'rpe' | 'rpe_gym' | 'hydration' = 'wellness'
 ): boolean {
   if (!athleteId) return false;
   const config = getStoredDeadlineConfig();
   const auths = config.athleteLateAuthorizations || {};
+  const matchesType = (authType?: string) =>
+    !authType ||
+    authType === 'all' ||
+    authType === questionnaireType ||
+    (questionnaireType === 'rpe_gym' && authType === 'rpe');
 
   // 1. Check date-specific authorization: `${athleteId}_${dateStr}`
   if (dateStr) {
     const dateKey = `${athleteId}_${dateStr}`;
     const dateAuth = auths[dateKey];
-    if (dateAuth) {
-      if (!dateAuth.questionnaireType || dateAuth.questionnaireType === 'all' || dateAuth.questionnaireType === questionnaireType) {
-        return true;
-      }
+    if (dateAuth && matchesType(dateAuth.questionnaireType)) {
+      return true;
     }
   }
 
   // 2. Check permanent / general authorization: athleteId
   const permAuth = auths[athleteId];
   if (permAuth) {
-    if (!permAuth.date || !dateStr || permAuth.date === dateStr) {
-      if (!permAuth.questionnaireType || permAuth.questionnaireType === 'all' || permAuth.questionnaireType === questionnaireType) {
-        return true;
-      }
+    if ((!permAuth.date || !dateStr || permAuth.date === dateStr) && matchesType(permAuth.questionnaireType)) {
+      return true;
     }
   }
 
@@ -2393,7 +2441,7 @@ export function getAllAthleteLateAuthorizations(): LateSubmissionAuthorization[]
 
 export function isSubmissionPastDeadline(
   dateStr: string,
-  questionnaireType: 'wellness' | 'rpe' | 'hydration' = 'wellness',
+  questionnaireType: 'wellness' | 'rpe' | 'rpe_gym' | 'hydration' = 'wellness',
   athleteId?: string
 ): DeadlineCheckResult {
   // Pesagem (Pré e Pós-Treino) NUNCA tem restrições de horários
