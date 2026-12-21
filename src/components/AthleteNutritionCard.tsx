@@ -5,7 +5,10 @@ import { Athlete } from '@/lib/types';
 import {
   AthleteNutritionRecord,
   getNutritionForAthlete,
+  getLatestNutritionEntry,
+  getLatestBodyMetrics,
   getStatusStyle,
+  getStatusFromSkf,
   SKF_THRESHOLDS,
   NutritionStatusLevel,
 } from '@/lib/nutritionData';
@@ -78,30 +81,37 @@ export const AthleteNutritionCard: React.FC<AthleteNutritionCardProps> = ({ athl
     );
   }
 
-  // Current November (or latest) evaluation
+  // Current December (or latest available, e.g. November fallback for Manu) evaluation
+  const dec = record.history.december;
   const nov = record.history.november;
   const out = record.history.october;
   const set = record.history.september;
   const ago = record.history.august;
 
-  const currentWeight = nov?.weight ?? record.augustWeightKg;
+  const latest = getLatestNutritionEntry(record);
+  const bodyMetrics = getLatestBodyMetrics(record);
+
+  const currentWeight = bodyMetrics.weight;
   const targetWeight = record.targetWeightKg;
   const weightDiff = currentWeight - targetWeight;
-  const currentFatPct = nov?.fatMassPct !== undefined ? nov.fatMassPct * 100 : record.augustFatMassPct * 100;
-  const currentMuscleKg = nov?.muscleMassKg ?? record.augustMuscleMassKg;
-  const currentSkf = nov?.skf ?? null;
-  const currentStatus: NutritionStatusLevel = nov?.status ?? 'Adequada';
+  const currentFatPct = bodyMetrics.fatMassPct * 100;
+  const currentMuscleKg = bodyMetrics.muscleMassKg;
+  const currentSkf = latest.entry?.skf ?? null;
+  const currentStatus: NutritionStatusLevel =
+    latest.entry?.status ?? getStatusFromSkf(currentSkf);
   const statusStyle = getStatusStyle(currentStatus);
 
-  // Compute Delta (Ago vs Nov)
+  // Compute Delta (Ago vs Latest)
   const initialSkf = ago?.skf ?? null;
   const skfDelta = initialSkf !== null && currentSkf !== null ? currentSkf - initialSkf : null;
+  const deltaTargetShort = latest.monthKey === 'december' ? 'Dez' : latest.shortLabelPt.split(' ')[0];
 
   const months = [
-    { label: 'Agosto', data: ago },
-    { label: 'Setembro', data: set },
-    { label: 'Outubro', data: out },
-    { label: 'Novembro', data: nov, isCurrent: true },
+    { key: 'august', label: 'Agosto', data: ago, isCurrent: latest.monthKey === 'august' },
+    { key: 'september', label: 'Setembro', data: set, isCurrent: latest.monthKey === 'september' },
+    { key: 'october', label: 'Outubro', data: out, isCurrent: latest.monthKey === 'october' },
+    { key: 'november', label: 'Novembro', data: nov, isCurrent: latest.monthKey === 'november' },
+    { key: 'december', label: 'Dezembro', data: dec, isCurrent: latest.monthKey === 'december' },
   ];
 
   return (
@@ -145,7 +155,7 @@ export const AthleteNutritionCard: React.FC<AthleteNutritionCardProps> = ({ athl
           </div>
           <div className="flex items-center space-x-1">
             <span className="text-slate-500 font-bold">Última Avaliação:</span>
-            <span className="font-mono font-extrabold text-emerald-400">Novembro 2026</span>
+            <span className="font-mono font-extrabold text-emerald-400">{latest.monthLabelPt}</span>
           </div>
           <div className="flex items-center space-x-1">
             <span className="text-slate-500 font-bold">Meta Clube:</span>
@@ -251,7 +261,7 @@ export const AthleteNutritionCard: React.FC<AthleteNutritionCardProps> = ({ athl
           </div>
           {skfDelta !== null && (
             <div className="flex items-center space-x-2">
-              <span className="text-xs text-slate-400">Evolução Ago &rarr; Nov:</span>
+              <span className="text-xs text-slate-400">Evolução Ago &rarr; {deltaTargetShort}:</span>
               <span
                 className={`px-2.5 py-1 rounded-xl font-mono text-xs font-black flex items-center space-x-1 ${
                   skfDelta <= 0
@@ -272,8 +282,8 @@ export const AthleteNutritionCard: React.FC<AthleteNutritionCardProps> = ({ athl
           )}
         </div>
 
-        {/* 4-Month Step Visualizer */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        {/* 5-Month Step Visualizer */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {months.map((m) => {
             const val = m.data?.skf;
             const status = m.data?.status ?? 'Adequada';

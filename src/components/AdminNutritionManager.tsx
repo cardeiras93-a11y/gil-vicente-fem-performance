@@ -6,6 +6,8 @@ import {
   TEAM_MONTHLY_AVERAGES,
   getStoredNutritionRecords,
   saveStoredNutritionRecords,
+  getLatestNutritionEntry,
+  getLatestBodyMetrics,
   getStatusStyle,
   getStatusFromSkf,
   NutritionStatusLevel,
@@ -60,6 +62,7 @@ export const AdminNutritionManager: React.FC = () => {
     | 'set'
     | 'out'
     | 'nov'
+    | 'dez'
     | 'status'
     | 'evolution';
 
@@ -76,17 +79,17 @@ export const AdminNutritionManager: React.FC = () => {
   };
   const [editFormData, setEditFormData] = useState<{
     targetWeightKg: number;
-    novWeight: number;
-    novSkf: number;
-    novFatPct: number;
-    novMuscleKg: number;
+    decWeight: number;
+    decSkf: string;
+    decFatPct: number;
+    decMuscleKg: number;
     notes: string;
   }>({
     targetWeightKg: 0,
-    novWeight: 0,
-    novSkf: 0,
-    novFatPct: 0,
-    novMuscleKg: 0,
+    decWeight: 0,
+    decSkf: '',
+    decFatPct: 0,
+    decMuscleKg: 0,
     notes: '',
   });
 
@@ -125,8 +128,9 @@ export const AdminNutritionManager: React.FC = () => {
         return false;
       }
 
-      // Status filter (based on November / latest status)
-      const currentStatus = r.history.november?.status || 'Adequada';
+      // Status filter (based on December / latest available status)
+      const latest = getLatestNutritionEntry(r);
+      const currentStatus = latest.entry?.status || getStatusFromSkf(latest.entry?.skf);
       if (statusFilter !== 'all' && currentStatus !== statusFilter) {
         return false;
       }
@@ -137,32 +141,45 @@ export const AdminNutritionManager: React.FC = () => {
 
   const sortedRecords = useMemo(() => {
     return [...filteredRecords].sort((a, b) => {
-      const novA = a.history.november;
-      const novB = b.history.november;
-      const curWeightA = novA?.weight ?? a.augustWeightKg;
-      const curWeightB = novB?.weight ?? b.augustWeightKg;
+      const latestA = getLatestNutritionEntry(a);
+      const latestB = getLatestNutritionEntry(b);
+      const bodyA = getLatestBodyMetrics(a);
+      const bodyB = getLatestBodyMetrics(b);
+
+      const curWeightA = bodyA.weight;
+      const curWeightB = bodyB.weight;
       const diffA = curWeightA - a.targetWeightKg;
       const diffB = curWeightB - b.targetWeightKg;
-      const fatA = novA?.fatMassPct !== undefined ? novA.fatMassPct * 100 : a.augustFatMassPct * 100;
-      const fatB = novB?.fatMassPct !== undefined ? novB.fatMassPct * 100 : b.augustFatMassPct * 100;
-      const muscleA = novA?.muscleMassKg ?? a.augustMuscleMassKg;
-      const muscleB = novB?.muscleMassKg ?? b.augustMuscleMassKg;
-      const agoA = a.history.august?.weight ?? a.augustWeightKg;
-      const agoB = b.history.august?.weight ?? b.augustWeightKg;
-      const setA = a.history.september?.weight ?? 0;
-      const setB = b.history.september?.weight ?? 0;
-      const outA = a.history.october?.weight ?? 0;
-      const outB = b.history.october?.weight ?? 0;
+      const fatA = bodyA.fatMassPct * 100;
+      const fatB = bodyB.fatMassPct * 100;
+      const muscleA = bodyA.muscleMassKg;
+      const muscleB = bodyB.muscleMassKg;
+      const agoA = a.history.august?.skf ?? -1;
+      const agoB = b.history.august?.skf ?? -1;
+      const setA = a.history.september?.skf ?? -1;
+      const setB = b.history.september?.skf ?? -1;
+      const outA = a.history.october?.skf ?? -1;
+      const outB = b.history.october?.skf ?? -1;
+      const novA = a.history.november?.skf ?? -1;
+      const novB = b.history.november?.skf ?? -1;
+      const dezA = a.history.december?.skf ?? -1;
+      const dezB = b.history.december?.skf ?? -1;
       const statusWeight: Record<NutritionStatusLevel, number> = {
         'Adequada': 1,
         'Atenção': 2,
         'Alerta': 3,
         'Risco': 4,
       };
-      const statusA = statusWeight[novA?.status || 'Adequada'] || 0;
-      const statusB = statusWeight[novB?.status || 'Adequada'] || 0;
-      const deltaA = (novA?.skf && a.history.august?.skf) ? novA.skf - a.history.august.skf : 0;
-      const deltaB = (novB?.skf && b.history.august?.skf) ? novB.skf - b.history.august.skf : 0;
+      const statusA = statusWeight[latestA.entry?.status || getStatusFromSkf(latestA.entry?.skf)] || 0;
+      const statusB = statusWeight[latestB.entry?.status || getStatusFromSkf(latestB.entry?.skf)] || 0;
+      const deltaA =
+        latestA.entry?.skf != null && a.history.august?.skf != null
+          ? latestA.entry.skf - a.history.august.skf
+          : 0;
+      const deltaB =
+        latestB.entry?.skf != null && b.history.august?.skf != null
+          ? latestB.entry.skf - b.history.august.skf
+          : 0;
 
       let comp = 0;
       if (sortField === 'jogadora') {
@@ -188,7 +205,9 @@ export const AdminNutritionManager: React.FC = () => {
       } else if (sortField === 'out') {
         comp = outA - outB;
       } else if (sortField === 'nov') {
-        comp = (novA?.weight || 0) - (novB?.weight || 0);
+        comp = novA - novB;
+      } else if (sortField === 'dez') {
+        comp = dezA - dezB;
       } else if (sortField === 'status') {
         comp = statusA - statusB;
       } else if (sortField === 'evolution') {
@@ -198,6 +217,35 @@ export const AdminNutritionManager: React.FC = () => {
       return sortDirection === 'asc' ? comp : -comp;
     });
   }, [filteredRecords, sortField, sortDirection]);
+
+  // Live monthly averages (updates December live when edited in modal)
+  const monthlyAverages = useMemo(() => {
+    const decVals = records
+      .map((r) => r.history.december?.skf)
+      .filter((v): v is number => typeof v === 'number' && !isNaN(v) && v > 0);
+    const liveDecAvg =
+      decVals.length > 0 ? Number((decVals.reduce((s, v) => s + v, 0) / decVals.length).toFixed(1)) : 87.6;
+
+    return TEAM_MONTHLY_AVERAGES.map((m) => {
+      if (m.monthKey === 'december' && decVals.length > 0) {
+        return {
+          ...m,
+          averageSkf: liveDecAvg,
+          totalEvaluated: decVals.length,
+          status: getStatusFromSkf(liveDecAvg),
+        };
+      }
+      return m;
+    });
+  }, [records]);
+
+  const seasonReduction = useMemo(() => {
+    const first = monthlyAverages[0]?.averageSkf ?? 98.4;
+    const latest = monthlyAverages[monthlyAverages.length - 1]?.averageSkf ?? 87.6;
+    const diff = latest - first;
+    const pct = first > 0 ? (diff / first) * 100 : 0;
+    return { diff, pct };
+  }, [monthlyAverages]);
 
   // Squad Summary Stats
   const squadStats = useMemo(() => {
@@ -209,16 +257,17 @@ export const AdminNutritionManager: React.FC = () => {
     let deltaCount = 0;
 
     records.forEach((r) => {
-      const status = r.history.november?.status || 'Adequada';
+      const latest = getLatestNutritionEntry(r);
+      const status = latest.entry?.status || getStatusFromSkf(latest.entry?.skf);
       if (status === 'Adequada') countAdequada++;
       else if (status === 'Atenção') countAtencao++;
       else if (status === 'Alerta') countAlerta++;
       else if (status === 'Risco') countRisco++;
 
       const ago = r.history.august?.skf;
-      const nov = r.history.november?.skf;
-      if (ago !== undefined && ago !== null && nov !== undefined && nov !== null) {
-        totalDelta += nov - ago;
+      const cur = latest.entry?.skf;
+      if (ago !== undefined && ago !== null && cur !== undefined && cur !== null) {
+        totalDelta += cur - ago;
         deltaCount++;
       }
     });
@@ -238,13 +287,14 @@ export const AdminNutritionManager: React.FC = () => {
   // Open Edit Modal for an athlete
   const handleOpenDetail = (record: AthleteNutritionRecord) => {
     setSelectedAthlete(record);
-    const nov = record.history.november;
+    const dec = record.history.december;
+    const body = getLatestBodyMetrics(record);
     setEditFormData({
       targetWeightKg: record.targetWeightKg,
-      novWeight: nov?.weight ?? record.augustWeightKg,
-      novSkf: nov?.skf ?? 0,
-      novFatPct: nov?.fatMassPct !== undefined ? nov.fatMassPct * 100 : record.augustFatMassPct * 100,
-      novMuscleKg: nov?.muscleMassKg ?? record.augustMuscleMassKg,
+      decWeight: body.weight,
+      decSkf: dec?.skf != null ? String(dec.skf) : '',
+      decFatPct: Number((body.fatMassPct * 100).toFixed(1)),
+      decMuscleKg: body.muscleMassKg,
       notes: record.notes || '',
     });
     setIsEditing(false);
@@ -255,18 +305,20 @@ export const AdminNutritionManager: React.FC = () => {
     e.preventDefault();
     if (!selectedAthlete) return;
 
-    const newSkf = Number(editFormData.novSkf);
-    const newStatus = getStatusFromSkf(newSkf);
+    const trimmedSkf = editFormData.decSkf.trim();
+    const parsedSkf = trimmedSkf === '' ? null : Number(trimmedSkf);
+    const validSkf = parsedSkf !== null && !isNaN(parsedSkf) && parsedSkf > 0 ? parsedSkf : null;
+    const newStatus = validSkf !== null ? getStatusFromSkf(validSkf) : undefined;
 
     const updatedRecords = records.map((r) => {
       if (r.athleteId === selectedAthlete.athleteId) {
-        const updatedNov = {
-          ...r.history.november,
-          weight: Number(editFormData.novWeight),
-          skf: newSkf,
-          fatMassPct: Number(editFormData.novFatPct) / 100,
-          muscleMassKg: Number(editFormData.novMuscleKg),
-          status: newStatus,
+        const updatedDec = {
+          ...r.history.december,
+          weight: Number(editFormData.decWeight),
+          skf: validSkf,
+          fatMassPct: Number(editFormData.decFatPct) / 100,
+          muscleMassKg: Number(editFormData.decMuscleKg),
+          ...(newStatus ? { status: newStatus } : {}),
         };
 
         return {
@@ -275,7 +327,7 @@ export const AdminNutritionManager: React.FC = () => {
           notes: editFormData.notes,
           history: {
             ...r.history,
-            november: updatedNov,
+            december: updatedDec,
           },
         };
       }
@@ -307,11 +359,12 @@ export const AdminNutritionManager: React.FC = () => {
       'SKF Set (mm)',
       'SKF Out (mm)',
       'SKF Nov (mm)',
-      'Status Nov',
-      'Peso Nov (kg)',
-      '% MG Nov',
-      'MM Nov (kg)',
-      'Delta SKF (Ago->Nov)',
+      'SKF Dez (mm)',
+      'Status Atual',
+      'Peso Atual (kg)',
+      '% MG Atual',
+      'MM Atual (kg)',
+      'Delta SKF (Ago->Atual)',
       'Notas',
     ];
 
@@ -320,9 +373,12 @@ export const AdminNutritionManager: React.FC = () => {
       const set = r.history.september;
       const out = r.history.october;
       const nov = r.history.november;
+      const dec = r.history.december;
+      const latest = getLatestNutritionEntry(r);
+      const body = getLatestBodyMetrics(r);
       const delta =
-        typeof ago?.skf === 'number' && typeof nov?.skf === 'number'
-          ? (nov.skf - ago.skf).toFixed(1)
+        typeof ago?.skf === 'number' && typeof latest.entry?.skf === 'number'
+          ? (latest.entry.skf - ago.skf).toFixed(1)
           : '';
 
       return [
@@ -339,10 +395,11 @@ export const AdminNutritionManager: React.FC = () => {
         set?.skf != null ? set.skf.toFixed(1) : '',
         out?.skf != null ? out.skf.toFixed(1) : '',
         nov?.skf != null ? nov.skf.toFixed(1) : '',
-        nov?.status || '',
-        nov?.weight !== undefined ? nov.weight.toFixed(1) : '',
-        nov?.fatMassPct !== undefined ? (nov.fatMassPct * 100).toFixed(1) : '',
-        nov?.muscleMassKg !== undefined ? nov.muscleMassKg.toFixed(1) : '',
+        dec?.skf != null ? dec.skf.toFixed(1) : '',
+        latest.entry?.status || '',
+        body.weight.toFixed(1),
+        (body.fatMassPct * 100).toFixed(1),
+        body.muscleMassKg.toFixed(1),
         delta,
         `"${r.notes || ''}"`,
       ].join(',');
@@ -415,22 +472,41 @@ export const AdminNutritionManager: React.FC = () => {
             </div>
             <div className="flex items-center space-x-2 text-xs font-mono">
               <span className="text-slate-400">Redução Total da Época:</span>
-              <span className="text-emerald-400 font-extrabold flex items-center">
-                <TrendingDown className="h-3.5 w-3.5 mr-0.5" /> -12.6 mm (-12.8%)
+              <span
+                className={`font-extrabold flex items-center ${
+                  seasonReduction.diff <= 0 ? 'text-emerald-400' : 'text-rose-400'
+                }`}
+              >
+                {seasonReduction.diff <= 0 ? (
+                  <TrendingDown className="h-3.5 w-3.5 mr-0.5" />
+                ) : (
+                  <TrendingUp className="h-3.5 w-3.5 mr-0.5" />
+                )}{' '}
+                {seasonReduction.diff > 0
+                  ? `+${seasonReduction.diff.toFixed(1)}`
+                  : seasonReduction.diff.toFixed(1)}{' '}
+                mm ({seasonReduction.pct > 0 ? `+${seasonReduction.pct.toFixed(1)}` : seasonReduction.pct.toFixed(1)}%)
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {TEAM_MONTHLY_AVERAGES.map((m) => {
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {monthlyAverages.map((m) => {
               const style = getStatusStyle(m.status);
+              const isLatest = m.monthKey === 'december';
               return (
                 <div
                   key={m.monthKey}
-                  className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 hover:border-slate-700 transition-all"
+                  className={`rounded-xl border p-3 transition-all ${
+                    isLatest
+                      ? 'border-emerald-500/50 bg-emerald-950/20 ring-1 ring-emerald-500/30'
+                      : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                  }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-bold text-slate-400">
-                    <span>{m.monthLabelPt}</span>
+                    <span className={isLatest ? 'text-emerald-400 font-black' : ''}>
+                      {m.monthLabelPt}
+                    </span>
                     <span className="text-[10px] text-slate-500 font-mono">
                       n={m.totalEvaluated}
                     </span>
@@ -447,6 +523,11 @@ export const AdminNutritionManager: React.FC = () => {
                     >
                       {m.status}
                     </span>
+                    {isLatest && (
+                      <span className="text-[9px] font-black text-emerald-400 bg-emerald-500/20 px-1.5 py-0.5 rounded">
+                        Atual
+                      </span>
+                    )}
                   </div>
                 </div>
               );
@@ -753,7 +834,7 @@ export const AdminNutritionManager: React.FC = () => {
                 <th
                   onClick={() => handleSort('ago')}
                   className="py-3 px-2 text-center text-slate-500 cursor-pointer hover:text-white transition-colors group"
-                  title="Ordenar por Peso em Agosto"
+                  title="Ordenar por ∑8SKF em Agosto"
                 >
                   <div className="flex items-center justify-center space-x-1">
                     <span>Ago</span>
@@ -772,7 +853,7 @@ export const AdminNutritionManager: React.FC = () => {
                 <th
                   onClick={() => handleSort('set')}
                   className="py-3 px-2 text-center text-slate-500 cursor-pointer hover:text-white transition-colors group"
-                  title="Ordenar por Peso em Setembro"
+                  title="Ordenar por ∑8SKF em Setembro"
                 >
                   <div className="flex items-center justify-center space-x-1">
                     <span>Set</span>
@@ -791,7 +872,7 @@ export const AdminNutritionManager: React.FC = () => {
                 <th
                   onClick={() => handleSort('out')}
                   className="py-3 px-2 text-center text-slate-500 cursor-pointer hover:text-white transition-colors group"
-                  title="Ordenar por Peso em Outubro"
+                  title="Ordenar por ∑8SKF em Outubro"
                 >
                   <div className="flex items-center justify-center space-x-1">
                     <span>Out</span>
@@ -809,12 +890,31 @@ export const AdminNutritionManager: React.FC = () => {
 
                 <th
                   onClick={() => handleSort('nov')}
-                  className="py-3 px-2 text-center text-emerald-400 cursor-pointer hover:text-emerald-300 transition-colors group"
-                  title="Ordenar por Peso em Novembro (Atual)"
+                  className="py-3 px-2 text-center text-slate-500 cursor-pointer hover:text-white transition-colors group"
+                  title="Ordenar por ∑8SKF em Novembro"
                 >
                   <div className="flex items-center justify-center space-x-1">
-                    <span>Nov (Atual)</span>
+                    <span>Nov</span>
                     {sortField === 'nov' ? (
+                      sortDirection === 'asc' ? (
+                        <ArrowUp className="h-3 w-3 text-emerald-400 shrink-0" />
+                      ) : (
+                        <ArrowDown className="h-3 w-3 text-emerald-400 shrink-0" />
+                      )
+                    ) : (
+                      <ArrowUpDown className="h-3 w-3 text-slate-600 group-hover:text-slate-400 shrink-0 opacity-50 group-hover:opacity-100 transition-opacity" />
+                    )}
+                  </div>
+                </th>
+
+                <th
+                  onClick={() => handleSort('dez')}
+                  className="py-3 px-2 text-center text-emerald-400 cursor-pointer hover:text-emerald-300 transition-colors group"
+                  title="Ordenar por ∑8SKF em Dezembro (Atual)"
+                >
+                  <div className="flex items-center justify-center space-x-1">
+                    <span>Dez (Atual)</span>
+                    {sortField === 'dez' ? (
                       sortDirection === 'asc' ? (
                         <ArrowUp className="h-3 w-3 text-emerald-400 shrink-0" />
                       ) : (
@@ -869,23 +969,28 @@ export const AdminNutritionManager: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-medium text-slate-200">
               {sortedRecords.map((r) => {
+                const dec = r.history.december;
                 const nov = r.history.november;
                 const out = r.history.october;
                 const set = r.history.september;
                 const ago = r.history.august;
 
-                const currentWeight = nov?.weight ?? r.augustWeightKg;
+                const latest = getLatestNutritionEntry(r);
+                const body = getLatestBodyMetrics(r);
+
+                const currentWeight = body.weight;
                 const weightDiff = currentWeight - r.targetWeightKg;
-                const currentFatPct =
-                  nov?.fatMassPct !== undefined ? nov.fatMassPct * 100 : r.augustFatMassPct * 100;
-                const currentMuscle = nov?.muscleMassKg ?? r.augustMuscleMassKg;
-                const currentSkf = nov?.skf ?? null;
-                const currentStatus: NutritionStatusLevel = nov?.status || 'Adequada';
+                const currentFatPct = body.fatMassPct * 100;
+                const currentMuscle = body.muscleMassKg;
+                const decSkf = dec?.skf ?? null;
+                const latestSkf = latest.entry?.skf ?? null;
+                const currentStatus: NutritionStatusLevel =
+                  latest.entry?.status || getStatusFromSkf(latestSkf);
                 const statusStyle = getStatusStyle(currentStatus);
 
                 const agoSkf = ago?.skf ?? null;
                 const deltaSkf =
-                  agoSkf !== null && currentSkf !== null ? currentSkf - agoSkf : null;
+                  agoSkf !== null && latestSkf !== null ? latestSkf - agoSkf : null;
 
                 return (
                   <tr
@@ -970,9 +1075,14 @@ export const AdminNutritionManager: React.FC = () => {
                       {out?.skf != null ? out.skf.toFixed(1) : '—'}
                     </td>
 
-                    {/* Histórico SKF Nov (Atual) */}
+                    {/* Histórico SKF Nov */}
+                    <td className="py-2.5 px-2 text-center font-mono text-slate-400">
+                      {nov?.skf != null ? nov.skf.toFixed(1) : '—'}
+                    </td>
+
+                    {/* Histórico SKF Dez (Atual) */}
                     <td className="py-2.5 px-2 text-center font-mono font-black text-emerald-300 bg-emerald-500/5">
-                      {currentSkf !== null ? currentSkf.toFixed(1) : '—'}
+                      {decSkf !== null ? decSkf.toFixed(1) : '—'}
                     </td>
 
                     {/* Status Badge */}
@@ -1069,79 +1179,89 @@ export const AdminNutritionManager: React.FC = () => {
             {/* Content: View Mode vs Edit Mode */}
             {!isEditing ? (
               <div className="space-y-4">
-                {/* 4-Month Progression Strip */}
+                {/* 5-Month Progression Strip */}
                 <div>
                   <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
                     Histórico Mensal de Pregas (∑8SKF):
                   </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {[
-                      { label: 'Agosto', data: selectedAthlete.history.august },
-                      { label: 'Setembro', data: selectedAthlete.history.september },
-                      { label: 'Outubro', data: selectedAthlete.history.october },
-                      {
-                        label: 'Novembro',
-                        data: selectedAthlete.history.november,
-                        isCurrent: true,
-                      },
-                    ].map((m) => {
-                      const status = m.data?.status || 'Adequada';
-                      const style = getStatusStyle(status);
-                      return (
-                        <div
-                          key={m.label}
-                          className={`rounded-xl border p-3 ${
-                            m.isCurrent
-                              ? 'border-emerald-500/40 bg-emerald-950/20 ring-1 ring-emerald-500/30'
-                              : 'border-slate-800 bg-slate-900/60'
-                          }`}
-                        >
-                          <div className="text-[10px] font-bold text-slate-400">{m.label}</div>
-                          <div className="mt-1 flex items-baseline space-x-1">
-                            <span className="text-lg font-black font-mono text-white">
-                              {m.data?.skf != null ? m.data.skf.toFixed(1) : '—'}
-                            </span>
-                            <span className="text-[10px] text-slate-500">mm</span>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    {(() => {
+                      const latestModal = getLatestNutritionEntry(selectedAthlete);
+                      return [
+                        { key: 'august', label: 'Agosto', data: selectedAthlete.history.august },
+                        { key: 'september', label: 'Setembro', data: selectedAthlete.history.september },
+                        { key: 'october', label: 'Outubro', data: selectedAthlete.history.october },
+                        { key: 'november', label: 'Novembro', data: selectedAthlete.history.november },
+                        { key: 'december', label: 'Dezembro', data: selectedAthlete.history.december },
+                      ].map((m) => {
+                        const isCurrent = latestModal.monthKey === m.key;
+                        const status = m.data?.status || getStatusFromSkf(m.data?.skf);
+                        const style = getStatusStyle(status);
+                        return (
+                          <div
+                            key={m.label}
+                            className={`rounded-xl border p-3 ${
+                              isCurrent
+                                ? 'border-emerald-500/40 bg-emerald-950/20 ring-1 ring-emerald-500/30'
+                                : 'border-slate-800 bg-slate-900/60'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
+                              <span className={isCurrent ? 'text-emerald-400 font-black' : ''}>
+                                {m.label}
+                              </span>
+                              {isCurrent && (
+                                <span className="text-[8px] font-black text-emerald-400 bg-emerald-500/20 px-1 py-0.5 rounded">
+                                  Atual
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-1 flex items-baseline space-x-1">
+                              <span className="text-lg font-black font-mono text-white">
+                                {m.data?.skf != null ? m.data.skf.toFixed(1) : '—'}
+                              </span>
+                              <span className="text-[10px] text-slate-500">mm</span>
+                            </div>
+                            {m.data?.skf != null && (
+                              <span
+                                className={`inline-block mt-1 text-[9px] font-black uppercase px-1.5 py-0.5 rounded border ${style.bg} ${style.border} ${style.text}`}
+                              >
+                                {status}
+                              </span>
+                            )}
                           </div>
-                          {m.data?.skf != null && (
-                            <span
-                              className={`inline-block mt-1 text-[9px] font-black uppercase px-1.5 py-0.5 rounded border ${style.bg} ${style.border} ${style.text}`}
-                            >
-                              {status}
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
+                        );
+                      });
+                    })()}
                   </div>
                 </div>
 
                 {/* Key Metrics Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-                    <span className="text-[10px] font-bold text-slate-400 block">Peso Atual</span>
-                    <span className="text-lg font-black font-mono text-white">
-                      {(selectedAthlete.history.november?.weight ?? selectedAthlete.augustWeightKg).toFixed(1)} kg
-                    </span>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-                    <span className="text-[10px] font-bold text-slate-400 block">Peso Alvo</span>
-                    <span className="text-lg font-black font-mono text-cyan-300">
-                      {selectedAthlete.targetWeightKg.toFixed(1)} kg
-                    </span>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-                    <span className="text-[10px] font-bold text-slate-400 block">% Massa Gorda</span>
-                    <span className="text-lg font-black font-mono text-rose-300">
-                      {(
-                        (selectedAthlete.history.november?.fatMassPct !== undefined
-                          ? selectedAthlete.history.november.fatMassPct
-                          : selectedAthlete.augustFatMassPct) * 100
-                      ).toFixed(1)}
-                      %
-                    </span>
-                  </div>
-                </div>
+                {(() => {
+                  const modalBody = getLatestBodyMetrics(selectedAthlete);
+                  return (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                        <span className="text-[10px] font-bold text-slate-400 block">Peso Atual</span>
+                        <span className="text-lg font-black font-mono text-white">
+                          {modalBody.weight.toFixed(1)} kg
+                        </span>
+                      </div>
+                      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                        <span className="text-[10px] font-bold text-slate-400 block">Peso Alvo</span>
+                        <span className="text-lg font-black font-mono text-cyan-300">
+                          {selectedAthlete.targetWeightKg.toFixed(1)} kg
+                        </span>
+                      </div>
+                      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                        <span className="text-[10px] font-bold text-slate-400 block">% Massa Gorda</span>
+                        <span className="text-lg font-black font-mono text-rose-300">
+                          {(modalBody.fatMassPct * 100).toFixed(1)}%
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Notes */}
                 {selectedAthlete.notes && (
@@ -1172,14 +1292,14 @@ export const AdminNutritionManager: React.FC = () => {
 
                   <div>
                     <label className="text-[11px] font-bold text-slate-300 block mb-1">
-                      Peso Atual Nov (kg):
+                      Peso Atual Dez (kg):
                     </label>
                     <input
                       type="number"
                       step="0.1"
-                      value={editFormData.novWeight}
+                      value={editFormData.decWeight}
                       onChange={(e) =>
-                        setEditFormData({ ...editFormData, novWeight: Number(e.target.value) })
+                        setEditFormData({ ...editFormData, decWeight: Number(e.target.value) })
                       }
                       className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-500"
                     />
@@ -1187,14 +1307,15 @@ export const AdminNutritionManager: React.FC = () => {
 
                   <div>
                     <label className="text-[11px] font-bold text-slate-300 block mb-1">
-                      ∑8SKF Novembro (mm):
+                      ∑8SKF Dezembro (mm):
                     </label>
                     <input
                       type="number"
                       step="0.1"
-                      value={editFormData.novSkf}
+                      placeholder="Sem avaliação"
+                      value={editFormData.decSkf}
                       onChange={(e) =>
-                        setEditFormData({ ...editFormData, novSkf: Number(e.target.value) })
+                        setEditFormData({ ...editFormData, decSkf: e.target.value })
                       }
                       className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono font-bold text-emerald-300 focus:outline-none focus:border-emerald-500"
                     />
@@ -1207,9 +1328,9 @@ export const AdminNutritionManager: React.FC = () => {
                     <input
                       type="number"
                       step="0.1"
-                      value={editFormData.novFatPct}
+                      value={editFormData.decFatPct}
                       onChange={(e) =>
-                        setEditFormData({ ...editFormData, novFatPct: Number(e.target.value) })
+                        setEditFormData({ ...editFormData, decFatPct: Number(e.target.value) })
                       }
                       className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono font-bold text-rose-300 focus:outline-none focus:border-emerald-500"
                     />
@@ -1222,9 +1343,9 @@ export const AdminNutritionManager: React.FC = () => {
                     <input
                       type="number"
                       step="0.1"
-                      value={editFormData.novMuscleKg}
+                      value={editFormData.decMuscleKg}
                       onChange={(e) =>
-                        setEditFormData({ ...editFormData, novMuscleKg: Number(e.target.value) })
+                        setEditFormData({ ...editFormData, decMuscleKg: Number(e.target.value) })
                       }
                       className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono font-bold text-indigo-300 focus:outline-none focus:border-emerald-500"
                     />
