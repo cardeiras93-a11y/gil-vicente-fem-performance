@@ -1,4 +1,4 @@
-import { Athlete, AthletePosition, WellnessEntry, RPEEntry, HydrationEntry, TrainingSessionInfo, QuestionnaireDeadlinesConfig, LateSubmissionAuthorization, IndividualFineExemption } from './types';
+import { Athlete, AthletePosition, WellnessEntry, RPEEntry, HydrationEntry, TrainingSessionInfo, QuestionnaireDeadlinesConfig, LateSubmissionAuthorization, IndividualFineExemption, ChristmasWkConfig } from './types';
 import { INITIAL_ATHLETES, KNOWN_BASELINE_ATHLETE_PINS } from './data';
 import { secureFetch } from './authGuard';
 import { getAllMatches } from '@/data/matchRegistry';
@@ -585,6 +585,11 @@ export async function syncCredentialsFromCloud(): Promise<boolean> {
         safeSetLocalStorage('femperf_physio_attendance_status', JSON.stringify(data.data.physioAttendance));
       }
 
+      // 11b. Christmas WK Fines Config: Cloud is authoritative
+      if (data.data.christmasWkConfig && typeof data.data.christmasWkConfig === 'object') {
+        safeSetLocalStorage(CHRISTMAS_WK_CONFIG_KEY, JSON.stringify(data.data.christmasWkConfig));
+      }
+
       // 12. Mobility Plans: Cloud sync (single active key only, prevents Safari quota bloat)
       if (data.data.mobilityPlans && Array.isArray(data.data.mobilityPlans) && data.data.mobilityPlans.length > 0) {
         safeSetLocalStorage('femperf_mobility_plans_v11', JSON.stringify(data.data.mobilityPlans));
@@ -1079,6 +1084,54 @@ export function setPhysioPin(pin: string): void {
 }
 
 const FINES_ENABLED_DAYS_KEY = 'femperf_fines_enabled_days';
+const CHRISTMAS_WK_CONFIG_KEY = 'femperf_christmas_wk_config_v1';
+
+export const DEFAULT_CHRISTMAS_WK_CONFIG: ChristmasWkConfig = {
+  finePerSession: 5,
+  dates: ['2026-12-22', '2026-12-23', '2026-12-26'],
+  overrides: {},
+};
+
+export function getStoredChristmasWkConfig(): ChristmasWkConfig {
+  if (typeof window === 'undefined') return { ...DEFAULT_CHRISTMAS_WK_CONFIG, overrides: {} };
+  try {
+    const raw = localStorage.getItem(CHRISTMAS_WK_CONFIG_KEY);
+    if (!raw) return { ...DEFAULT_CHRISTMAS_WK_CONFIG, overrides: {} };
+    const parsed = JSON.parse(raw);
+    return {
+      finePerSession: Number.isFinite(Number(parsed?.finePerSession)) ? Math.max(0, Number(parsed.finePerSession)) : 5,
+      dates: Array.isArray(parsed?.dates) ? parsed.dates : [...DEFAULT_CHRISTMAS_WK_CONFIG.dates],
+      overrides: parsed?.overrides && typeof parsed.overrides === 'object' ? parsed.overrides : {},
+    };
+  } catch {
+    return { ...DEFAULT_CHRISTMAS_WK_CONFIG, overrides: {} };
+  }
+}
+
+export async function saveChristmasWkConfig(config: ChristmasWkConfig): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  const sanitized: ChristmasWkConfig = {
+    finePerSession: Number.isFinite(Number(config.finePerSession)) ? Math.max(0, Number(config.finePerSession)) : 5,
+    dates: Array.from(new Set((config.dates || []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))).sort(),
+    overrides: config.overrides && typeof config.overrides === 'object' ? config.overrides : {},
+  };
+  try {
+    safeSetLocalStorage(CHRISTMAS_WK_CONFIG_KEY, JSON.stringify(sanitized));
+    window.dispatchEvent(new Event('femperf_credentials_updated'));
+    window.dispatchEvent(new Event('femperf_fines_updated'));
+
+    const res = await secureFetch('/api/credentials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ christmasWkConfig: sanitized }),
+      keepalive: true,
+    });
+    return res.ok;
+  } catch (e) {
+    console.error('Erro ao guardar configuração de Treinos de Natal:', e);
+    return false;
+  }
+}
 
 export interface DayFineConfig {
   wellness: boolean;   // Aplica multa por falta de Wellness

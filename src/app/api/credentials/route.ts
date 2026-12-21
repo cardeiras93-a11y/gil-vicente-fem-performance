@@ -387,6 +387,14 @@ export async function POST(request: Request) {
     if (body.reminderConfig !== undefined) {
       current.reminderConfig = body.reminderConfig;
     }
+    if (body.christmasWkConfig !== undefined && body.christmasWkConfig && typeof body.christmasWkConfig === 'object') {
+      const inc = body.christmasWkConfig;
+      current.christmasWkConfig = {
+        finePerSession: Number.isFinite(Number(inc.finePerSession)) ? Math.max(0, Number(inc.finePerSession)) : 5,
+        dates: Array.isArray(inc.dates) ? Array.from(new Set(inc.dates.filter((d: any) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))).sort() : ['2026-12-22', '2026-12-23', '2026-12-26'],
+        overrides: inc.overrides && typeof inc.overrides === 'object' ? inc.overrides : {},
+      };
+    }
     if (body.deadlineConfig !== undefined) {
       const incoming = body.deadlineConfig || {};
       let postWellnessMatch = incoming.wellnessMatchTime;

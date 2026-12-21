@@ -129,6 +129,12 @@ export interface FailedDateDetail {
   subtotalFines: number;
 }
 
+export interface ChristmasWkConfig {
+  finePerSession: number; // Multa editável por treino de Natal não cumprido (default: 5 €)
+  dates: string[]; // Datas YYYY-MM-DD dos treinos de Natal (default: 22/12, 23/12, 26/12)
+  overrides: Record<string, 'done' | 'missed' | 'exempt'>; // `${athleteId}_${date}` -> estado manual
+}
+
 export interface AthleteComplianceReport {
   athleteId: string;
   athleteName: string;
@@ -136,6 +142,9 @@ export interface AthleteComplianceReport {
   missingRpeCount: number;
   missingRpeGymCount: number;
   missingHydrationCount: number;
+  missingChristmasWkCount?: number;
+  christmasWkFineEuros?: number;
+  missedChristmasDates?: { date: string; isManual: boolean; fineEuros: number }[];
   totalFails: number;
   totalFineEuros: number;
   failedDates: FailedDateDetail[];

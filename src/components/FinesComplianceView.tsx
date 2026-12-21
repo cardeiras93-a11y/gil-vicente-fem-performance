@@ -9,6 +9,7 @@ import {
   Athlete,
   IndividualFineExemption,
   TrainingSessionInfo,
+  ChristmasWkConfig,
 } from '@/lib/types';
 import { getDynamicAthletes } from '@/lib/storage';
 import { useLanguage } from '@/context/LanguageContext';
@@ -34,6 +35,8 @@ import {
   approveWellnessSubmission,
   approveRPESubmission,
   waiveFineForAllAthletes,
+  getStoredChristmasWkConfig,
+  saveChristmasWkConfig,
 } from '@/lib/storage';
 import { secureFetch } from '@/lib/authGuard';
 import {
@@ -88,22 +91,80 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
   const [expandedAthleteId, setExpandedAthleteId] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
 
-  // Sub-navigation state: 'table' | 'calendar' | 'summary' | 'all'
-  const [finesSubTab, setFinesSubTab] = useState<'table' | 'calendar' | 'summary' | 'all'>(() => {
+  // Sub-navigation state: 'table' | 'christmas' | 'calendar' | 'summary' | 'all'
+  const [finesSubTab, setFinesSubTab] = useState<'table' | 'christmas' | 'calendar' | 'summary' | 'all'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('femperf_fines_sub_tab');
-      if (saved === 'table' || saved === 'calendar' || saved === 'summary' || saved === 'all') {
+      if (saved === 'table' || saved === 'christmas' || saved === 'calendar' || saved === 'summary' || saved === 'all') {
         return saved;
       }
     }
     return 'table';
   });
 
-  const handleSubTabChange = (tab: 'table' | 'calendar' | 'summary' | 'all') => {
+  const handleSubTabChange = (tab: 'table' | 'christmas' | 'calendar' | 'summary' | 'all') => {
     setFinesSubTab(tab);
     if (typeof window !== 'undefined') {
       localStorage.setItem('femperf_fines_sub_tab', tab);
     }
+  };
+
+  // Christmas Holiday WK Trainings fine config (default: 5 € / missed WK, editable & cloud-synced in D1)
+  const [christmasWkConfig, setChristmasWkConfig] = useState<ChristmasWkConfig>(() => getStoredChristmasWkConfig());
+  const [newChristmasDateInput, setNewChristmasDateInput] = useState<string>('2026-12-28');
+
+  const updateChristmasWkConfig = (next: ChristmasWkConfig) => {
+    setChristmasWkConfig(next);
+    saveChristmasWkConfig(next).catch(() => {});
+  };
+
+  const handleChristmasFineRateChange = (val: number) => {
+    const clean = Math.max(0, Number.isFinite(val) ? val : 0);
+    updateChristmasWkConfig({ ...christmasWkConfig, finePerSession: clean });
+  };
+
+  const handleCycleChristmasStatus = (athleteId: string, dateStr: string) => {
+    const key = `${athleteId}_${dateStr}`;
+    const curr = christmasWkConfig.overrides[key];
+    const nextOverrides = { ...christmasWkConfig.overrides };
+    // Cycle: Auto (undefined) -> missed (❌ +5€) -> done (✅ 0€) -> exempt (⚪ 0€) -> Auto (delete)
+    if (!curr) {
+      nextOverrides[key] = 'missed';
+    } else if (curr === 'missed') {
+      nextOverrides[key] = 'done';
+    } else if (curr === 'done') {
+      nextOverrides[key] = 'exempt';
+    } else {
+      delete nextOverrides[key];
+    }
+    updateChristmasWkConfig({ ...christmasWkConfig, overrides: nextOverrides });
+  };
+
+  const handleSetChristmasStatus = (athleteId: string, dateStr: string, status: 'done' | 'missed' | 'exempt' | 'auto') => {
+    const key = `${athleteId}_${dateStr}`;
+    const nextOverrides = { ...christmasWkConfig.overrides };
+    if (status === 'auto') {
+      delete nextOverrides[key];
+    } else {
+      nextOverrides[key] = status;
+    }
+    updateChristmasWkConfig({ ...christmasWkConfig, overrides: nextOverrides });
+  };
+
+  const handleAddChristmasDate = () => {
+    if (!newChristmasDateInput || !/^\d{4}-\d{2}-\d{2}$/.test(newChristmasDateInput)) return;
+    if (christmasWkConfig.dates.includes(newChristmasDateInput)) return;
+    updateChristmasWkConfig({
+      ...christmasWkConfig,
+      dates: [...christmasWkConfig.dates, newChristmasDateInput].sort(),
+    });
+  };
+
+  const handleRemoveChristmasDate = (dateStr: string) => {
+    updateChristmasWkConfig({
+      ...christmasWkConfig,
+      dates: christmasWkConfig.dates.filter((d) => d !== dateStr),
+    });
   };
 
   // Saved manual calendar schedule overrides (dateStr -> 'training' | 'match' | 'rest')
@@ -191,12 +252,14 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
     setFinesEnabledDays(getStoredFinesEnabledDays());
     setFineExemptions(getStoredFineExemptions());
     setSessionsMap(getStoredTrainingSessions());
+    setChristmasWkConfig(getStoredChristmasWkConfig());
 
     const handleDataUpdate = () => {
       setManualDayTypes(getStoredCalendarSchedule());
       setFinesEnabledDays(getStoredFinesEnabledDays());
       setFineExemptions(getStoredFineExemptions());
       setSessionsMap(getStoredTrainingSessions());
+      setChristmasWkConfig(getStoredChristmasWkConfig());
     };
 
     window.addEventListener('femperf_credentials_updated', handleDataUpdate);
@@ -771,8 +834,32 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
         return true;
       });
 
-      const totalFails = missingWellnessCount + missingRpeCount + missingRpeGymCount + missingHydrationCount;
-      const totalFineEuros = totalFails * finePerFault;
+      // Christmas WK training compliance for dates in the selected month
+      const christmasDatesInMonth = (christmasWkConfig.dates || []).filter((d) => d.startsWith(selectedMonth));
+      const missedChristmasDates: { date: string; isManual: boolean; fineEuros: number }[] = [];
+      christmasDatesInMonth.forEach((wkDate) => {
+        const ov = christmasWkConfig.overrides?.[`${ath.id}_${wkDate}`];
+        if (ov === 'done' || ov === 'exempt') return;
+        if (ov === 'missed') {
+          missedChristmasDates.push({ date: wkDate, isManual: true, fineEuros: christmasWkConfig.finePerSession });
+          return;
+        }
+        // Auto mode: only penalize after the WK day has passed (wkDate < todayStr) and athlete did not submit RPE on that WK day
+        if (wkDate < todayStr) {
+          const submittedRpeOnWk = rpeList.some(
+            (r) => r.date === wkDate && (r.athleteId === ath.id || r.athleteName === ath.name) && r.approvalStatus !== 'rejected'
+          );
+          if (!submittedRpeOnWk) {
+            missedChristmasDates.push({ date: wkDate, isManual: false, fineEuros: christmasWkConfig.finePerSession });
+          }
+        }
+      });
+
+      const missingChristmasWkCount = missedChristmasDates.length;
+      const christmasWkFineEuros = missingChristmasWkCount * (christmasWkConfig.finePerSession || 0);
+
+      const totalFails = missingWellnessCount + missingRpeCount + missingRpeGymCount + missingHydrationCount + missingChristmasWkCount;
+      const totalFineEuros = (missingWellnessCount + missingRpeCount + missingRpeGymCount + missingHydrationCount) * finePerFault + christmasWkFineEuros;
 
       return {
         athleteId: ath.id,
@@ -781,13 +868,16 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
         missingRpeCount,
         missingRpeGymCount,
         missingHydrationCount,
+        missingChristmasWkCount,
+        christmasWkFineEuros,
+        missedChristmasDates,
         totalFails,
         totalFineEuros,
         failedDates,
         waivedFines,
       };
     }).sort((a, b) => b.totalFineEuros - a.totalFineEuros);
-  }, [athletes, pastAndTodayFineActiveDates, wellnessList, rpeList, hydrationList, finePerFault, finesConfigMap, finesEnabledDays, dayTypesMap, sessionsMap, fineExemptions, selectedMonth]);
+  }, [athletes, pastAndTodayFineActiveDates, wellnessList, rpeList, hydrationList, finePerFault, finesConfigMap, finesEnabledDays, dayTypesMap, sessionsMap, fineExemptions, selectedMonth, christmasWkConfig, todayStr]);
 
   // Overall KPIs
   const totalSquadFinesEuros = useMemo(
@@ -828,7 +918,11 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
     let text = `⚽ *GIL VICENTE FC - MAPA DE MULTAS & FALTAS DE PREENCHIMENTO*\n`;
     text += `📅 Mês: ${formattedMonth.toUpperCase()}\n`;
     text += `🎯 Dias de Atividade com Multa: ${fineActiveDates.length} dias (${pastAndTodayFineActiveDates.length} avaliados até hoje)\n`;
-    text += `💰 Multa Unitária por Falta: ${finePerFault.toFixed(2)} €\n`;
+    const hasChristmasInMonth = (christmasWkConfig.dates || []).some((d) => d.startsWith(selectedMonth));
+    text += `💰 Multa Unitária por Falta (Questionários): ${finePerFault.toFixed(2)} €\n`;
+    if (hasChristmasInMonth) {
+      text += `🎄 Multa Treino de Natal (WK): ${christmasWkConfig.finePerSession.toFixed(2)} € / treino\n`;
+    }
     text += `--------------------------------------------------\n`;
 
     const athletesWithFines = complianceReports.filter((rep) => rep.totalFineEuros > 0);
@@ -843,6 +937,7 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
         if (rep.missingRpeCount) breakdown.push(`${rep.missingRpeCount}x PSE`);
         if (rep.missingRpeGymCount) breakdown.push(`${rep.missingRpeGymCount}x PSE Ginásio`);
         if (rep.missingHydrationCount) breakdown.push(`${rep.missingHydrationCount}x Pesagem`);
+        if (rep.missingChristmasWkCount) breakdown.push(`🎄 ${rep.missingChristmasWkCount}x Treino Natal (${(rep.christmasWkFineEuros || 0).toFixed(2)} €)`);
         text += `${breakdown.join(', ')})\n`;
       });
       text += `--------------------------------------------------\n`;
@@ -912,6 +1007,22 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
             />
           </div>
 
+          {/* Christmas WK Fine Unit Input (Default 5 €, Editable & Cloud-Synced) */}
+          <div
+            className="flex items-center space-x-2 bg-emerald-950/40 border border-emerald-500/40 px-3 py-1.5 rounded-xl"
+            title="Valor editável da multa por cada Treino de Natal (WK) não cumprido"
+          >
+            <span className="text-xs font-bold text-emerald-300">🎄 € / WK Natal:</span>
+            <input
+              type="number"
+              min="0"
+              step="0.5"
+              value={christmasWkConfig.finePerSession}
+              onChange={(e) => handleChristmasFineRateChange(parseFloat(e.target.value))}
+              className="w-14 bg-transparent text-xs font-extrabold text-amber-300 text-center focus:outline-none"
+            />
+          </div>
+
           {/* Squad Fine Waiver Button */}
           <button
             type="button"
@@ -960,6 +1071,21 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
           <span>👥 Tabela por Jogadora</span>
           <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
             {complianceReports.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSubTabChange('christmas')}
+          className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+            finesSubTab === 'christmas'
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
+              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+          }`}
+        >
+          <span>🎄 Treinos Natal (WK)</span>
+          <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            {christmasWkConfig.finePerSession.toFixed(0)} €
           </span>
         </button>
 
@@ -1063,6 +1189,167 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
             <p className="text-[11px] text-slate-400 mt-1 font-medium">
               {topMissingAthlete ? `${topMissingAthlete.totalFineEuros.toFixed(2)} € (${topMissingAthlete.totalFails} faltas)` : '100% Rigor'}
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* CHRISTMAS WK TRAININGS PANEL (5 € editable per missed session) */}
+      {(finesSubTab === 'christmas' || finesSubTab === 'all') && (
+        <div className="space-y-4 rounded-2xl border border-emerald-500/30 bg-gradient-to-b from-dark-card to-emerald-950/10 p-4 shadow-lg animate-fade-in">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-tight text-emerald-300 flex items-center space-x-2">
+                <span>🎄 Controlo de Treinos de Natal (WK)</span>
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  {christmasWkConfig.finePerSession.toFixed(2)} € / treino falhado
+                </span>
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Quem não cumprir um treino de Natal leva multa automática (somada nas Multas Finais). Clica em qualquer célula para editar manualmente (Auto → Falhou → Cumprido → Isenta).
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center space-x-2 bg-dark-surface border border-emerald-500/40 px-3 py-1.5 rounded-xl">
+                <span className="text-[11px] font-extrabold text-emerald-300">Valor Multa (€):</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  value={christmasWkConfig.finePerSession}
+                  onChange={(e) => handleChristmasFineRateChange(parseFloat(e.target.value))}
+                  className="w-16 bg-transparent text-xs font-black text-amber-300 text-center focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center space-x-1.5 bg-dark-surface border border-slate-700 px-2.5 py-1 rounded-xl">
+                <input
+                  type="date"
+                  value={newChristmasDateInput}
+                  onChange={(e) => setNewChristmasDateInput(e.target.value)}
+                  className="bg-transparent text-[11px] font-bold text-slate-200 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddChristmasDate}
+                  className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black cursor-pointer"
+                >
+                  + Data
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Configured Christmas WK Date Chips */}
+          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="font-bold text-slate-400 uppercase text-[10px]">Datas WK Ativas:</span>
+            {christmasWkConfig.dates.map((d) => {
+              const weekday = new Date(`${d}T12:00:00`).toLocaleDateString('pt-PT', { weekday: 'short' });
+              return (
+                <span
+                  key={d}
+                  className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 font-extrabold"
+                >
+                  <span>📅 {weekday} {d.slice(8, 10)}/{d.slice(5, 7)}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveChristmasDate(d)}
+                    className="text-slate-400 hover:text-rose-400 cursor-pointer"
+                    title="Remover data de WK"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+
+          {/* 22-Athlete Christmas WK Compliance Matrix */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider font-extrabold bg-dark-surface/60">
+                  <th className="py-2.5 px-3">Atleta</th>
+                  {christmasWkConfig.dates.map((wkDate) => {
+                    const wd = new Date(`${wkDate}T12:00:00`).toLocaleDateString('pt-PT', { weekday: 'short' });
+                    return (
+                      <th key={wkDate} className="py-2.5 px-2 text-center">
+                        <div>{wd}</div>
+                        <div className="text-emerald-300">{wkDate.slice(8, 10)}/{wkDate.slice(5, 7)}</div>
+                      </th>
+                    );
+                  })}
+                  <th className="py-2.5 px-3 text-center">Faltas WK</th>
+                  <th className="py-2.5 px-3 text-right">Multa Natal (€)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60 font-semibold">
+                {athletes.map((ath) => {
+                  const rep = complianceReports.find((r) => r.athleteId === ath.id);
+                  const missedCnt = rep?.missingChristmasWkCount || 0;
+                  const wkFine = rep?.christmasWkFineEuros || 0;
+                  return (
+                    <tr key={ath.id} className={`hover:bg-slate-800/40 transition-colors ${missedCnt > 0 ? 'bg-rose-950/10' : ''}`}>
+                      <td className="py-2 px-3 font-bold text-slate-200">{ath.name}</td>
+                      {christmasWkConfig.dates.map((wkDate) => {
+                        const ov = christmasWkConfig.overrides?.[`${ath.id}_${wkDate}`];
+                        const hasRpe = rpeList.some(
+                          (r) => r.date === wkDate && (r.athleteId === ath.id || r.athleteName === ath.name) && r.approvalStatus !== 'rejected'
+                        );
+                        const isPast = wkDate < todayStr;
+                        let label = '⏳ Pendente';
+                        let cls = 'bg-slate-800/70 text-slate-400 border-slate-700';
+                        if (ov === 'done') {
+                          label = '✅ Cumprido (Manual)';
+                          cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                        } else if (ov === 'exempt') {
+                          label = '⚪ Isenta';
+                          cls = 'bg-slate-700/60 text-slate-300 border-slate-600';
+                        } else if (ov === 'missed') {
+                          label = `❌ Falhou (+${christmasWkConfig.finePerSession.toFixed(0)}€)`;
+                          cls = 'bg-rose-500/20 text-rose-300 border-rose-500/50';
+                        } else if (hasRpe) {
+                          label = '✅ Cumprido';
+                          cls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                        } else if (isPast) {
+                          label = `❌ Falhou (+${christmasWkConfig.finePerSession.toFixed(0)}€)`;
+                          cls = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+                        }
+
+                        return (
+                          <td key={wkDate} className="py-2 px-2 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleCycleChristmasStatus(ath.id, wkDate)}
+                              className={`px-2 py-1 rounded-lg border text-[10px] font-extrabold transition-all cursor-pointer active:scale-95 ${cls}`}
+                              title="Clica para alternar: Auto → Falhou → Cumprido → Isenta"
+                            >
+                              {label}
+                            </button>
+                          </td>
+                        );
+                      })}
+                      <td className="py-2 px-3 text-center">
+                        {missedCnt > 0 ? (
+                          <span className="inline-block bg-rose-500/20 text-rose-300 font-black px-2 py-0.5 rounded-full border border-rose-500/30">
+                            {missedCnt}
+                          </span>
+                        ) : (
+                          <span className="text-emerald-400 text-[10px]">0</span>
+                        )}
+                      </td>
+                      <td className="py-2 px-3 text-right font-black">
+                        {wkFine > 0 ? (
+                          <span className="text-rose-400">+{wkFine.toFixed(2)} €</span>
+                        ) : (
+                          <span className="text-emerald-400">0,00 €</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
@@ -1386,6 +1673,7 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                 <th className="py-3 px-3 text-center">Falta PSE</th>
                 <th className="py-3 px-3 text-center">Falta PSE Ginásio 🏋️</th>
                 <th className="py-3 px-3 text-center">Falta Pesagem</th>
+                <th className="py-3 px-3 text-center">🎄 Treino Natal</th>
                 <th className="py-3 px-3 text-center">Total Falhas</th>
                 <th className="py-3 px-3 text-right">Multa Acumulada (€)</th>
                 <th className="py-3 px-3 text-center">Detalhes</th>
@@ -1446,6 +1734,16 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                         )}
                       </td>
 
+                      <td className="py-3 px-3 text-center">
+                        {(report.missingChristmasWkCount || 0) > 0 ? (
+                          <span className="inline-block bg-emerald-500/20 text-amber-300 font-extrabold px-2 py-0.5 rounded-full border border-amber-500/40">
+                            {report.missingChristmasWkCount} (+{(report.christmasWkFineEuros || 0).toFixed(0)}€)
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">&bull;</span>
+                        )}
+                      </td>
+
                       <td className="py-3 px-3 text-center font-black">
                         {report.totalFails > 0 ? (
                           <span className="text-amber-400">{report.totalFails}</span>
@@ -1465,7 +1763,7 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                       </td>
 
                       <td className="py-3 px-3 text-center">
-                        {(report.failedDates.length > 0 || (report.waivedFines && report.waivedFines.length > 0)) && (
+                        {(report.failedDates.length > 0 || (report.missedChristmasDates && report.missedChristmasDates.length > 0) || (report.waivedFines && report.waivedFines.length > 0)) && (
                           <button
                             type="button"
                             onClick={() => setExpandedAthleteId(isExpanded ? null : report.athleteId)}
@@ -1479,9 +1777,9 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                     </tr>
 
                     {/* Expandable Breakdown of Failed Dates & Waived Fines */}
-                    {isExpanded && (report.failedDates.length > 0 || (report.waivedFines && report.waivedFines.length > 0)) && (
+                    {isExpanded && (report.failedDates.length > 0 || (report.missedChristmasDates && report.missedChristmasDates.length > 0) || (report.waivedFines && report.waivedFines.length > 0)) && (
                       <tr className="bg-slate-900/90">
-                        <td colSpan={8} className="p-4 border-b border-slate-800">
+                        <td colSpan={9} className="p-4 border-b border-slate-800">
                           <div className="space-y-4">
                             {report.failedDates.length > 0 && (
                               <div className="space-y-2">
@@ -1650,6 +1948,39 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                                       </div>
                                     );
                                   })}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Missed Christmas WK Trainings Breakdown */}
+                            {report.missedChristmasDates && report.missedChristmasDates.length > 0 && (
+                              <div className="space-y-2 pt-2 border-t border-slate-800">
+                                <h4 className="text-[11px] font-extrabold uppercase text-amber-300 tracking-wider">
+                                  🎄 Treinos de Natal (WK) Não Cumpridos — {report.athleteName}
+                                </h4>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                                  {report.missedChristmasDates.map((mc) => (
+                                    <div
+                                      key={mc.date}
+                                      className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-2.5 text-xs flex items-center justify-between"
+                                    >
+                                      <div>
+                                        <span className="font-bold text-slate-200 block">🎄 WK {mc.date}</span>
+                                        <span className="text-[10px] text-amber-300 font-black">
+                                          +{mc.fineEuros.toFixed(2)} € {mc.isManual ? '(Manual)' : '(Sem PSE)'}
+                                        </span>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSetChristmasStatus(report.athleteId, mc.date, 'exempt')}
+                                        className="inline-flex items-center space-x-1 px-2 py-1 rounded bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 text-[10px] font-black cursor-pointer"
+                                        title="Isentar / Marcar como cumprido"
+                                      >
+                                        <Check className="h-3 w-3" />
+                                        <span>Isentar</span>
+                                      </button>
+                                    </div>
+                                  ))}
                                 </div>
                               </div>
                             )}
