@@ -112,15 +112,30 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
   // Christmas Holiday WK Trainings fine config (default: 5 € / missed WK, editable & cloud-synced in D1)
   const [christmasWkConfig, setChristmasWkConfig] = useState<ChristmasWkConfig>(() => getStoredChristmasWkConfig());
   const [newChristmasDateInput, setNewChristmasDateInput] = useState<string>('2026-12-28');
+  const [isSavingChristmasWk, setIsSavingChristmasWk] = useState<boolean>(false);
 
-  const updateChristmasWkConfig = (next: ChristmasWkConfig) => {
+  const updateChristmasWkConfig = async (next: ChristmasWkConfig, successMsg?: string): Promise<boolean> => {
     setChristmasWkConfig(next);
-    saveChristmasWkConfig(next).catch(() => {});
+    setIsSavingChristmasWk(true);
+    if (successMsg) {
+      setActionFeedback('⏳ A guardar multa de Natal na nuvem...');
+    }
+    const ok = await saveChristmasWkConfig(next);
+    setIsSavingChristmasWk(false);
+    if (successMsg) {
+      if (ok) {
+        setActionFeedback(successMsg);
+      } else {
+        setActionFeedback('⚠️ Erro ao guardar na nuvem (sem rede ou servidor ocupado). Tenta novamente antes de atualizar a página.');
+      }
+      setTimeout(() => setActionFeedback(null), 5000);
+    }
+    return ok;
   };
 
   const handleChristmasFineRateChange = (val: number) => {
     const clean = Math.max(0, Number.isFinite(val) ? val : 0);
-    updateChristmasWkConfig({ ...christmasWkConfig, finePerSession: clean });
+    void updateChristmasWkConfig({ ...christmasWkConfig, finePerSession: clean });
   };
 
   const handleSetChristmasStatus = (
@@ -136,18 +151,17 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
     } else {
       nextOverrides[key] = status;
     }
-    updateChristmasWkConfig({ ...christmasWkConfig, overrides: nextOverrides });
 
     const shortDate = `${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)}`;
     const who = athleteName ? ` — ${athleteName}` : '';
-    if (status === 'missed') {
-      setActionFeedback(`🎄 Multa de Natal (+${christmasWkConfig.finePerSession.toFixed(2)} €) aplicada (${shortDate}${who}). Guardado na nuvem.`);
-    } else if (status === 'exempt' || status === 'done') {
-      setActionFeedback(`✓ Multa de Natal retirada (${shortDate}${who}). Guardado na nuvem.`);
-    } else {
-      setActionFeedback(`↺ Treino de Natal reposto para modo Automático (${shortDate}${who}). Guardado na nuvem.`);
-    }
-    setTimeout(() => setActionFeedback(null), 4000);
+    const msg =
+      status === 'missed'
+        ? `✓ Multa de Natal (+${christmasWkConfig.finePerSession.toFixed(2)} €) aplicada (${shortDate}${who}) e confirmada na nuvem!`
+        : status === 'exempt' || status === 'done'
+        ? `✓ Multa de Natal retirada (${shortDate}${who}) e confirmada na nuvem!`
+        : `↺ Treino de Natal reposto para modo Automático (${shortDate}${who}) e confirmado na nuvem!`;
+
+    void updateChristmasWkConfig({ ...christmasWkConfig, overrides: nextOverrides }, msg);
   };
 
   const christmasDatesInSelectedMonth = useMemo(
@@ -1207,6 +1221,12 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                 <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
                   {christmasWkConfig.finePerSession.toFixed(2)} € / treino falhado
                 </span>
+                {isSavingChristmasWk && (
+                  <span className="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    <span>A guardar...</span>
+                  </span>
+                )}
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 Usa os botões <strong className="text-rose-300">Multar</strong> ou <strong className="text-emerald-300">Retirar</strong> em qualquer jogadora e data (somado automaticamente nas Multas Finais e sincronizado na nuvem).

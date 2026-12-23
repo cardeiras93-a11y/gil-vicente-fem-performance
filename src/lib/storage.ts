@@ -455,8 +455,9 @@ export function setStoredActiveAthleteId(athleteId: string): void {
 
 export async function syncCredentialsFromCloud(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
+  const syncStartedAt = Date.now();
   try {
-    const res = await secureFetch(`/api/credentials?t=${Date.now()}`, { cache: 'no-store' });
+    const res = await secureFetch(`/api/credentials?t=${syncStartedAt}`, { cache: 'no-store' });
     const data = await res.json();
     if (data.success && data.data) {
       const {
@@ -585,8 +586,13 @@ export async function syncCredentialsFromCloud(): Promise<boolean> {
         safeSetLocalStorage('femperf_physio_attendance_status', JSON.stringify(data.data.physioAttendance));
       }
 
-      // 11b. Christmas WK Fines Config: Cloud is authoritative
-      if (data.data.christmasWkConfig && typeof data.data.christmasWkConfig === 'object') {
+      // 11b. Christmas WK Fines Config: Cloud is authoritative, but NEVER overwrite an in-flight or newer local save
+      if (
+        data.data.christmasWkConfig &&
+        typeof data.data.christmasWkConfig === 'object' &&
+        !christmasWkSaveInFlight &&
+        lastChristmasWkSaveAt <= syncStartedAt
+      ) {
         safeSetLocalStorage(CHRISTMAS_WK_CONFIG_KEY, JSON.stringify(data.data.christmasWkConfig));
       }
 
@@ -1108,29 +1114,72 @@ export function getStoredChristmasWkConfig(): ChristmasWkConfig {
   }
 }
 
+let christmasWkSaveInFlight = false;
+let lastChristmasWkSaveAt = 0;
+let pendingChristmasWkSnapshot: ChristmasWkConfig | null = null;
+let christmasWkFlushPromise: Promise<boolean> | null = null;
+
+async function postChristmasWkSnapshotWithRetry(snapshot: ChristmasWkConfig): Promise<boolean> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await secureFetch('/api/credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ christmasWkConfig: snapshot }),
+      });
+      if (res.ok) {
+        const json = await res.json().catch(() => ({ success: true }));
+        if (json?.success !== false) return true;
+      }
+    } catch (e) {
+      console.error(`Tentativa ${attempt} falhou ao guardar Treinos de Natal:`, e);
+    }
+    if (attempt < 2) {
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+  return false;
+}
+
 export async function saveChristmasWkConfig(config: ChristmasWkConfig): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   const sanitized: ChristmasWkConfig = {
     finePerSession: Number.isFinite(Number(config.finePerSession)) ? Math.max(0, Number(config.finePerSession)) : 5,
     dates: Array.from(new Set((config.dates || []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))).sort(),
-    overrides: config.overrides && typeof config.overrides === 'object' ? config.overrides : {},
+    overrides: config.overrides && typeof config.overrides === 'object' ? { ...config.overrides } : {},
   };
-  try {
-    safeSetLocalStorage(CHRISTMAS_WK_CONFIG_KEY, JSON.stringify(sanitized));
-    window.dispatchEvent(new Event('femperf_credentials_updated'));
-    window.dispatchEvent(new Event('femperf_fines_updated'));
 
-    const res = await secureFetch('/api/credentials', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ christmasWkConfig: sanitized }),
-      keepalive: true,
-    });
-    return res.ok;
-  } catch (e) {
-    console.error('Erro ao guardar configuração de Treinos de Natal:', e);
-    return false;
+  // Persist immediately to localStorage and mark timestamp so background sync never reverts it
+  lastChristmasWkSaveAt = Date.now();
+  safeSetLocalStorage(CHRISTMAS_WK_CONFIG_KEY, JSON.stringify(sanitized));
+  window.dispatchEvent(new Event('femperf_credentials_updated'));
+  window.dispatchEvent(new Event('femperf_fines_updated'));
+
+  // Queue latest snapshot so rapid consecutive clicks are serialized (no D1 overwrite races)
+  pendingChristmasWkSnapshot = sanitized;
+
+  if (christmasWkFlushPromise) {
+    return christmasWkFlushPromise;
   }
+
+  christmasWkSaveInFlight = true;
+  christmasWkFlushPromise = (async () => {
+    let lastOk = false;
+    try {
+      while (pendingChristmasWkSnapshot) {
+        const snapshotToSend = pendingChristmasWkSnapshot;
+        pendingChristmasWkSnapshot = null;
+        lastOk = await postChristmasWkSnapshotWithRetry(snapshotToSend);
+        lastChristmasWkSaveAt = Date.now();
+      }
+      return lastOk;
+    } finally {
+      christmasWkSaveInFlight = false;
+      christmasWkFlushPromise = null;
+    }
+  })();
+
+  return christmasWkFlushPromise;
 }
 
 export interface DayFineConfig {
