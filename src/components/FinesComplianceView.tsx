@@ -123,24 +123,12 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
     updateChristmasWkConfig({ ...christmasWkConfig, finePerSession: clean });
   };
 
-  const handleCycleChristmasStatus = (athleteId: string, dateStr: string) => {
-    const key = `${athleteId}_${dateStr}`;
-    const curr = christmasWkConfig.overrides[key];
-    const nextOverrides = { ...christmasWkConfig.overrides };
-    // Cycle: Auto (undefined) -> missed (❌ +5€) -> done (✅ 0€) -> exempt (⚪ 0€) -> Auto (delete)
-    if (!curr) {
-      nextOverrides[key] = 'missed';
-    } else if (curr === 'missed') {
-      nextOverrides[key] = 'done';
-    } else if (curr === 'done') {
-      nextOverrides[key] = 'exempt';
-    } else {
-      delete nextOverrides[key];
-    }
-    updateChristmasWkConfig({ ...christmasWkConfig, overrides: nextOverrides });
-  };
-
-  const handleSetChristmasStatus = (athleteId: string, dateStr: string, status: 'done' | 'missed' | 'exempt' | 'auto') => {
+  const handleSetChristmasStatus = (
+    athleteId: string,
+    dateStr: string,
+    status: 'done' | 'missed' | 'exempt' | 'auto',
+    athleteName?: string
+  ) => {
     const key = `${athleteId}_${dateStr}`;
     const nextOverrides = { ...christmasWkConfig.overrides };
     if (status === 'auto') {
@@ -149,7 +137,23 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
       nextOverrides[key] = status;
     }
     updateChristmasWkConfig({ ...christmasWkConfig, overrides: nextOverrides });
+
+    const shortDate = `${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)}`;
+    const who = athleteName ? ` — ${athleteName}` : '';
+    if (status === 'missed') {
+      setActionFeedback(`🎄 Multa de Natal (+${christmasWkConfig.finePerSession.toFixed(2)} €) aplicada (${shortDate}${who}). Guardado na nuvem.`);
+    } else if (status === 'exempt' || status === 'done') {
+      setActionFeedback(`✓ Multa de Natal retirada (${shortDate}${who}). Guardado na nuvem.`);
+    } else {
+      setActionFeedback(`↺ Treino de Natal reposto para modo Automático (${shortDate}${who}). Guardado na nuvem.`);
+    }
+    setTimeout(() => setActionFeedback(null), 4000);
   };
+
+  const christmasDatesInSelectedMonth = useMemo(
+    () => (christmasWkConfig.dates || []).filter((d) => d.startsWith(selectedMonth)),
+    [christmasWkConfig.dates, selectedMonth]
+  );
 
   const handleAddChristmasDate = () => {
     if (!newChristmasDateInput || !/^\d{4}-\d{2}-\d{2}$/.test(newChristmasDateInput)) return;
@@ -1205,7 +1209,7 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                 </span>
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Quem não cumprir um treino de Natal leva multa automática (somada nas Multas Finais). Clica em qualquer célula para editar manualmente (Auto → Falhou → Cumprido → Isenta).
+                Usa os botões <strong className="text-rose-300">Multar</strong> ou <strong className="text-emerald-300">Retirar</strong> em qualquer jogadora e data (somado automaticamente nas Multas Finais e sincronizado na nuvem).
               </p>
             </div>
 
@@ -1297,35 +1301,70 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                           (r) => r.date === wkDate && (r.athleteId === ath.id || r.athleteName === ath.name) && r.approvalStatus !== 'rejected'
                         );
                         const isPast = wkDate < todayStr;
-                        let label = '⏳ Pendente';
-                        let cls = 'bg-slate-800/70 text-slate-400 border-slate-700';
-                        if (ov === 'done') {
-                          label = '✅ Cumprido (Manual)';
-                          cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                        const isFined = ov === 'missed' || (!ov && isPast && !hasRpe);
+
+                        let statusBadge = '⏳ Pendente';
+                        let statusCls = 'text-slate-400';
+                        if (ov === 'missed') {
+                          statusBadge = `❌ Multada (+${christmasWkConfig.finePerSession.toFixed(0)}€ • Manual)`;
+                          statusCls = 'text-rose-300';
                         } else if (ov === 'exempt') {
-                          label = '⚪ Isenta';
-                          cls = 'bg-slate-700/60 text-slate-300 border-slate-600';
-                        } else if (ov === 'missed') {
-                          label = `❌ Falhou (+${christmasWkConfig.finePerSession.toFixed(0)}€)`;
-                          cls = 'bg-rose-500/20 text-rose-300 border-rose-500/50';
+                          statusBadge = '⚪ Multa Retirada';
+                          statusCls = 'text-slate-300';
+                        } else if (ov === 'done') {
+                          statusBadge = '✅ Cumprido (Manual)';
+                          statusCls = 'text-emerald-300';
                         } else if (hasRpe) {
-                          label = '✅ Cumprido';
-                          cls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                          statusBadge = '✅ PSE Feito';
+                          statusCls = 'text-emerald-400';
                         } else if (isPast) {
-                          label = `❌ Falhou (+${christmasWkConfig.finePerSession.toFixed(0)}€)`;
-                          cls = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+                          statusBadge = `❌ Sem PSE (+${christmasWkConfig.finePerSession.toFixed(0)}€)`;
+                          statusCls = 'text-rose-300';
                         }
 
                         return (
                           <td key={wkDate} className="py-2 px-2 text-center">
-                            <button
-                              type="button"
-                              onClick={() => handleCycleChristmasStatus(ath.id, wkDate)}
-                              className={`px-2 py-1 rounded-lg border text-[10px] font-extrabold transition-all cursor-pointer active:scale-95 ${cls}`}
-                              title="Clica para alternar: Auto → Falhou → Cumprido → Isenta"
-                            >
-                              {label}
-                            </button>
+                            <div className="flex flex-col items-center gap-1">
+                              <span className={`text-[10px] font-extrabold leading-tight ${statusCls}`}>
+                                {statusBadge}
+                              </span>
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetChristmasStatus(ath.id, wkDate, 'missed', ath.name)}
+                                  className={`px-2 py-0.5 rounded-md border text-[10px] font-black transition-all cursor-pointer active:scale-95 ${
+                                    isFined
+                                      ? 'bg-rose-600 text-white border-rose-400 shadow-sm'
+                                      : 'bg-rose-500/10 hover:bg-rose-600 text-rose-300 hover:text-white border-rose-500/40'
+                                  }`}
+                                  title={`Aplicar multa de +${christmasWkConfig.finePerSession.toFixed(2)} € neste treino de Natal`}
+                                >
+                                  Multar
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetChristmasStatus(ath.id, wkDate, 'exempt', ath.name)}
+                                  className={`px-2 py-0.5 rounded-md border text-[10px] font-black transition-all cursor-pointer active:scale-95 ${
+                                    !isFined
+                                      ? 'bg-emerald-600/80 text-white border-emerald-400 shadow-sm'
+                                      : 'bg-emerald-500/10 hover:bg-emerald-600 text-emerald-300 hover:text-white border-emerald-500/40'
+                                  }`}
+                                  title="Retirar multa deste treino de Natal (0,00 €)"
+                                >
+                                  Retirar
+                                </button>
+                                {ov && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSetChristmasStatus(ath.id, wkDate, 'auto', ath.name)}
+                                    className="p-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 transition-all cursor-pointer"
+                                    title="Voltar ao modo automático (detetar pelo PSE)"
+                                  >
+                                    <RotateCcw className="h-3 w-3" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
                           </td>
                         );
                       })}
@@ -1735,10 +1774,23 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                       </td>
 
                       <td className="py-3 px-3 text-center">
-                        {(report.missingChristmasWkCount || 0) > 0 ? (
-                          <span className="inline-block bg-emerald-500/20 text-amber-300 font-extrabold px-2 py-0.5 rounded-full border border-amber-500/40">
-                            {report.missingChristmasWkCount} (+{(report.christmasWkFineEuros || 0).toFixed(0)}€)
-                          </span>
+                        {christmasDatesInSelectedMonth.length > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedAthleteId(isExpanded ? null : report.athleteId)}
+                            className={`inline-flex items-center space-x-1 font-extrabold px-2 py-0.5 rounded-full border transition-all cursor-pointer active:scale-95 ${
+                              (report.missingChristmasWkCount || 0) > 0
+                                ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-500/40'
+                                : 'bg-slate-800/70 hover:bg-slate-700 text-slate-300 border-slate-700 text-[10px]'
+                            }`}
+                            title="Abrir controlo de Multas de Natal (Multar / Retirar)"
+                          >
+                            {(report.missingChristmasWkCount || 0) > 0 ? (
+                              <span>{report.missingChristmasWkCount} (+{(report.christmasWkFineEuros || 0).toFixed(0)}€)</span>
+                            ) : (
+                              <span>🎄 Gerir</span>
+                            )}
+                          </button>
                         ) : (
                           <span className="text-slate-600">&bull;</span>
                         )}
@@ -1763,12 +1815,12 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                       </td>
 
                       <td className="py-3 px-3 text-center">
-                        {(report.failedDates.length > 0 || (report.missedChristmasDates && report.missedChristmasDates.length > 0) || (report.waivedFines && report.waivedFines.length > 0)) && (
+                        {(report.failedDates.length > 0 || christmasDatesInSelectedMonth.length > 0 || (report.missedChristmasDates && report.missedChristmasDates.length > 0) || (report.waivedFines && report.waivedFines.length > 0)) && (
                           <button
                             type="button"
                             onClick={() => setExpandedAthleteId(isExpanded ? null : report.athleteId)}
-                            className="p-1 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-slate-200 transition-all"
-                            title={isExpanded ? "Recolher detalhes" : "Ver detalhe das faltas"}
+                            className="p-1 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-slate-200 transition-all cursor-pointer"
+                            title={isExpanded ? "Recolher detalhes" : "Ver detalhe das faltas e multas de Natal"}
                           >
                             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                           </button>
@@ -1777,7 +1829,7 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                     </tr>
 
                     {/* Expandable Breakdown of Failed Dates & Waived Fines */}
-                    {isExpanded && (report.failedDates.length > 0 || (report.missedChristmasDates && report.missedChristmasDates.length > 0) || (report.waivedFines && report.waivedFines.length > 0)) && (
+                    {isExpanded && (report.failedDates.length > 0 || christmasDatesInSelectedMonth.length > 0 || (report.missedChristmasDates && report.missedChristmasDates.length > 0) || (report.waivedFines && report.waivedFines.length > 0)) && (
                       <tr className="bg-slate-900/90">
                         <td colSpan={9} className="p-4 border-b border-slate-800">
                           <div className="space-y-4">
@@ -1952,35 +2004,93 @@ export const FinesComplianceView: React.FC<FinesComplianceViewProps> = ({
                               </div>
                             )}
 
-                            {/* Missed Christmas WK Trainings Breakdown */}
-                            {report.missedChristmasDates && report.missedChristmasDates.length > 0 && (
+                            {/* Christmas WK Trainings Controls (Multar or Retirar Multa for every WK date) */}
+                            {christmasDatesInSelectedMonth.length > 0 && (
                               <div className="space-y-2 pt-2 border-t border-slate-800">
-                                <h4 className="text-[11px] font-extrabold uppercase text-amber-300 tracking-wider">
-                                  🎄 Treinos de Natal (WK) Não Cumpridos — {report.athleteName}
-                                </h4>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                  <h4 className="text-[11px] font-extrabold uppercase text-amber-300 tracking-wider">
+                                    🎄 Treinos de Natal (WK) — {report.athleteName} ({christmasWkConfig.finePerSession.toFixed(2)} € / treino)
+                                  </h4>
+                                  <span className="text-[10px] text-slate-400">
+                                    Podes multar ou retirar a multa em qualquer data de Natal
+                                  </span>
+                                </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                                  {report.missedChristmasDates.map((mc) => (
-                                    <div
-                                      key={mc.date}
-                                      className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-2.5 text-xs flex items-center justify-between"
-                                    >
-                                      <div>
-                                        <span className="font-bold text-slate-200 block">🎄 WK {mc.date}</span>
-                                        <span className="text-[10px] text-amber-300 font-black">
-                                          +{mc.fineEuros.toFixed(2)} € {mc.isManual ? '(Manual)' : '(Sem PSE)'}
-                                        </span>
-                                      </div>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleSetChristmasStatus(report.athleteId, mc.date, 'exempt')}
-                                        className="inline-flex items-center space-x-1 px-2 py-1 rounded bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 text-[10px] font-black cursor-pointer"
-                                        title="Isentar / Marcar como cumprido"
+                                  {christmasDatesInSelectedMonth.map((wkDate) => {
+                                    const ov = christmasWkConfig.overrides?.[`${report.athleteId}_${wkDate}`];
+                                    const hasRpe = rpeList.some(
+                                      (r) => r.date === wkDate && (r.athleteId === report.athleteId || r.athleteName === report.athleteName) && r.approvalStatus !== 'rejected'
+                                    );
+                                    const isPast = wkDate < todayStr;
+                                    const isFined = ov === 'missed' || (!ov && isPast && !hasRpe);
+                                    const wd = new Date(`${wkDate}T12:00:00`).toLocaleDateString('pt-PT', { weekday: 'short' });
+
+                                    let statusText = '0,00 € (Pendente)';
+                                    if (ov === 'missed') {
+                                      statusText = `+${christmasWkConfig.finePerSession.toFixed(2)} € (Multada Manual)`;
+                                    } else if (ov === 'exempt') {
+                                      statusText = '0,00 € (Multa Retirada)';
+                                    } else if (ov === 'done') {
+                                      statusText = '0,00 € (Cumprido Manual)';
+                                    } else if (hasRpe) {
+                                      statusText = '0,00 € (PSE Submetido)';
+                                    } else if (isPast) {
+                                      statusText = `+${christmasWkConfig.finePerSession.toFixed(2)} € (Sem PSE)`;
+                                    }
+
+                                    return (
+                                      <div
+                                        key={wkDate}
+                                        className={`rounded-xl border p-2.5 text-xs flex items-center justify-between gap-2 ${
+                                          isFined
+                                            ? 'border-rose-500/40 bg-rose-950/20'
+                                            : 'border-emerald-500/30 bg-emerald-950/15'
+                                        }`}
                                       >
-                                        <Check className="h-3 w-3" />
-                                        <span>Isentar</span>
-                                      </button>
-                                    </div>
-                                  ))}
+                                        <div>
+                                          <span className="font-bold text-slate-200 block">
+                                            🎄 WK {wkDate.slice(8, 10)}/{wkDate.slice(5, 7)} ({wd})
+                                          </span>
+                                          <span className={`text-[10px] font-black ${isFined ? 'text-rose-300' : 'text-emerald-300'}`}>
+                                            {statusText}
+                                          </span>
+                                        </div>
+                                        <div className="flex items-center space-x-1 shrink-0">
+                                          {isFined ? (
+                                            <button
+                                              type="button"
+                                              onClick={() => handleSetChristmasStatus(report.athleteId, wkDate, 'exempt', report.athleteName)}
+                                              className="inline-flex items-center space-x-1 px-2 py-1 rounded bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 text-[10px] font-black cursor-pointer transition-all active:scale-95"
+                                              title="Retirar multa deste treino de Natal"
+                                            >
+                                              <Check className="h-3 w-3" />
+                                              <span>Retirar</span>
+                                            </button>
+                                          ) : (
+                                            <button
+                                              type="button"
+                                              onClick={() => handleSetChristmasStatus(report.athleteId, wkDate, 'missed', report.athleteName)}
+                                              className="inline-flex items-center space-x-1 px-2 py-1 rounded bg-rose-600/30 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/50 text-[10px] font-black cursor-pointer transition-all active:scale-95"
+                                              title={`Aplicar multa de +${christmasWkConfig.finePerSession.toFixed(2)} €`}
+                                            >
+                                              <AlertTriangle className="h-3 w-3" />
+                                              <span>Multar (+{christmasWkConfig.finePerSession.toFixed(0)}€)</span>
+                                            </button>
+                                          )}
+                                          {ov && (
+                                            <button
+                                              type="button"
+                                              onClick={() => handleSetChristmasStatus(report.athleteId, wkDate, 'auto', report.athleteName)}
+                                              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 cursor-pointer"
+                                              title="Repor para deteção automática pelo PSE"
+                                            >
+                                              <RotateCcw className="h-3 w-3" />
+                                            </button>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
                                 </div>
                               </div>
                             )}
