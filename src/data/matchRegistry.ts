@@ -1,3 +1,4 @@
+import albergaria1912Match from './matches/gilvicente-albergaria-1912.json';
 import rioAve1112Match from './matches/gilvicente-rio-ave-1112.json';
 import fcp0412Match from './matches/gilvicente-fc-porto-0412.json';
 import vsc2611Match from './matches/gilvicente-vitoria-sc-2611.json';
@@ -107,6 +108,7 @@ export const posColorClassMap: Record<string, { badge: string; text: string; bg:
 };
 
 export const ALL_MATCHES: MatchInfo[] = [
+  albergaria1912Match as unknown as MatchInfo,
   rioAve1112Match as unknown as MatchInfo,
   fcp0412Match as unknown as MatchInfo,
   vsc2611Match as unknown as MatchInfo,
