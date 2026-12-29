@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { getStoredTrainingSessions, getStoredWeeklyPlanMetadata } from '@/lib/storage';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { getStoredTrainingSessions, getStoredWeeklyPlanMetadata, safeSetLocalStorage } from '@/lib/storage';
 import { TrainingSessionInfo } from '@/lib/types';
 import {
   COMPLEMENTARY_WORK_ITEMS,
@@ -35,9 +35,11 @@ export const AthleteComplementaryWorkCard: React.FC<AthleteComplementaryWorkCard
     return `${y}-${m}-${d}`;
   }, [currentDate]);
 
+  const remoteSessionsRef = useRef<Record<string, TrainingSessionInfo>>({});
+
   useEffect(() => {
     const load = () => {
-      setSessions(getStoredTrainingSessions());
+      setSessions({ ...getStoredTrainingSessions(), ...remoteSessionsRef.current });
     };
     load();
 
@@ -47,10 +49,11 @@ export const AthleteComplementaryWorkCard: React.FC<AthleteComplementaryWorkCard
       .then((data) => {
         const remote = data?.sessions || data?.data?.sessions;
         if (remote && typeof remote === 'object' && Object.keys(remote).length > 0) {
+          remoteSessionsRef.current = { ...remoteSessionsRef.current, ...remote };
           const current = getStoredTrainingSessions();
-          const merged = { ...current, ...remote };
-          localStorage.setItem('femperf_training_sessions_info', JSON.stringify(merged));
+          const merged = { ...current, ...remoteSessionsRef.current };
           setSessions(merged);
+          safeSetLocalStorage('femperf_training_sessions_info', JSON.stringify(merged));
         }
       })
       .catch(() => {});

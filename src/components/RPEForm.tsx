@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Athlete, MuscleFatigueMap, RPEEntry } from '@/lib/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { BORG_SCALE } from '@/lib/data';
 import { MuscleFatigueSelector } from './MuscleFatigueSelector';
-import { saveRPELocally, getRPELocally, getStoredTrainingSessions, isSubmissionPastDeadline } from '@/lib/storage';
+import { saveRPELocally, getRPELocally, getStoredTrainingSessions, isSubmissionPastDeadline, safeSetLocalStorage } from '@/lib/storage';
 import { secureFetch } from '@/lib/authGuard';
 import { translateTextToPortuguese } from '@/lib/translationUtils';
 import { getTodayLocalDateStr } from '@/lib/reminderUtils';
@@ -36,6 +36,8 @@ export const RPEForm: React.FC<RPEFormProps> = ({
   const todayStr = getTodayLocalDateStr();
 
   // Identifica se hoje há Ginásio de Equipa: Membros Inferiores programado
+  const remoteSessionsRef = useRef<Record<string, any>>({});
+  const userManuallySelectedRef = useRef<boolean>(false);
   const [sessionsMap, setSessionsMap] = useState<Record<string, any>>(() => getStoredTrainingSessions());
   const todaySession = sessionsMap[todayStr];
   const hasGymLower = Boolean(
@@ -63,49 +65,70 @@ export const RPEForm: React.FC<RPEFormProps> = ({
     isSubmissionPastDeadline(todayStr, 'rpe', activeAthlete.id)
   );
 
+  // Reset manual selection flag when athlete or day changes
   useEffect(() => {
-    const activeDeadlineType = sessionType === 'gym_lower' ? 'rpe_gym' : 'rpe';
-    const refreshData = () => {
-      const allSessions = getStoredTrainingSessions();
-      setSessionsMap(allSessions);
+    userManuallySelectedRef.current = false;
+  }, [todayStr, activeAthlete.id]);
 
-      const localEntries = getRPELocally(activeAthlete.id);
-      const foundField = localEntries.find((e) => e.date === todayStr && (e.sessionType || 'field') === 'field') || null;
-      const foundGym = localEntries.find((e) => e.date === todayStr && e.sessionType === 'gym_lower') || null;
-      setFieldEntry(foundField);
-      setGymEntry(foundGym);
-      setDeadlineCheck(isSubmissionPastDeadline(todayStr, activeDeadlineType, activeAthlete.id));
-    };
+  // 1. Fetch live cloud training sessions & athlete RPE once per athlete/day (never fail on iOS Safari localStorage quota)
+  useEffect(() => {
+    let cancelled = false;
 
-    refreshData();
-
-    // Sincronização direta com as sessões de treino na cloud (para atualizar Membros Inferiores em tempo real)
     secureFetch(`/api/training-sessions?t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
+        if (cancelled) return;
         const remote = data?.sessions || data?.data?.sessions;
         if (remote && typeof remote === 'object' && Object.keys(remote).length > 0) {
+          remoteSessionsRef.current = { ...remoteSessionsRef.current, ...remote };
           const current = getStoredTrainingSessions();
-          const merged = { ...current, ...remote };
-          localStorage.setItem('femperf_training_sessions_info', JSON.stringify(merged));
+          const merged = { ...current, ...remoteSessionsRef.current };
+          // Update React state FIRST so full/blocked localStorage on Safari/WhatsApp never hides Gym MMII
           setSessionsMap(merged);
+          safeSetLocalStorage('femperf_training_sessions_info', JSON.stringify(merged));
         }
       })
       .catch(() => {});
 
-    // Sincronização direta com Supabase
-    secureFetch(`/api/rpe?athleteId=${activeAthlete.id}&t=${Date.now()}`)
+    secureFetch(`/api/rpe?athleteId=${activeAthlete.id}&t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((resData) => {
+        if (cancelled) return;
         const items = resData?.entries || resData?.data;
         if (Array.isArray(items) && items.length > 0) {
           items.forEach((item: RPEEntry) => {
             saveRPELocally(item, true);
           });
-          refreshData();
+          const foundField = items.find((e: RPEEntry) => e.date === todayStr && (e.sessionType || 'field') === 'field') || null;
+          const foundGym = items.find((e: RPEEntry) => e.date === todayStr && e.sessionType === 'gym_lower') || null;
+          if (foundField) setFieldEntry(foundField);
+          if (foundGym) setGymEntry(foundGym);
         }
       })
       .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [todayStr, activeAthlete.id]);
+
+  // 2. Local refresh & deadline watcher (always preserves live remoteSessionsRef so 5s poll never reverts to stale storage)
+  useEffect(() => {
+    const activeDeadlineType = sessionType === 'gym_lower' ? 'rpe_gym' : 'rpe';
+    const refreshData = () => {
+      const localSessions = getStoredTrainingSessions();
+      const mergedSessions = { ...localSessions, ...remoteSessionsRef.current };
+      setSessionsMap(mergedSessions);
+
+      const localEntries = getRPELocally(activeAthlete.id);
+      const foundField = localEntries.find((e) => e.date === todayStr && (e.sessionType || 'field') === 'field') || null;
+      const foundGym = localEntries.find((e) => e.date === todayStr && e.sessionType === 'gym_lower') || null;
+      if (foundField) setFieldEntry((prev) => foundField || prev);
+      if (foundGym) setGymEntry((prev) => foundGym || prev);
+      setDeadlineCheck(isSubmissionPastDeadline(todayStr, activeDeadlineType, activeAthlete.id));
+    };
+
+    refreshData();
 
     const interval = setInterval(refreshData, 5000);
     window.addEventListener('femperf_credentials_updated', refreshData);
@@ -119,6 +142,18 @@ export const RPEForm: React.FC<RPEFormProps> = ({
     };
   }, [todayStr, activeAthlete.id, sessionType]);
 
+  // Auto-open Gym MMII when athlete already submitted Field RPE today and Gym MMII is still pending
+  useEffect(() => {
+    if (!userManuallySelectedRef.current && hasGymLower && fieldEntry && !gymEntry && sessionType === 'field' && !allowEdit) {
+      setSessionType('gym_lower');
+      setPhysicalDemand(null);
+      setPostFatigue(null);
+      setMuscleFatigue({});
+      setComments('');
+      setError('');
+    }
+  }, [hasGymLower, fieldEntry, gymEntry, sessionType, allowEdit]);
+
   // Auto-revert to field session if lower body gym is not active
   useEffect(() => {
     if (!hasGymLower && sessionType === 'gym_lower') {
@@ -126,8 +161,11 @@ export const RPEForm: React.FC<RPEFormProps> = ({
     }
   }, [hasGymLower, sessionType]);
 
-  const handleSelectSessionType = (type: 'field' | 'gym_lower') => {
+  const handleSelectSessionType = (type: 'field' | 'gym_lower', isManual = true) => {
     if (type === 'gym_lower' && !hasGymLower) return;
+    if (isManual) {
+      userManuallySelectedRef.current = true;
+    }
     setSessionType(type);
     setAllowEdit(false);
     setError('');
@@ -171,8 +209,8 @@ export const RPEForm: React.FC<RPEFormProps> = ({
     setIsSubmitting(true);
 
     const today = getTodayLocalDateStr();
-    const sessions = getStoredTrainingSessions();
-    const currSession = sessions[today];
+    const sessions = { ...getStoredTrainingSessions(), ...remoteSessionsRef.current };
+    const currSession = sessions[today] || todaySession;
     const targetSessionType = sessionType;
     const targetExisting = targetSessionType === 'gym_lower' ? gymEntry : fieldEntry;
     const sessionDurationMin = targetSessionType === 'gym_lower' ? (currSession?.gymDurationMin || 45) : (currSession?.durationMin || 90);
@@ -253,6 +291,12 @@ export const RPEForm: React.FC<RPEFormProps> = ({
       keepalive: true,
     }).catch(() => {});
 
+    if (targetSessionType === 'gym_lower') {
+      setGymEntry(newEntry);
+    } else {
+      setFieldEntry(newEntry);
+    }
+    setAllowEdit(false);
     setIsSubmitting(false);
     setIsSuccess(true);
     setSyncConfirmed(true);
@@ -261,7 +305,7 @@ export const RPEForm: React.FC<RPEFormProps> = ({
       setIsSuccess(false);
       // Se preencheu Campo e ainda tem Ginásio pendente, comuta para o Ginásio
       if (targetSessionType === 'field' && hasGymLower && !gymEntry) {
-        handleSelectSessionType('gym_lower');
+        handleSelectSessionType('gym_lower', false);
       } else {
         onSubmitSuccess();
       }
